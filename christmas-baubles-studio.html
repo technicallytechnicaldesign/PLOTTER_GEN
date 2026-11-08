@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas baubles</title>
+<style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar span { margin-right:auto; font-style:italic; }
+.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+}
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
+    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();</script>
+
+</head>
+<body>
+<header>
+  <h1>Christmas baubles</h1>
+  <p class="sub">Round baubles, teardrop drops and little trees to cut from card and hang on the tree. The pen draws the design (stripes, snowflakes, Nordic knit, peppermint swirls, holly, garlands, snow), the cutter cuts the shape and its hanging hole, and the stars and dots can be cut right through so the lights shine out. Or cut slot-together pairs that slide into a 3D bauble.</p>
+</header>
+<div class="wrap">
+<aside>
+  <fieldset><legend>Presets</legend>
+    <div class="row"><button data-preset="classic">Classic mix</button><button data-preset="nordic">Nordic knit</button><button data-preset="snowfall">Snowfall</button><button data-preset="peppermint">Peppermint</button><button data-preset="forest">Little forest</button><button data-preset="starlight">Starlight cut-outs</button><button data-preset="pairs">3D slot-together</button><button data-preset="tiny">Tiny, A4</button></div>
+  </fieldset>
+  <fieldset><legend>The baubles</legend>
+    <label>Shapes <select id="mix"><option value="mixed">round and trees, in turn</option><option value="all">round, tree, drop</option><option value="round">round only</option><option value="drop">drops only</option><option value="rounds">round and drops</option><option value="tree">trees only</option></select></label>
+    <label>Size (mm tall) <output id="o-size"></output><input type="range" id="size" min="40" max="130" step="5" value="70"></label>
+    <label>How many (0 fills the page) <output id="o-count"></output><input type="range" id="count" min="0" max="30" step="1" value="0"></label>
+    <label>Seed <output id="o-seed"></output><input type="range" id="seed" min="1" max="999" step="1" value="24"></label>
+    <label data-when="mix!=round|drop|rounds">Tree topper <select id="topper"><option value="star">a star, with the hole in it</option><option value="loop">a plain loop</option></select></label>
+  </fieldset>
+  <fieldset><legend>Designs</legend>
+    <label>Design <select id="design"><option value="mixed">a different one on each</option><option value="bands">stripes and motifs</option><option value="snowflake">snowflake (snow on trees)</option><option value="nordic">Nordic knit</option><option value="peppermint">peppermint swirl (chevrons on trees)</option><option value="stars">stars and dots</option><option value="holly">holly (garland on trees)</option><option value="garland">garland (trees)</option><option value="snow">snow on the branches (trees)</option><option value="chevron">chevrons (trees)</option></select></label>
+    <label>Cut-outs <select id="cutouts"><option value="off">none, everything is drawn</option><option value="on">cut the stars, dots and berries through</option></select></label>
+    <label data-when="mix!=tree">Shine on the round ones <select id="shine"><option value="on">highlight and shaded crescent</option><option value="off">off</option></select></label>
+    <label>Detail <output id="o-detail"></output><input type="range" id="detail" min="0.6" max="1.5" step="0.05" value="1"></label>
+    <p class="hint">Cut-outs only go through where the card left round them stays at least 2 mm wide and the hole holds a 2 mm circle; any that would not are drawn instead, and the stats say how many.</p>
+  </fieldset>
+  <fieldset><legend>Hanging and making</legend>
+    <label>Hole diameter (mm) <output id="o-hole"></output><input type="range" id="hole" min="1.2" max="4" step="0.1" value="2"></label>
+    <label>Make <select id="make"><option value="flat">flat ornaments</option><option value="pair">slot-together pairs (3D)</option></select></label>
+    <label data-when="make=pair">Card thickness (mm, sets the slot) <output id="o-thick"></output><input type="range" id="thick" min="0.2" max="1.2" step="0.05" value="0.4"></label>
+    <p class="hint" data-when="make=pair">Each bauble is cut twice: one piece keeps its hanging loop and is slotted from the bottom to the middle, the other is slotted from the top to the middle. Slide them together at right angles. The slot is the card thickness plus 0.1 mm, with a flared mouth so it starts easily.</p>
+  </fieldset>
+  <fieldset><legend>Drawing</legend>
+    <label>Colour pen (preview) <select id="inkcol"><option value="c9a227">gold</option><option value="9aa0a6">silver</option><option value="f4f1ea">white gel</option><option value="d7263d">red</option><option value="2e7d32">green</option></select></label>
+    <label>Card (preview) <select id="cardcol"><option value="mixed">red, green, gold and white</option><option value="red">red</option><option value="green">green</option><option value="gold">gold</option><option value="white">white</option><option value="navy">navy</option></select></label>
+    <label>Draw the outlines with a pen <select id="outlines"><option value="off">off</option><option value="on">on, their own layer</option></select></label>
+    <label data-when="outlines=on">Outline inset (mm, 0 draws on the cut line) <output id="o-outlinein"></output><input type="range" id="outlinein" min="0" max="2" step="0.1" value="0.6"></label>
+  </fieldset>
+  <fieldset><legend>Preview</legend>
+    <label>Show <select id="view"><option value="tree">hanging from a branch</option><option value="sheet">the sheet, as cut</option></select></label>
+    <label data-when="view=tree">Lights <select id="night"><option value="on">evening, fairy lights on</option><option value="off">daylight</option></select></label>
+    <p class="hint">Preview only. The export is always the flat sheet of pieces.</p>
+  </fieldset>
+  <fieldset><legend>Paper and pens</legend>
+    <label>Page <select id="page"><option value="280x280">280 x 280 (12 x 12 mat)</option><option value="190x250">190 x 250 (A4 / Letter safe)</option><option value="250x190">250 x 190 landscape</option></select></label>
+    <label>Margin (mm) <output id="o-margin"></output><input type="range" id="margin" min="4" max="30" step="1" value="10"></label>
+    <label>Corner ticks <select id="ticks"><option value="split">in split files only</option><option value="on">in every file</option><option value="off">never</option></select></label>
+    <div class="row"><button class="go" id="export">Export SVG (all layers)</button><button id="split">Export each layer separately</button></div>
+    <div class="row"><button id="loadbtn">Load settings from an SVG</button><input type="file" id="loadsvg" accept=".svg,image/svg+xml" hidden></div>
+    <p class="hint">Split export saves one SVG per layer in job order: the pen layers, then the cut. The pen files carry four corner ticks at 1 mm and the cut file carries a trim rectangle at 1 mm, so every file lands in the same place in Design Space.</p>
+  </fieldset>
+</aside>
+<main>
+  <div class="paper"><canvas id="cv" width="760" height="760"></canvas></div>
+  <div class="stats" id="stats">computing</div>
+  <p class="foot">How it is made: each bauble is a few shapes (a sphere, its cap and loop; a teardrop; tiers of branches, a trunk and a star) merged into one distance field, and the cut line is where that field crosses zero. Designs are drawn in the bauble's own frame: stripes and Nordic stitches follow lines of latitude on a sphere, so they bend round it and squash towards the edge. Cut-outs and slots are subtracted from the same field, and every pen line is clipped to stay 0.4 mm clear of any cut.</p>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const { sqrt, min, max, floor, ceil, cos, sin, atan2, hypot, round, abs, acos, PI } = Math, INF = Infinity;
+const $ = id => document.getElementById(id);
+const TAU = PI * 2, D2R = PI / 180;
+const clamp = (v, a, b) => max(a, min(b, v));
+const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const PART_GAP = 3.0;
+const INK_GAP = 0.4;
+const TRIM_INSET = 1.0;
+const HANG_MARGIN = 2.2;
+const BRIDGE = 2.0;
+const FEAT_R = 1.0;
+const SLOT_PLAY = 0.1;
+
+const smin = (a, b, k) => { if (k <= 0) return min(a, b); const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h); };
+const unionK = (fs, k) => (x, y) => { let d = 1e6; for (const f of fs) d = smin(d, f(x, y), k); return d; };
+const circSDF = (cx, cy, r) => (x, y) => hypot(x - cx, y - cy) - r;
+const rectSDF = (x0, y0, x1, y1, rr = 0) => (x, y) => { const dx = max(x0 + rr - x, x - x1 + rr), dy = max(y0 + rr - y, y - y1 + rr); return hypot(max(dx, 0), max(dy, 0)) + min(max(dx, dy), 0) - rr; };
+const polySDF = pts => {
+  const n = pts.length, X = new Float64Array(n), Y = new Float64Array(n);
+  for (let i = 0; i < n; i++) { X[i] = pts[i][0]; Y[i] = pts[i][1]; }
+  return (x, y) => {
+    let d = INF, s = 1;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const ax = X[j], ay = Y[j], by = Y[i], ex = X[i] - ax, ey = by - ay, wx = x - ax, wy = y - ay, L2 = ex * ex + ey * ey;
+      let t = L2 > 1e-12 ? (wx * ex + wy * ey) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const dx = wx - ex * t, dy = wy - ey * t, dd = dx * dx + dy * dy; if (dd < d) d = dd;
+      const c1 = y >= ay, c2 = y < by, c3 = ex * wy > ey * wx;
+      if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) s = -s;
+    }
+    return s * sqrt(d);
+  };
+};
+function fieldOf(sdf, B, h) {
+  const x0 = B[0], y0 = B[1], nx = ceil((B[2] - B[0]) / h) + 1, ny = ceil((B[3] - B[1]) / h) + 1, F = new Float32Array(nx * ny);
+  const c = 4, H = h * c, cx = max(2, ceil((nx - 1) / c) + 1), cy = max(2, ceil((ny - 1) / c) + 1), C = new Float32Array(cx * cy), band = 1.5 * H + 2.8;
+  for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) C[j * cx + i] = sdf(x0 + i * H, y0 + j * H);
+  for (let j = 0; j < ny; j++) {
+    const cj = min(floor(j / c), cy - 2), fv = j / c - cj;
+    for (let i = 0; i < nx; i++) {
+      const ci = min(floor(i / c), cx - 2), fu = i / c - ci, n = cj * cx + ci, v = (C[n] * (1 - fu) + C[n + 1] * fu) * (1 - fv) + (C[n + cx] * (1 - fu) + C[n + cx + 1] * fu) * fv;
+      F[j * nx + i] = abs(v) < band ? sdf(x0 + i * h, y0 + j * h) : v;
+    }
+  }
+  return { F, nx, ny, h, x0, y0 };
+}
+function sampleF(G, x, y) {
+  const u = (x - G.x0) / G.h, v = (y - G.y0) / G.h;
+  if (u < 0 || v < 0 || u > G.nx - 1.001 || v > G.ny - 1.001) return 1e3;
+  const i = floor(u), j = floor(v), fu = u - i, fv = v - j, n = j * G.nx + i, F = G.F;
+  return (F[n] * (1 - fu) + F[n + 1] * fu) * (1 - fv) + (F[n + G.nx] * (1 - fu) + F[n + G.nx + 1] * fu) * fv;
+}
+function contours(G, t) {
+  const { F, nx, ny, h, x0, y0 } = G, adj = new Map();
+  const link = (e1, e2) => { let a = adj.get(e1); if (!a) adj.set(e1, a = []); a.push(e2); let b = adj.get(e2); if (!b) adj.set(e2, b = []); b.push(e1); };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const ia = j * nx + i, a = F[ia] - t, b = F[ia + 1] - t, c = F[ia + nx + 1] - t, d = F[ia + nx] - t;
+    const cs = (a < 0 ? 1 : 0) | (b < 0 ? 2 : 0) | (c < 0 ? 4 : 0) | (d < 0 ? 8 : 0);
+    if (cs === 0 || cs === 15) continue;
+    const top = ia * 2, bottom = (ia + nx) * 2, left = ia * 2 + 1, right = (ia + 1) * 2 + 1, mid = a + b + c + d < 0;
+    switch (cs) {
+      case 1: case 14: link(left, top); break; case 2: case 13: link(top, right); break; case 3: case 12: link(left, right); break;
+      case 4: case 11: link(right, bottom); break; case 6: case 9: link(top, bottom); break; case 7: case 8: link(left, bottom); break;
+      case 5: if (mid) { link(top, right); link(bottom, left); } else { link(left, top); link(right, bottom); } break;
+      case 10: if (mid) { link(left, top); link(right, bottom); } else { link(top, right); link(bottom, left); } break;
+    }
+  }
+  const pt = e => { const n = e >> 1, i = n % nx, j = (n - i) / nx, n2 = e & 1 ? n + nx : n + 1, v1 = F[n] - t, v2 = F[n2] - t, f = v1 / (v1 - v2); return e & 1 ? [x0 + i * h, y0 + (j + f) * h] : [x0 + (i + f) * h, y0 + j * h]; };
+  const loops = [], seen = new Set();
+  for (const e0 of adj.keys()) {
+    if (seen.has(e0)) continue;
+    const loop = []; let prev = -1, cur = e0, closed = false;
+    for (;;) { seen.add(cur); loop.push(pt(cur)); const nb = adj.get(cur), nxt = nb.find(x => x !== prev && !seen.has(x)); if (nxt === undefined) { closed = loop.length > 2 && nb.includes(e0); break; } prev = cur; cur = nxt; }
+    if (closed) loops.push(loop);
+  }
+  return loops;
+}
+const loopArea = l => { let a = 0; for (let i = 0; i < l.length; i++) { const p = l[i], q = l[(i + 1) % l.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+function smooth(l, passes = 2) { for (let k = 0; k < passes; k++) { const n = l.length, c = l.map(p => p.slice()); for (let i = 0; i < n; i++) { const a = c[(i + n - 1) % n], b = c[i], d = c[(i + 1) % n]; l[i] = [(a[0] + 2 * b[0] + d[0]) / 4, (a[1] + 2 * b[1] + d[1]) / 4]; } } return l; }
+function rdp(pts, tol) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length), st = [[0, pts.length - 1]], t2 = tol * tol; keep[0] = keep[pts.length - 1] = 1;
+  while (st.length) {
+    const [a, b] = st.pop(), [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy; let md = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const [px, py] = pts[i], t = L2 ? clamp(((px - ax) * dx + (py - ay) * dy) / L2, 0, 1) : 0, ex = px - ax - t * dx, ey = py - ay - t * dy, d = ex * ex + ey * ey; if (d > md) { md = d; mi = i; } }
+    if (md > t2) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, ay] = pts[j], [bx, by] = pts[i]; if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) c = !c; } return c; };
+const densify = (pts, step) => { const out = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; };
+
+const circle = (x, y, r, n = 0) => { n = n || max(12, ceil(r * 6)); return Array.from({ length: n + 1 }, (_, i) => [x + r * cos(TAU * i / n), y + r * sin(TAU * i / n)]); };
+const arc = (x, y, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * D2R; return [x + rx * cos(a), y + ry * sin(a)]; });
+const starPts = (cx, cy, ro, ri, n = 5, rot = -PI / 2) => Array.from({ length: 2 * n }, (_, i) => { const r = i % 2 ? ri : ro, a = rot + PI * i / n; return [cx + r * cos(a), cy + r * sin(a)]; });
+const ellPts = (cx, cy, rx, ry, n = 20) => Array.from({ length: n }, (_, i) => [cx + rx * cos(TAU * i / n), cy + ry * sin(TAU * i / n)]);
+const closed = pts => [...pts, pts[0]];
+const turn = (pts, a, cx, cy) => { const c = cos(a), s = sin(a); return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); };
+
+const hangRing = o => { const hr = o.hole / 2; return { hr, ro: hr + HANG_MARGIN + 0.6 }; };
+
+function roundBody(s, o, rnd, drop) {
+  const { hr, ro } = hangRing(o), capH = 0.1 * s, capW = (0.09 + 0.03 * rnd()) * s;
+  const Lr = drop ? 1.7 + 0.45 * rnd() : 1, R = (s - 0.65 * capH - 1.75 * ro) / (1 + Lr), L = Lr * R;
+  const yct = -R - 0.65 * capH, ycb = -sqrt(max(0, R * R - capW * capW)) + 0.8, yr = yct - 0.75 * ro;
+  const sphere = circSDF(0, 0, R);
+  let body = sphere;
+  if (drop) {
+    const al = acos(R / L), pts = [];
+    for (let i = 0; i <= 40; i++) { const a = al + (TAU - 2 * al) * i / 40; pts.push([R * sin(a), R * cos(a)]); }
+    const P0 = pts[pts.length - 1], P1 = pts[0], T = [0, L], bez = (A, C, B, t) => [(1 - t) ** 2 * A[0] + 2 * (1 - t) * t * C[0] + t * t * B[0], (1 - t) ** 2 * A[1] + 2 * (1 - t) * t * C[1] + t * t * B[1]];
+    const CL = [P0[0] * 0.5, (P0[1] + L) / 2], CR = [P1[0] * 0.5, (P1[1] + L) / 2];
+    for (let i = 1; i <= 16; i++) pts.push(bez(P0, CL, T, i / 16));
+    for (let i = 1; i < 16; i++) pts.push(bez(T, CR, P1, i / 16));
+    const tp = polySDF(pts); body = (x, y) => tp(x, y) - 0.3;
+  }
+  const cap = rectSDF(-capW, yct, capW, ycb, 0.8), ring = circSDF(0, yr, ro);
+  const shape = unionK([body, cap, ring], 0.6), shapeNoRing = unionK([body, cap], 0.6);
+  const capZone = rectSDF(-capW - 0.6, yct - 6, capW + 0.6, ycb + 0.6);
+  const canvas = (x, y) => max(sphere(x, y), -capZone(x, y));
+  const cone = drop ? (x, y) => max(body(x, y), -sphere(x, y) + 0.2) : null;
+  const bottom = drop ? L : R;
+  return { kind: drop ? "drop" : "round", shape, shapeNoRing, body, sphere, canvas, cone, capZone, holes: [{ c: [0, yr], r: hr }], box: [-R - 3, yr - ro - 3, R + 3, bottom + 3], top: yr - ro, bottom, yc: 0, R, L, capW, yct, ycb, S: R };
+}
+
+function treeBody(s, o, rnd) {
+  const { hr, ro } = hangRing(o), n = (s >= 95 ? 4 : 3) + floor(rnd() * 2);
+  const Wh = (0.33 + 0.08 * rnd()) * s, trH = 0.09 * s, tw = (0.055 + 0.02 * rnd()) * s, top = -s / 2, bottom = s / 2;
+  let ya, topper, holes, star = null;
+  if (o.topper === "star") {
+    const Ro = max(0.115 * s, (hr + HANG_MARGIN + 0.6) / 0.46), Ri = 0.46 * Ro, ys = top + Ro, pts = starPts(0, ys, Ro, Ri);
+    star = { ys, Ro, Ri, sd: polySDF(pts) }; topper = star.sd; ya = ys + 0.3 * Ro; holes = [{ c: [0, ys], r: hr }];
+  } else {
+    const yr = top + ro; topper = circSDF(0, yr, ro); ya = yr + 0.55 * ro; holes = [{ c: [0, yr], r: hr }];
+  }
+  const yb = bottom - trH, th = (yb - ya) / n, tiers = [], right = [[0, ya]];
+  for (let i = 0; i < n; i++) {
+    const y = ya + th * (i + 1), w = i === n - 1 ? Wh : Wh * (0.4 + 0.6 * (i + 1) / n) * (0.94 + 0.1 * rnd());
+    tiers.push({ y, w, y0: i ? tiers[i - 1].y : ya });
+    right.push([w, y]); if (i < n - 1) right.push([0.5 * w, y - 0.2 * th]);
+  }
+  const last = tiers[n - 1], pts = [...right];
+  for (let k = 1; k < 16; k++) { const t = k / 16; pts.push([last.w * (1 - 2 * t), last.y + 0.025 * s * sin(PI * t)]); }
+  for (let i = right.length - 1; i >= 1; i--) pts.push([-right[i][0], right[i][1]]);
+  const bp = polySDF(pts), body = (x, y) => bp(x, y) - 0.5;
+  const trunk = rectSDF(-tw, yb - 2, tw, bottom - 0.5, 0.8);
+  const shape = unionK([body, trunk, topper], 0.5), shapeNoRing = star ? shape : unionK([body, trunk], 0.5);
+  const canvas = star ? (x, y) => max(body(x, y), -(star.sd(x, y) - 0.8)) : body;
+  const halfW = y => { if (body(0, y) >= 0) return 0; let lo = 0, hi = Wh + 3; while (hi - lo > 0.05) { const m = (lo + hi) / 2; if (body(m, y) < 0) lo = m; else hi = m; } return lo; };
+  return { kind: "tree", shape, shapeNoRing, body, canvas, holes, box: [-Wh - 3, top - 3, Wh + 3, bottom + 3], top, bottom, yc: (ya + yb) / 2, tiers, n, th, Wh, ya, yb, tw, trunkY: [yb, bottom - 0.5], star, halfW, S: Wh };
+}
+
+function edgeY(sdf, from, dir) { for (let y = from; abs(y - from) < 400; y += dir * 0.05) if (sdf(0, y) < 0) return y; return from; }
+function slotSDF(c, which, sw, base) {
+  const e = which === "A" ? edgeY(base, c.bottom + 4, -1) : edgeY(base, c.top - 4, 1);
+  const body = which === "A" ? rectSDF(-sw / 2, c.yc, sw / 2, e + 6) : rectSDF(-sw / 2, e - 6, sw / 2, c.yc);
+  const fl = which === "A" ? [[-sw / 2 - 0.7, e + 0.6], [sw / 2 + 0.7, e + 0.6], [sw / 2, e - 1.4], [-sw / 2, e - 1.4]] : [[-sw / 2, e + 1.4], [sw / 2, e + 1.4], [sw / 2 + 0.7, e - 0.6], [-sw / 2 - 0.7, e - 0.6]];
+  const flare = polySDF(fl);
+  return { sd: (x, y) => min(body(x, y), flare(x, y)), edge: e };
+}
+
+function newD() {
+  const D = { items: [], motifs: [] };
+  D.add = (layer, pts, cv) => { if (pts.length > 1) D.items.push({ layer, pts, cv }); };
+  D.hatch = (layer, gap, ang, f, cv) => D.items.push({ layer, hatch: true, gap, ang, f, cv });
+  D.motif = (poly, cx, cy, r, opt = {}) => D.motifs.push({ poly, cx, cy, r, edge: opt.edge || "colour", fill: opt.fill === undefined ? "colour" : opt.fill, fillF: opt.fillF || null, cuttable: opt.cuttable !== false });
+  return D;
+}
+const tri = ph => 1 - 2 * abs((((ph % 2) + 2) % 2) - 1);
+
+function band(c, o, rnd, D, cv, a, b, kind) {
+  const R = c.R, tilt = 0.2, det = o.detail;
+  const at = (y0, t) => { const rw = sqrt(max(0, R * R - y0 * y0)); return [rw * cos(t), y0 + tilt * rw * sin(t)]; };
+  const ring = y0 => Array.from({ length: 61 }, (_, i) => at(y0, PI - PI * i / 60));
+  const yt = a * R, yb = b * R;
+  D.add("line", ring(yt), cv); D.add("line", ring(yt - 0.9), cv); D.add("line", ring(yb), cv); D.add("line", ring(yb + 0.9), cv);
+  const m = (yt + yb) / 2, hh = (yb - yt) / 2, rw = sqrt(max(0, R * R - m * m)), pitch = max(2.8, 2.1 * hh) / det, N = max(3, round(PI * rw / pitch));
+  if (kind === "zigzag" || kind === "wave") {
+    const pts = [], steps = N * 16;
+    for (let i = 0; i <= steps; i++) { const t = PI - PI * i / steps, [x, y] = at(m, t), ph = i / steps * N * 2; pts.push([x, y + 0.6 * hh * (kind === "zigzag" ? tri(ph) : sin(PI * ph))]); }
+    D.add("colour", pts, cv);
+    if (kind === "zigzag" && hh > 3) { const p2 = pts.map(([x, y]) => [x, y + 0.9]); D.add("colour", p2, cv); }
+    return;
+  }
+  for (let k = 0; k < N; k++) {
+    const t = PI - PI * (k + 0.5) / N, f = sin(t); if (f < 0.4) continue;
+    const [x, y] = at(m, t), sz = 0.62 * hh, sq = pts => pts.map(([px, py]) => [x + (px - x) * f, py]);
+    if (kind === "dots") D.motif(ellPts(x, y, 0.55 * sz * f, 0.55 * sz, 20), x, y, 0.55 * sz * f, { fill: k % 2 ? "colour" : null });
+    else if (kind === "diamonds") D.motif([[x, y - sz], [x + 0.6 * sz * f, y], [x, y + sz], [x - 0.6 * sz * f, y]], x, y, 0.5 * sz * f, { fill: k % 2 ? null : "colour" });
+    else if (kind === "stars") D.motif(sq(starPts(x, y + 0.08 * sz, sz, 0.45 * sz)), x, y, 0.4 * sz * f, { fill: "colour" });
+    else D.motif(sq([[x, y - sz], [x + 0.72 * sz, y + 0.62 * sz], [x + 0.16 * sz, y + 0.62 * sz], [x + 0.16 * sz, y + sz], [x - 0.16 * sz, y + sz], [x - 0.16 * sz, y + 0.62 * sz], [x - 0.72 * sz, y + 0.62 * sz]]), x, y, 0.3 * sz * f, { fill: "colour" });
+  }
+}
+const BAND_KINDS = ["zigzag", "wave", "dots", "diamonds", "stars", "trees"];
+function dBands(c, o, rnd, D, cv) {
+  const L = [[[-0.24, 0.24]], [[-0.66, -0.46], [-0.17, 0.17], [0.46, 0.66]], [[-0.52, -0.2], [0.2, 0.52]], [[-0.72, -0.54], [-0.32, 0.06], [0.3, 0.56]]][floor(rnd() * 4)];
+  const kinds = BAND_KINDS.slice().sort(() => rnd() - 0.5);
+  L.forEach(([a, b], i) => band(c, o, rnd, D, cv, a, b, kinds[i]));
+}
+
+function dSnowflake(c, o, rnd, D, cv) {
+  const R = c.R, cy = 0.04 * R, Rf = 0.56 * R, nb = 2 + (rnd() < 0.5 ? 1 : 0), tip = floor(rnd() * 3);
+  const brs = Array.from({ length: nb }, (_, i) => ({ f: 0.3 + 0.5 * (i + 0.5) / nb + 0.05 * (rnd() - 0.5), l: (0.16 + 0.2 * rnd()) * Rf * (1 - 0.4 * i / nb) }));
+  for (let a = 0; a < 6; a++) {
+    const ang = -PI / 2 + a * PI / 3, u = [cos(ang), sin(ang)], v = [-u[1], u[0]], P = (r, q = 0) => [u[0] * r + v[0] * q, cy + u[1] * r + v[1] * q];
+    D.add("colour", [P(0.18 * Rf), P(Rf)], cv);
+    for (const b of brs) for (const sd of [-1, 1]) { const r0 = b.f * Rf; D.add("colour", [P(r0), P(r0 + b.l * 0.5, sd * b.l * 0.866)], cv); }
+    if (tip === 0) D.add("colour", closed([P(Rf + 0.08 * Rf), P(Rf, 0.06 * Rf), P(Rf - 0.08 * Rf), P(Rf, -0.06 * Rf)]), cv);
+    else if (tip === 1) D.add("colour", [P(Rf - 0.12 * Rf, -0.1 * Rf), P(Rf), P(Rf - 0.12 * Rf, 0.1 * Rf)], cv);
+    else D.add("colour", closed(circle(...P(Rf + 0.05 * Rf), 0.05 * Rf, 12)).slice(0, -1), cv);
+  }
+  D.add("line", closed(Array.from({ length: 6 }, (_, i) => [0.17 * Rf * cos(-PI / 2 + i * PI / 3 + PI / 6), cy + 0.17 * Rf * sin(-PI / 2 + i * PI / 3 + PI / 6)])), cv);
+  const n = 12 + 2 * floor(rnd() * 2), rr = 0.82 * R;
+  for (let k = 0; k < n; k++) {
+    const a = -PI / 2 + TAU * (k + 0.5) / n, x = rr * cos(a), y = rr * sin(a);
+    if (cv(x, y) > -2.6) continue;
+    if (k % 2) { const r = 0.065 * R; for (let j = 0; j < 3; j++) { const b = a + j * PI / 3; D.add("line", [[x - r * cos(b), y - r * sin(b)], [x + r * cos(b), y + r * sin(b)]], cv); } }
+    else D.motif(circle(x, y, 0.05 * R, 20).slice(0, -1), x, y, 0.05 * R, { fill: "colour" });
+  }
+}
+
+const segD = (x, y, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1); return hypot(x - ax - t * dx, y - ay - t * dy); };
+const KNIT = {
+  star: n => { const sd = polySDF(starPts(0, 0, n + 0.6, 0.58 * (n + 0.6), 8, -PI / 2)); return (i, j) => sd(i, j) < 0 && abs(i) + abs(j) > 0.9; },
+  flake: n => (i, j) => { for (let a = 0; a < 4; a++) { const u = cos(a * PI / 4), v = sin(a * PI / 4); if (segD(i, j, -n * u, -n * v, n * u, n * v) < 0.55) return true; } const r = hypot(i, j); return abs(r - n * 0.62) < 0.5 && (abs(i) < 0.6 || abs(j) < 0.6 || abs(abs(i) - abs(j)) < 0.6); },
+  heart: n => (i, j) => { const x = i / (n + 0.4), y = -j / (n + 0.4) + 0.15; return (x * x + y * y - 0.55) ** 3 - x * x * y * y * y < 0 && hypot(i, j + 0.2 * n) > 0.6; },
+  tree: n => (i, j) => j >= -n && j <= n - 1 && abs(i) <= (j + n) * 0.5 * ((n + 0.5) / n) * 0.55 + 0.45 * ((j + n) % 3 === 2 ? 1 : 0) || (j === n && abs(i) <= 0.5),
+};
+const BORDERS = {
+  zig: (u, r) => r === 0 ? u % 4 === 0 : r === 1 ? u % 2 === 1 : u % 4 === 2,
+  diamond: (u, r) => r === 1 ? u % 4 !== 0 : u % 4 === 2,
+  check: (u, r) => (u + r) % 2 === 0,
+  dash: (u, r) => r === 1 && u % 3 !== 2,
+};
+function dNordic(c, o, rnd, D, cv) {
+  const sph = c.kind !== "tree", S = c.S, n = sph ? 5 : 3, cs = (sph ? S / 10 : S / 8.5) / sqrt(o.detail), period = 2 * n + 4, tau = 0.2, ct = cos(tau), st = sin(tau);
+  const yoff = sph ? 0 : c.ya + 0.6 * (c.yb - c.ya), latMax = 1.12;
+  const proj = (lon, lat) => { const X = cos(lat) * sin(lon), Y = sin(lat), Z = cos(lat) * cos(lon); if (Z * ct - Y * st < 0.32) return null; return [S * X, S * (Y * ct + Z * st)]; };
+  const map = sph ? (u, v) => { const lon = u * cs / S, lat = v * cs / S; if (abs(lat) > latMax) return null; return proj(lon, lat); } : (u, v) => [u * cs, yoff + v * cs];
+  const motif = KNIT[["star", "star", "flake", "heart", "tree"][floor(rnd() * 5)]](n), small = KNIT[rnd() < 0.5 ? "heart" : "star"](1);
+  const bkeys = Object.keys(BORDERS).sort(() => rnd() - 0.5), bA = BORDERS[bkeys[0]], bB = BORDERS[bkeys[1]];
+  const U = ceil((sph ? PI / 2 * S : S + 2) / cs) + 1, Vm = sph ? floor(latMax * S / cs) : 0, V0 = sph ? -Vm : floor((c.ya - yoff) / cs) - 1, V1 = sph ? Vm : ceil((c.yb - yoff) / cs) + 1;
+  const kindAt = v => { const a = abs(v); if (a <= n) return "star"; const k = a - n - 2; if (k < 0) return null; if (!sph) { const cyc = k % 9; return cyc < 3 ? ["A", cyc] : cyc >= 5 && cyc < 8 ? ["B", cyc - 5] : null; } if (k < 3) return ["A", k]; return k >= 6 && k % 3 === 0 ? "lice" : null; };
+  const V = [[-0.34, -0.36], [0, 0.34], [0.34, -0.36]];
+  for (let v = V0; v <= V1; v++) {
+    const k = kindAt(v); if (!k) continue;
+    for (let u = -U; u <= U; u++) {
+      let on, layer;
+      if (k === "star") { const h = floor(period / 2), uc = ((u + h) % period + period) % period - h; on = abs(uc) <= n ? motif(uc, v) : abs(uc) >= h - 1 && small(uc - Math.sign(uc) * h, v); layer = "colour"; }
+      else if (k === "lice") { on = ((u + (floor(abs(v) / 3) % 2) * 2) % 4 + 4) % 4 === 0; layer = "colour"; }
+      else { const uu = ((u % 12) + 12) % 12; on = (k[0] === "A" ? bA : bB)(uu, v < 0 ? 2 - k[1] : k[1]); layer = "line"; }
+      if (!on) continue;
+      const pts = V.map(([du, dv]) => map(u + du, v + dv)); if (pts.some(p => !p)) continue;
+      D.add(layer, pts, cv);
+    }
+  }
+  if (sph) for (const sg of [-1, 1]) for (const dv of [0, 0.5]) { const lat = sg * (n + 5.3 + dv) * cs / S, ring = []; for (let i = 0; i <= 80; i++) { const q = proj(-PI / 2 + PI * i / 80, lat); if (q) ring.push(q); } D.add("line", ring, cv); }
+}
+
+function dPeppermint(c, o, rnd, D, cv) {
+  const R = c.R, n = 2 * (3 + floor(rnd() * 3)), tw = (0.9 + 0.9 * rnd()) * (rnd() < 0.5 ? -1 : 1), t0 = rnd() * TAU, rc = 0.14 * R;
+  for (let k = 0; k < n; k++) { const pts = []; for (let r = rc; r <= R + 1; r += 0.4) { const a = t0 + TAU * k / n + tw * r / R; pts.push([r * cos(a), r * sin(a)]); } D.add("line", pts, cv); }
+  D.hatch("colour", 0.75 / o.detail, PI / 4, (x, y) => { const r = hypot(x, y); if (r < rc + 0.8) return false; const a = atan2(y, x) - t0 - tw * r / R, w = TAU / n; return floor((((a % TAU) + TAU) % TAU) / w) % 2 === 0; }, cv);
+  D.motif(circle(0, 0, rc - 0.3, 24).slice(0, -1), 0, 0, rc - 0.3, { edge: "line", fill: "colour" });
+}
+
+function scatter(c, o, rnd, D, cv, opt) {
+  const S = c.S, [bx0, by0, bx1, by1] = c.box, placed = [];
+  const tryPlace = (r, need) => { for (let t = 0; t < 400; t++) { const x = bx0 + (bx1 - bx0) * rnd(), y = by0 + (by1 - by0) * rnd(); if (cv(x, y) > -(r + 1.3)) continue; if (placed.some(q => hypot(q[0] - x, q[1] - y) < r + q[2] + need)) continue; placed.push([x, y, r]); return [x, y]; } return null; };
+  const big = opt.big || 0;
+  for (let i = 0; i < big; i++) {
+    const r = (0.15 + 0.08 * rnd()) * S, at = tryPlace(r, BRIDGE + 0.6); if (!at) continue;
+    const six = rnd() < 0.3, poly = turn(starPts(at[0], at[1], r, six ? 0.55 * r : 0.45 * r, six ? 6 : 5), (rnd() - 0.5) * 0.5, at[0], at[1]);
+    D.motif(poly, at[0], at[1], r, { fill: i % 2 ? null : "colour" });
+  }
+  for (let i = 0; i < (opt.dots || 0); i++) { const r = (0.045 + 0.03 * rnd()) * S, at = tryPlace(r, BRIDGE + 0.4); if (at) D.motif(circle(at[0], at[1], r, 20).slice(0, -1), at[0], at[1], r, { fill: rnd() < 0.5 ? "colour" : null }); }
+  for (let i = 0; i < (opt.flakes || 0); i++) { const r = (0.06 + 0.03 * rnd()) * S, at = tryPlace(r, 1.2); if (!at) continue; const a0 = rnd() * PI; for (let j = 0; j < 3; j++) { const b = a0 + j * PI / 3; D.add("line", [[at[0] - r * cos(b), at[1] - r * sin(b)], [at[0] + r * cos(b), at[1] + r * sin(b)]], cv); } }
+  for (let i = 0; i < (opt.sparks || 0); i++) { const r = (0.05 + 0.03 * rnd()) * S, at = tryPlace(r, 1.2); if (!at) continue; D.add("colour", [[at[0] - r, at[1]], [at[0] + r, at[1]]], cv); D.add("colour", [[at[0], at[1] - r], [at[0], at[1] + r]], cv); }
+}
+const dStars = (c, o, rnd, D, cv) => scatter(c, o, rnd, D, cv, { big: c.kind === "tree" ? 5 : 6, dots: 14, sparks: 7 });
+
+function leaf(len, wid, ang, bx, by) {
+  const ns = 3, side = [];
+  for (let i = 0; i <= 2 * ns; i++) { const t = i / (2 * ns), w = wid * sin(PI * t) ** 0.7 * (i % 2 ? 0.68 : 1); side.push([len * t, w]); }
+  const pts = [...side, ...side.slice(1, -1).reverse().map(([x, y]) => [x, -y])];
+  return turn(pts.map(([x, y]) => [bx + x, by + y]), ang, bx, by);
+}
+function dHolly(c, o, rnd, D, cv) {
+  const R = c.R, cx = 0, cy = -0.12 * R, rb = 0.075 * R, len = 0.5 * R, wid = 0.16 * R;
+  const angs = [PI + 0.4 + 0.2 * (rnd() - 0.5), -0.4 + 0.2 * (rnd() - 0.5), PI / 2 + 0.5 * (rnd() - 0.5)];
+  for (const a of angs.slice(0, rnd() < 0.5 ? 2 : 3)) {
+    const bx = cx + 1.3 * rb * cos(a), by = cy + 1.3 * rb * sin(a), poly = leaf(len, wid, a, bx, by), u = [cos(a), sin(a)];
+    D.motif(poly, bx + u[0] * len / 2, by + u[1] * len / 2, wid * 0.6, { edge: "line", fill: "shade", fillF: (x, y) => (x - bx) * -u[1] + (y - by) * u[0] > 0.3, cuttable: false });
+    D.add("line", [[bx + u[0] * 0.5, by + u[1] * 0.5], [bx + u[0] * len * 0.9, by + u[1] * len * 0.9]], null);
+  }
+  for (let k = 0; k < 3; k++) { const a = -PI / 2 + k * TAU / 3 + 0.3, x = cx + 1.05 * rb * cos(a), y = cy + 1.05 * rb * sin(a); D.motif(circle(x, y, rb * 0.92, 20).slice(0, -1), x, y, rb * 0.92, { edge: "line", fill: "colour" }); }
+  band(c, o, rnd, D, cv, 0.5, 0.68, "dots");
+}
+
+function dGarland(c, o, rnd, D, cv) {
+  const S = c.S, rb = 0.1 * S;
+  c.tiers.forEach((t, i) => {
+    const th = t.y - t.y0, dir = i % 2 ? 1 : -1, yA = t.y0 + 0.4 * th, yB = t.y0 + 0.78 * th, xA = dir * (c.halfW(yA) - 0.8), xB = -dir * (c.halfW(yB) - 0.8);
+    const sw = Array.from({ length: 33 }, (_, k) => { const f = k / 32; return [xA + (xB - xA) * f, yA + (yB - yA) * f + 0.16 * th * sin(PI * f)]; });
+    D.add("colour", sw, cv); D.add("colour", sw.map(([x, y]) => [x, y + 0.9]), cv);
+    for (const sd of [-1, 1]) { const x = sd * (0.62 * t.w), y = t.y - rb - 2.2; if (cv(x, y) < -(rb + 1.3)) { D.motif(circle(x, y, rb, 20).slice(0, -1), x, y, rb, { fill: (i + sd) % 2 ? "colour" : null }); D.add("line", [[x - rb * 0.35, y - rb - 0.9], [x + rb * 0.35, y - rb - 0.9]], cv); } }
+  });
+  const t0 = c.tiers[0]; D.motif(circle(0, t0.y - 0.45 * (t0.y - t0.y0), rb * 0.8, 20).slice(0, -1), 0, t0.y - 0.45 * (t0.y - t0.y0), rb * 0.8, { fill: "colour" });
+}
+function dSnow(c, o, rnd, D, cv) {
+  c.tiers.forEach(t => {
+    const th = t.y - t.y0, y = t.y - 0.16 * th, hw = c.halfW(y) + 2, nl = max(2, round(2 * hw / (0.3 * c.S))), pts = [];
+    for (let k = 0; k <= 80; k++) { const x = -hw + 2 * hw * k / 80; pts.push([x, y - 0.12 * th * abs(sin(PI * nl * k / 80))]); }
+    D.add("line", pts, cv); D.add("line", pts.map(([x, yy]) => [x, yy + 1.0]), cv);
+  });
+  scatter(c, o, rnd, D, cv, { dots: 10, flakes: 6 });
+}
+function dChevron(c, o, rnd, D, cv) {
+  const m = (c.yb - c.ya) / c.Wh * 0.55, gap = max(2.2, 0.075 * (c.yb - c.ya)) / o.detail, W = c.Wh + 3;
+  let k = 0;
+  for (let yv = c.ya + gap; yv < c.yb + 2; yv += gap, k++) {
+    if (k % 3 === 2) { const r = min(0.32 * gap, 0.07 * c.S); for (let x = -W; x <= W; x += 3.2 * r + BRIDGE) { const y = yv - gap / 2 + m * abs(x); if (cv(x, y) < -(r + 1.2)) D.motif(circle(x, y, r, 16).slice(0, -1), x, y, r, { edge: "line", fill: null }); } continue; }
+    const pts = []; for (let x = -W; x <= W; x += 0.5) pts.push([x, yv + m * abs(x)]);
+    D.add(k % 3 ? "line" : "colour", pts, cv);
+  }
+}
+function dCone(c, o, rnd, D) {
+  const R = c.R, step = max(2.2, 0.13 * R) / o.detail; let k = 0;
+  for (let yv = R + 1.4; yv < c.L - 1.2; yv += step, k++) { const pts = []; for (let x = -R; x <= R; x += 0.5) pts.push([x, yv - 0.55 * abs(x)]); D.add(k % 2 ? "line" : "colour", pts, c.cone); }
+}
+function extras(c, o, rnd, D) {
+  const det = o.detail;
+  if (c.kind !== "tree") {
+    const capCv = rectSDF(-c.capW, c.yct, c.capW, c.ycb, 0.8), n = max(3, round(2 * c.capW / (1.5 / det)));
+    for (let i = 1; i < n; i++) { const x = -c.capW + 2 * c.capW * i / n; D.add("line", [[x, c.yct], [x, c.ycb]], capCv); }
+    if (o.shine === "on") {
+      const R = c.R;
+      D.add("line", arc(0, 0, 0.8 * R, 0.8 * R, 198, 236, 18), c.canvas); D.add("line", arc(0, 0, 0.8 * R, 0.8 * R, 243, 252, 6), c.canvas);
+      D.hatch("shade", 1.25 / det, PI / 3, (x, y) => hypot(x + 0.3 * R, y + 0.32 * R) > 1.15 * R, c.canvas);
+    }
+  } else {
+    const T = c.trunkY, trunk = rectSDF(-c.tw, T[0], c.tw, T[1], 0.8), tcv = (x, y) => max(trunk(x, y), -c.body(x, y) + 0.3);
+    D.hatch("shade", 0.8 / det, PI / 2, () => true, tcv);
+    if (c.star) { const st = c.star; D.add("line", closed(starPts(0, st.ys, st.Ro - 1.4, st.Ri - 0.65)), null); D.hatch("colour", 0.7 / det, PI / 4, (x, y) => st.sd(x, y) < -1.7, null); }
+  }
+}
+const SPH_D = { bands: dBands, snowflake: dSnowflake, nordic: dNordic, peppermint: dPeppermint, stars: dStars, holly: dHolly };
+const TREE_D = { garland: dGarland, snow: dSnow, chevron: dChevron, nordic: dNordic, stars: dStars };
+const MAPD = { tree: { bands: "garland", snowflake: "snow", peppermint: "chevron", holly: "garland" }, sph: { garland: "bands", snow: "snowflake", chevron: "bands" } };
+
+function decideCuts(c, D, o, sw) {
+  let base = c.shape;
+  if (o.make === "pair") { const a = slotSDF(c, "A", sw, c.shape).sd, b = slotSDF(c, "B", sw, c.shapeNoRing).sd; base = (x, y) => max(c.shape(x, y), -a(x, y), -b(x, y)); }
+  const acc = [];
+  for (const m of D.motifs) {
+    m.sd = polySDF(m.poly); m.cut = false;
+    if (o.cutouts !== "on" || !m.cuttable) continue;
+    let a = INF, b = INF, cc = -INF, d = -INF; for (const [x, y] of m.poly) { a = min(a, x); b = min(b, y); cc = max(cc, x); d = max(d, y); }
+    let r = 0; for (let y = b; y <= d; y += 0.2) for (let x = a; x <= cc; x += 0.2) r = max(r, -m.sd(x, y));
+    if (r < FEAT_R + 0.05) continue;
+    let br = INF;
+    for (const [x, y] of densify(m.poly, 0.25)) { br = min(br, -base(x, y)); for (const H of c.holes) br = min(br, hypot(x - H.c[0], y - H.c[1]) - H.r); for (const q of acc) br = min(br, q.sd(x, y)); if (br < BRIDGE + 0.1) break; }
+    if (br >= BRIDGE + 0.1) { m.cut = true; m.featR = r; acc.push(m); }
+  }
+}
+const inkRoom = (p, x, y) => { let d = -sampleF(p.G, x, y); for (const H of p.holes) d = min(d, hypot(x - H.c[0], y - H.c[1]) - H.r); return d; };
+function clipTo(p, lines, cv, avoid) {
+  const room = (x, y) => { let d = inkRoom(p, x, y); if (cv) d = min(d, -cv(x, y) + INK_GAP - 0.3); if (avoid) for (const f of avoid) d = min(d, f(x, y) - 0.5); return d; };
+  const out = [];
+  for (const L of lines) {
+    let run = [];
+    for (let i = 0; i < L.length; i++) {
+      const a = L[i], b = L[i + 1] || a, n = i + 1 < L.length ? max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 0.3)) : 1;
+      for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; if (room(x, y) > INK_GAP + 0.02) run.push([x, y]); else { if (run.length > 1) out.push(run); run = []; } }
+    }
+    if (run.length > 1) out.push(run);
+  }
+  return out.map(r => rdp(r, 0.02));
+}
+function hatch(p, gap, ang, filter) {
+  const G = p.G, c = cos(ang), s = sin(ang), cx = G.x0 + G.nx * G.h / 2, cy = G.y0 + G.ny * G.h / 2, R = hypot(G.nx, G.ny) * G.h / 2, out = [];
+  for (let d = -R; d <= R; d += gap) { let run = []; for (let t = -R; t <= R; t += 0.3) { const x = cx + c * t - s * d, y = cy + s * t + c * d; if (filter(x, y)) run.push([x, y]); else { if (run.length > 1) out.push(run); run = []; } } if (run.length > 1) out.push(run); }
+  return out;
+}
+function makePiece(c, D, o, which, sw) {
+  const ring = which !== "B", holes = ring ? c.holes : [];
+  let base = ring ? c.shape : c.shapeNoRing, slot = null;
+  if (which) { slot = slotSDF(c, which, sw, base); const b0 = base; base = (x, y) => max(b0(x, y), -slot.sd(x, y)); }
+  const cutM = D.motifs.filter(m => m.cut), cutSD = cutM.map(m => m.sd);
+  const sdf = cutSD.length ? (x, y) => { let d = base(x, y); for (const f of cutSD) d = max(d, -f(x, y)); return d; } : base;
+  const h = which ? min(max(0.13, o.size / 420), sw / 4) : max(0.13, o.size / 420);
+  const p = { kind: c.kind, holes, c, which, slot, sw };
+  let B = c.box.slice();
+  for (let t = 0; t < 8; t++) {
+    let ok = true;
+    for (let x = B[0]; x <= B[2] && ok; x += 0.8) if (sdf(x, B[1]) < 0.5 || sdf(x, B[3]) < 0.5) ok = false;
+    for (let y = B[1]; y <= B[3] && ok; y += 0.8) if (sdf(B[0], y) < 0.5 || sdf(B[2], y) < 0.5) ok = false;
+    if (ok) break; B = [B[0] - 4, B[1] - 4, B[2] + 4, B[3] + 4];
+  }
+  p.G = fieldOf(sdf, B, h);
+  const loops = contours(p.G, 0).filter(l => abs(loopArea(l)) > 0.3).sort((a, b) => abs(loopArea(b)) - abs(loopArea(a)));
+  const tidy = l => rdp([...smooth(l, 1), l[0]], 0.02).slice(0, -1);
+  p.outline = tidy(loops[0] || [[0, 0], [1, 0], [0, 1]]); p.inner = loops.slice(1).map(tidy);
+  p.onePiece = p.inner.every(l => inPoly(p.outline, ...l[0])) && p.inner.every((l, i) => p.inner.every((m, j) => i === j || !inPoly(m, ...l[0])));
+  let bx0 = INF, by0 = INF, bx1 = -INF, by1 = -INF; for (const [x, y] of p.outline) { bx0 = min(bx0, x); by0 = min(by0, y); bx1 = max(bx1, x); by1 = max(by1, y); }
+  p.box = [bx0, by0, bx1, by1];
+  p.holeMargin = holes.length ? min(...holes.map(H => -sdf(H.c[0], H.c[1]) - H.r)) : INF;
+  p.bridge = INF; p.featR = INF; p.cuts = cutM.length;
+  for (const m of cutM) {
+    for (const [x, y] of densify(m.poly, 0.25)) { p.bridge = min(p.bridge, -base(x, y)); for (const H of holes) p.bridge = min(p.bridge, hypot(x - H.c[0], y - H.c[1]) - H.r); for (const q of cutM) if (q !== m) p.bridge = min(p.bridge, q.sd(x, y)); }
+    p.featR = min(p.featR, m.featR);
+  }
+  if (which) {
+    const e = slot.edge, ys = which === "A" ? [c.yc + 0.4, e - 0.6] : [e + 0.6, c.yc - 0.4];
+    let open = true, walls = true; for (let y = ys[0]; y <= ys[1]; y += 0.4) { if (sampleF(p.G, 0, y) <= 0.02) open = false; if (cutSD.every(f => f(sw / 2 + 0.9, y) > 0) && sampleF(p.G, sw / 2 + 0.9, y) > 0 && base(sw / 2 + 0.9, y) < 0) walls = false; }
+    const ym = (ys[0] + ys[1]) / 2; let l = 0, r = 0; while (sampleF(p.G, -l, ym) > 0 && l < 5) l += 0.01; while (sampleF(p.G, r, ym) > 0 && r < 5) r += 0.01;
+    p.slotOpen = open && walls; p.slotW = l + r; p.slotLen = abs(ys[1] - ys[0]) + 1.0;
+  }
+  const drawn = D.motifs.filter(m => !m.cut), avoid = drawn.map(m => m.sd);
+  p.ink = { line: [], shade: [], colour: [] };
+  for (const it of D.items) {
+    const lines = it.hatch ? hatch(p, it.gap, it.ang, (x, y) => sampleF(p.G, x, y) < -INK_GAP && it.f(x, y) && (!it.cv || it.cv(x, y) < -0.3)) : [it.pts];
+    p.ink[it.layer].push(...clipTo(p, lines, it.cv, avoid));
+  }
+  for (const m of drawn) {
+    p.ink[m.edge].push(...clipTo(p, [closed(m.poly)], null, null));
+    if (m.fill) p.ink[m.fill].push(...clipTo(p, hatch(p, (m.fill === "shade" ? 0.6 : 0.55) / o.detail, PI / 4, (x, y) => m.sd(x, y) < -0.35 && (!m.fillF || m.fillF(x, y)) && sampleF(p.G, x, y) < -INK_GAP), null, null));
+  }
+  for (const m of cutM) { const k = 1 + 1.4 / m.r; p.ink.colour.push(...clipTo(p, [closed(m.poly.map(([x, y]) => [m.cx + (x - m.cx) * k, m.cy + (y - m.cy) * k]))], null, null)); }
+  return p;
+}
+function makeBauble(kind, design, o, rnd, sw) {
+  const s = o.size * (0.96 + 0.08 * rnd());
+  const c = kind === "tree" ? treeBody(s, o, rnd) : roundBody(s, o, rnd, kind === "drop");
+  const D = newD();
+  (kind === "tree" ? TREE_D : SPH_D)[design](c, o, rnd, D, c.canvas);
+  if (kind === "drop") dCone(c, o, rnd, D);
+  extras(c, o, rnd, D);
+  decideCuts(c, D, o, sw);
+  const pieces = o.make === "pair" ? [makePiece(c, D, o, "A", sw), makePiece(c, D, o, "B", sw)] : [makePiece(c, D, o, null, sw)];
+  const skipped = D.motifs.filter(m => m.cuttable && !m.cut).length;
+  for (const p of pieces) { p.design = design; p.skipped = o.cutouts === "on" ? skipped : 0; }
+  return pieces;
+}
+const outlineOf = (p, d) => d < 0.05 ? [p.outline, ...p.inner] : contours(p.G, -d).filter(l => abs(loopArea(l)) > 0.5).map(l => smooth(l, 1));
+
+const SEQ = { mixed: ["round", "tree"], all: ["round", "tree", "drop"], round: ["round"], drop: ["drop"], rounds: ["round", "drop"], tree: ["tree"] };
+function build(o) {
+  const t0 = performance.now(), [W, H] = o.page.split("x").map(Number), m = o.margin, gates = [], notes = [], rnd = mulberry(o.seed * 977 + 29);
+  const seq = SEQ[o.mix], parts = [], sw = o.thick + SLOT_PLAY, decks = { tree: [], sph: [] };
+  const pick = kind => { const k = kind === "tree" ? "tree" : "sph"; if (o.design !== "mixed") return MAPD[k][o.design] || o.design; if (!decks[k].length) decks[k] = Object.keys(k === "tree" ? TREE_D : SPH_D).sort(() => rnd() - 0.5); return decks[k].pop(); };
+  let x = m, y = m, rowH = 0, full = false, nb = 0;
+  for (let i = 0; !full && i < (o.count || 99); i++) {
+    const kind = seq[i % seq.length], pcs = makeBauble(kind, pick(kind), o, rnd, sw);
+    const placed = [];
+    for (const p of pcs) {
+      const w = p.box[2] - p.box[0], hh = p.box[3] - p.box[1];
+      if (x + w > W - m + 1e-6) { x = m; y += rowH + PART_GAP; rowH = 0; }
+      if (y + hh > H - m + 1e-6 || w > W - 2 * m) { full = true; break; }
+      p.at = [x - p.box[0], y - p.box[1]]; x += w + PART_GAP; rowH = max(rowH, hh); placed.push(p);
+    }
+    if (full) { if (o.count && i < o.count) notes.push(`only ${i} of ${o.count} baubles fit on this page`); break; }
+    for (const p of placed) { p.bi = nb; parts.push(p); }
+    nb++;
+  }
+  if (!parts.length) notes.push(`no ${o.make === "pair" ? "slot-together pair (two pieces side by side)" : "bauble"} fits on this page at this size; make them smaller, shrink the margin or use the 280 x 280 mat`);
+  const layers = { line: [], shade: [], colour: [], outline: [], cut: [] };
+  for (const p of parts) {
+    const f = q => [q[0] + p.at[0], q[1] + p.at[1]];
+    for (const k of ["line", "shade", "colour"]) for (const l of p.ink[k]) layers[k].push([l.map(f), false]);
+    layers.cut.push([p.outline.map(f), true]); for (const l of p.inner) layers.cut.push([l.map(f), true]);
+    if (o.outlines === "on") for (const l of outlineOf(p, o.outlinein)) layers.outline.push([l.map(f), true]);
+    for (const Hh of p.holes) layers.cut.push([circle(Hh.c[0], Hh.c[1], Hh.r, 24).slice(0, -1).map(f), true]);
+  }
+  layers.cut.push([[[TRIM_INSET, TRIM_INSET], [W - TRIM_INSET, TRIM_INSET], [W - TRIM_INSET, H - TRIM_INSET], [TRIM_INSET, H - TRIM_INSET]], true]);
+
+  let gapMin = INF;
+  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+    const a = parts[i], b = parts[j], A = [a.box[0] + a.at[0], a.box[1] + a.at[1], a.box[2] + a.at[0], a.box[3] + a.at[1]], B = [b.box[0] + b.at[0], b.box[1] + b.at[1], b.box[2] + b.at[0], b.box[3] + b.at[1]];
+    gapMin = min(gapMin, max(B[0] - A[2], A[0] - B[2], B[1] - A[3], A[1] - B[3]));
+  }
+  let inkBad = 0, inkN = 0;
+  for (const p of parts) for (const k of ["line", "shade", "colour"]) for (const l of p.ink[k]) for (const [px, py] of l) { inkN++; if (inkRoom(p, px, py) < INK_GAP - 0.05) inkBad++; }
+  const plen = (q, cl) => { let s = 0; for (let i = 1; i < q.length; i++) s += hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); if (cl) s += hypot(q[0][0] - q.at(-1)[0], q[0][1] - q.at(-1)[1]); return s; };
+  const pen = ["line", "shade", "colour", "outline"].reduce((a, k) => a + layers[k].reduce((s, [q, cl]) => s + plen(q, cl), 0), 0) / 1000, cutm = layers.cut.reduce((s, [q, cl]) => s + plen(q, cl), 0) / 1000;
+  const pts = Object.values(layers).reduce((a, L) => a + L.reduce((s, [q]) => s + q.length, 0), 0);
+  let inside = true; for (const [q] of layers.cut.slice(0, -1)) for (const [px, py] of q) if (px < m - 0.01 || py < m - 0.01 || px > W - m + 0.01 || py > H - m + 0.01) inside = false;
+  const bbox = L => { let a = INF, b = INF, c = -INF, d = -INF; for (const [q] of L) for (const [px, py] of q) { a = min(a, px); b = min(b, py); c = max(c, px); d = max(d, py); } return [a, b, c, d].map(v => v.toFixed(2)).join(","); };
+  const ms = performance.now() - t0, one = parts.filter(p => p.onePiece).length, hung = parts.filter(p => p.holes.length), hm = hung.length ? min(...hung.map(p => p.holeMargin)) : INF;
+  gates.push(["build time under 8000 ms", ms < 8000, `${ms.toFixed(0)} ms`]);
+  gates.push(["at least one bauble on the page", parts.length > 0, `${nb}`]);
+  gates.push(["total pen length under 150 m (about 45 minutes of plotting, assumed)", pen < 150, `${pen.toFixed(1)} m`]);
+  gates.push(["SVG under 3 MB", pts * 16 < 3e6, `${(pts * 16 / 1024).toFixed(0)} KB estimated`]);
+  gates.push(["every piece is one piece, with no loose islands", one === parts.length, `${one} of ${parts.length}`]);
+  gates.push([`every hanging hole has at least ${HANG_MARGIN} mm of card round it (assumed)`, hm >= HANG_MARGIN - 0.1, hung.length ? `least ${hm.toFixed(2)} mm` : "no holes"]);
+  const cutParts = parts.filter(p => p.cuts);
+  if (o.cutouts === "on") {
+    const br = cutParts.length ? min(...cutParts.map(p => p.bridge)) : INF, fr = cutParts.length ? min(...cutParts.map(p => p.featR)) : INF, nc = cutParts.reduce((a, p) => a + p.cuts, 0);
+    gates.push([`card between cut-outs, holes, slots and the edge at least ${BRIDGE} mm (assumed)`, br >= BRIDGE - 0.05, nc ? `narrowest ${br.toFixed(2)} mm over ${nc} cut-outs` : "no cut-outs"]);
+    gates.push([`every cut-out holds a ${2 * FEAT_R} mm circle (assumed)`, fr >= FEAT_R - 0.05, nc ? `smallest ${(2 * fr).toFixed(2)} mm` : "no cut-outs"]);
+    const sk = parts.filter(p => p.which !== "B").reduce((a, p) => a + p.skipped, 0);
+    if (sk) notes.push(`${sk} motif${sk > 1 ? "s" : ""} too small or too close to cut through, so drawn instead; bigger baubles cut more`);
+  }
+  if (o.make === "pair") {
+    const sp = parts.filter(p => p.which), okOpen = sp.every(p => p.slotOpen), wmin = sp.length ? min(...sp.map(p => p.slotW)) : 0;
+    gates.push(["every slot runs open from the edge to the middle, with card both sides", okOpen, `${sp.filter(p => p.slotOpen).length} of ${sp.length}`]);
+    gates.push([`every slot at least the card thickness wide (${o.thick} mm)`, wmin >= o.thick - 0.02, sp.length ? `narrowest ${wmin.toFixed(2)} mm` : "no slots"]);
+    if (parts.length % 2) notes.push("the last bauble's second piece did not fit");
+  }
+  gates.push([`pieces at least ${PART_GAP} mm apart and inside the margin`, inside && (parts.length < 2 || gapMin >= PART_GAP - 0.01), parts.length < 2 ? "one piece" : `closest ${gapMin.toFixed(1)} mm`]);
+  gates.push([`no ink within ${INK_GAP} mm of a cut line or hole (assumed)`, inkBad === 0, `${inkBad} of ${inkN} points`]);
+  const penBox = [[TRIM_INSET, TRIM_INSET], [W - TRIM_INSET, H - TRIM_INSET]].map(p => p.map(v => v.toFixed(2)).join(",")).join(",");
+  gates.push(["trim frame and pen corner ticks have the same bounding box", bbox([layers.cut.at(-1)]) === penBox, bbox([layers.cut.at(-1)])]);
+  return { W, H, o, ms, parts, baubles: nb, pieces: parts.length, layers, gates, notes, pen, cutm };
+}
+
+const CARDS = { red: "#b8252f", green: "#1f6b3a", gold: "#d6b04a", white: "#f7f3ea", navy: "#1f2d55" };
+const MIXED = ["red", "green", "gold", "white"];
+const cardOf = (o, i) => CARDS[o.cardcol === "mixed" ? MIXED[i % MIXED.length] : o.cardcol];
+function draw(r) {
+  const cv = $("cv"), maxW = min(760, max(200, cv.parentElement.clientWidth - 26)), k = min(maxW / r.W, max(1.2, (innerHeight - 90) / r.H));
+  cv.width = round(r.W * k * devicePixelRatio); cv.height = round(r.H * k * devicePixelRatio); cv.style.width = round(r.W * k) + "px";
+  const c = cv.getContext("2d"); c.setTransform(k * devicePixelRatio, 0, 0, k * devicePixelRatio, 0, 0); c.lineJoin = c.lineCap = "round";
+  const path = (q, cl) => { q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); };
+  const COL = { line: "#1b1712", shade: "#3f3a33", colour: "#" + r.o.inkcol };
+  if (r.o.view !== "sheet" && r.parts.length) {
+    const night = r.o.night === "on", lr = mulberry(7);
+    c.fillStyle = night ? "#0f2219" : "#eceee6"; c.fillRect(0, 0, r.W, r.H);
+    if (night) for (let i = 0; i < 34; i++) { const g = lr(); c.fillStyle = `rgba(255,${200 + floor(g * 45)},${120 + floor(lr() * 70)},${(0.035 + 0.06 * lr()).toFixed(3)})`; c.beginPath(); c.arc(lr() * r.W, lr() * r.H, 5 + lr() * 16, 0, TAU); c.fill(); }
+    const by = x => 0.05 * r.H + 0.05 * r.H * (x / r.W) + 0.02 * r.H * sin(x / r.W * PI);
+    c.strokeStyle = night ? "#2f5236" : "#3f6d45"; c.lineWidth = 0.9;
+    for (let x = -4; x <= r.W + 4; x += 1.6) for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(x, by(x)); c.lineTo(x + 3.2, by(x) + sd * (4 + 2 * sin(x * 1.7))); c.stroke(); }
+    c.strokeStyle = night ? "#4a3a28" : "#5b4630"; c.lineWidth = 2.2; c.beginPath(); for (let x = 0; x <= r.W; x += 3) x ? c.lineTo(x, by(x)) : c.moveTo(x, by(x)); c.stroke();
+    const P = r.parts.filter(p => p.which !== "B").slice(0, 6), gap = 7, wsum = P.reduce((a, p) => a + p.box[2] - p.box[0], 0), hmax = max(...P.map(p => p.box[3] - p.box[1]));
+    const drops = [0.1, 0.3, 0.16, 0.36, 0.12, 0.26];
+    const sc = min(1, (r.W - 30) / (wsum + gap * (P.length - 1)), (r.H * 0.86) / (hmax * 1.0 + r.H * 0.12 + 0.5 * r.H * 0.5));
+    let cx = (r.W - sc * (wsum + gap * (P.length - 1))) / 2;
+    P.forEach((p, i) => {
+      const w = (p.box[2] - p.box[0]) * sc, hp = p.holes[0] ? p.holes[0].c : [0, p.box[1]], ax = cx + w / 2, top = by(ax), hb = (p.box[3] - p.box[1]) * sc;
+      const room = r.H - 6 - top - hb, drop = max(6, min(room, drops[i % drops.length] * r.H)), hy0 = top + drop + sc * (hp[1] - p.box[1]);
+      const g = ([x, y]) => [ax + sc * (x - hp[0]), hy0 + sc * (y - hp[1])];
+      const [hx, hy] = g(hp);
+      c.strokeStyle = night ? "#d8c79a" : "#8a6f3a"; c.lineWidth = 0.35; c.beginPath(); c.moveTo(ax, top); c.lineTo(hx, hy - (p.holes[0] ? p.holes[0].r * sc : 0)); c.stroke();
+      if (night && p.inner.length) { c.fillStyle = "#ffd96a"; c.beginPath(); for (const l of p.inner) path(l.map(g), true); c.fill(); }
+      c.beginPath(); path(p.outline.map(g), true); for (const l of p.inner) path(l.map(g), true); for (const Hh of p.holes) { const [qx, qy] = g(Hh.c); c.moveTo(qx + Hh.r * sc, qy); c.arc(qx, qy, Hh.r * sc, 0, TAU); }
+      c.fillStyle = cardOf(r.o, p.bi); c.fill("evenodd");
+      c.strokeStyle = "rgba(20,16,10,0.5)"; c.lineWidth = 0.3; c.stroke();
+      for (const key of ["shade", "colour", "line"]) { c.strokeStyle = COL[key]; c.lineWidth = (key === "shade" ? 0.25 : 0.38) * sc; c.beginPath(); for (const l of p.ink[key]) path(l.map(g), false); c.stroke(); }
+      cx += w + gap * sc;
+    });
+  } else {
+    c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H);
+    for (const key of ["shade", "colour", "line", "outline"]) { c.strokeStyle = key === "outline" ? "#1d3a8a" : key === "colour" && /^f/.test(r.o.inkcol) ? "#b9b2a0" : COL[key]; c.lineWidth = key === "shade" ? 0.25 : 0.4; c.beginPath(); for (const [q, cl] of r.layers[key]) path(q, cl); c.stroke(); }
+    c.strokeStyle = "#d0271c"; c.lineWidth = 0.25; c.setLineDash([1.6, 1.1]); c.beginPath(); for (const [q, cl] of r.layers.cut) path(q, cl); c.stroke(); c.setLineDash([]);
+  }
+  const lenm = L => L.reduce((a, [q]) => { let s = 0; for (let i = 1; i < q.length; i++) s += hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return a + s; }, 0) / 1000;
+  const kinds = ["round", "drop", "tree"].map(kd => [kd, new Set(r.parts.filter(p => p.kind === kd).map(p => p.bi)).size]).filter(([, n]) => n);
+  const des = [...new Set(r.parts.map(p => p.design))];
+  $("stats").innerHTML = `<b>${r.baubles}</b> bauble${r.baubles === 1 ? "" : "s"}: ${kinds.map(([kd, n]) => `${n} ${{ round: "round bauble", drop: "drop", tree: "tree" }[kd]}${n > 1 ? "s" : ""}`).join(", ")} · <b>${r.pieces}</b> piece${r.pieces === 1 ? "" : "s"} to cut · designs: ${des.join(", ")} · ${r.ms.toFixed(0)} ms<br>`
+    + `line 0.4 pen: <b>${lenm(r.layers.line).toFixed(1)} m</b> · shade 0.3 pen: <b>${lenm(r.layers.shade).toFixed(1)} m</b> · colour pen: <b>${lenm(r.layers.colour).toFixed(1)} m</b> · ${r.layers.outline.length ? `outline pen: <b>${lenm(r.layers.outline).toFixed(1)} m</b> · ` : ""}cut: <b>${r.cutm.toFixed(1)} m</b><br>`
+    + (r.notes.length ? `<span class="note">${r.notes.join("; ")}</span><br>` : "")
+    + r.gates.map(([nm, ok, v]) => `<span class="${ok ? "pass" : "fail"}">${ok ? "pass" : "FAIL"}</span> ${nm}: ${v}`).join("<br>");
+}
+const penLayers = r => [
+  { name: "line", colour: "000000", w: 0.4, paths: r.layers.line }, { name: "shade", colour: "555555", w: 0.3, paths: r.layers.shade },
+  { name: "colour", colour: r.o.inkcol, w: 0.4, paths: r.layers.colour }, { name: "outline", colour: "1d3a8a", w: 0.4, paths: r.layers.outline }, { name: "cut", colour: "ff0000", w: 0.2, paths: r.layers.cut, cut: true },
+].filter(L => L.paths.length);
+
+const cornerTicks = (W, H, a = 3, e = 1) => [[[e, e + a], [e, e], [e + a, e]], [[W - e - a, e], [W - e, e], [W - e, e + a]], [[W - e, H - e - a], [W - e, H - e], [W - e - a, H - e]], [[e + a, H - e], [e, H - e], [e, H - e - a]]].map(p => [p, false]);
+function toSVG(r, only = null, ticks = false) {
+  const f = v => v.toFixed(3), group = L => `<g id="${L.cut ? "cut" : "pen-" + L.name}" stroke="#${L.colour}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round">\n`
+    + [...L.paths, ...(ticks && !L.cut ? cornerTicks(r.W, r.H) : [])].map(([p, cl]) => `<path d="M${p.map(([x, y]) => f(x) + "," + f(y)).join(" L")}${cl ? " Z" : ""}" fill="none"/>`).join("\n") + "\n</g>";
+  return `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${r.W}mm" height="${r.H}mm" viewBox="0 0 ${r.W} ${r.H}">\n<title>PLG christmas baubles${only ? " (" + only + ")" : ""}</title>\n<desc id="plg-settings">${JSON.stringify(r.o).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</desc>\n`
+    + penLayers(r).filter(L => !only || L.name === only).map(group).join("\n") + "\n</svg>";
+}
+
+const IDS = ["mix", "size", "count", "seed", "topper", "design", "cutouts", "shine", "detail", "hole", "make", "thick", "inkcol", "cardcol", "outlines", "outlinein", "view", "night", "page", "margin"];
+const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +$(k).value : $(k).value]));
+let last = null, pending = 0;
+function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
+const VIEW_ONLY = new Set(["view", "night", "inkcol", "cardcol"]);
+function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
+
+const BASE = { mix: "mixed", size: 70, count: 0, seed: 24, topper: "star", design: "mixed", cutouts: "off", shine: "on", detail: 1, hole: 2, make: "flat", thick: 0.4, inkcol: "c9a227", cardcol: "mixed", outlines: "off", outlinein: 0.6, view: "tree", night: "on", page: "280x280", margin: 10 };
+const P = o => ({ ...BASE, ...o });
+const PRESETS = {
+  classic: P({}),
+  nordic: P({ design: "nordic", seed: 8, cardcol: "red", inkcol: "f4f1ea", shine: "off" }),
+  snowfall: P({ design: "snowflake", seed: 5, cardcol: "navy", inkcol: "9aa0a6", mix: "all" }),
+  peppermint: P({ mix: "round", design: "peppermint", seed: 3, cardcol: "white", inkcol: "d7263d", size: 65 }),
+  forest: P({ mix: "tree", seed: 17, cardcol: "green", inkcol: "c9a227", size: 75 }),
+  starlight: P({ design: "stars", cutouts: "on", size: 85, seed: 12, cardcol: "gold", inkcol: "d7263d", mix: "all" }),
+  pairs: P({ make: "pair", size: 80, seed: 30, mix: "all" }),
+  tiny: P({ size: 45, page: "190x250", seed: 21, mix: "all" }),
+};
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { for (const [k, v] of Object.entries(PRESETS[b.dataset.preset])) $(k).value = v; run(); });
+IDS.forEach(k => $(k).addEventListener("input", () => run(k)));
+const save = (text, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const stem = r => `baubles-${r.o.mix}-${r.o.design}-${r.o.make}-s${r.o.size}-seed${r.o.seed}`;
+$("export").onclick = () => { if (last) save(toSVG(last, null, $("ticks").value === "on"), stem(last) + ".svg"); };
+$("split").onclick = () => {
+  if (!last) return;
+  const ls = penLayers(last), ticks = $("ticks").value !== "off";
+  ls.forEach((L, i) => setTimeout(() => save(toSVG(last, L.name, ticks), `${stem(last)}-${i + 1}of${ls.length}-${L.name}.svg`), i * 500));
+};
+$("loadbtn").onclick = () => $("loadsvg").click();
+$("loadsvg").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = "";
+  const mm = (await f.text()).match(/<desc id="plg-settings">([\s\S]*?)<\/desc>/);
+  if (!mm) { $("stats").textContent = "That SVG carries no PLG settings (it was exported by another tool)."; return; }
+  for (const [k, v] of Object.entries(JSON.parse(mm[1].replace(/&lt;/g, "<").replace(/&amp;/g, "&")))) if (IDS.includes(k)) $(k).value = v;
+  run();
+};
+addEventListener("resize", () => last && draw(last));
+window.__studio = { build, read, PRESETS, penLayers, toSVG };
+run();
+</script>
+</body>
+</html>
