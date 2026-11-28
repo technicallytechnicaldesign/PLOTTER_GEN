@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Make Christmas gift tags with knitted patterns, stars, hearts and cut-through windows. Download pen and cut SVGs for Cricut."><title>Christmas gift tags | Plotter Gen</title>
+<style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar span { margin-right:auto; font-style:italic; }
+.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+}
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
+    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();</script>
+
+<style>.eyebrow{font:12px var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.eyebrow a{color:inherit}header h1{font-size:2.3rem}.sub{max-width:80ch}input[type=text]{grid-column:1/-1;min-width:0;width:100%;padding:8px;border:1px solid var(--grid);background:var(--page);color:var(--ink);font:inherit}label{font-size:14px}legend{font-size:16px}.hint,.foot{font-size:13px}button{font-size:14px}.paper{background:#e8e3d9}button:disabled{opacity:.45;cursor:not-allowed}</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow"><a href="index.html">Plotter Gen</a> / Christmas collection</p>
+  <h1>A little something for you</h1>
+  <p class="sub">Whimsical gift tags in cosy knit, scattered stars and little hearts. Draw the details, cut the card, thread a ribbon. Leave room for a handwritten name or let the pen write it.</p>
+</header>
+<div class="wrap">
+<aside>
+  <fieldset><legend>Start with a favourite</legend>
+    <div class="row"><button data-preset="parcel">Parcel assortment</button><button data-preset="knit">Cosy knit</button><button data-preset="stars">Wish upon a star</button><button data-preset="hearts">With love</button><button data-preset="lace">Starlight windows</button><button data-preset="heartcuts">Heart windows</button><button data-preset="tiny">Little keepsakes</button><button data-preset="personal">For someone special</button></div>
+  </fieldset>
+  <fieldset><legend>The tags</legend>
+    <label>Shape <select id="shape"><option value="mixed">a little of everything</option><option value="tag">clipped parcel tag</option><option value="scallop">scalloped biscuit</option><option value="star">plump star</option><option value="heart">sweetheart</option></select></label>
+    <label>Height (mm) <output id="o-size"></output><input type="range" id="size" min="45" max="100" step="5" value="70"></label>
+    <label>How many (0 fills the sheet) <output id="o-count"></output><input type="range" id="count" min="0" max="24" step="1" value="0"></label>
+    <label>Seed <output id="o-seed"></output><input type="range" id="seed" min="1" max="999" step="1" value="24"></label>
+    <label>Ribbon hole (mm) <output id="o-hole"></output><input type="range" id="hole" min="2.5" max="5" step="0.5" value="3.5"></label>
+  </fieldset>
+  <fieldset><legend>A bit of magic</legend>
+    <label>Pattern <select id="pattern"><option value="mixed">knit, stars and hearts in turn</option><option value="knit">knitted stitches and Fair Isle</option><option value="stars">starbursts and shooting stars</option><option value="hearts">hearts on curling stems</option><option value="plain">just the stitched border</option></select></label>
+    <label>Cut-through windows <select id="cutouts"><option value="none">none</option><option value="stars">little stars</option><option value="hearts">little hearts</option><option value="mixed">stars and hearts</option></select></label>
+    <label>Pattern spacing (mm) <output id="o-pitch"></output><input type="range" id="pitch" min="3" max="6" step="0.5" value="4"></label>
+    <label>Border <select id="border"><option value="stitch">running stitch</option><option value="double">double running stitch</option><option value="none">none</option></select></label>
+    <p class="hint">Windows stay clear of the ribbon hole and writing space, with at least 2 mm of card between cuts. These are starting dimensions; test your card first.</p>
+  </fieldset>
+  <fieldset><legend>To someone, from someone</legend>
+    <label>Writing space <select id="writing"><option value="blank">blank name panel</option><option value="ruled">To / From with writing lines</option><option value="names">write the names below</option><option value="none">pattern all over</option></select></label>
+    <label>To <input type="text" id="recipient" value="" maxlength="20" placeholder="e.g. RUDOLPH" autocomplete="off"></label>
+    <label>From <input type="text" id="sender" value="" maxlength="20" placeholder="e.g. SANTA" autocomplete="off"></label>
+    <p class="hint">Names repeat on every tag. The pen uses single-stroke capitals, including Æ, Ø and Å. Long names shrink to fit; the sheet reports any that become too small. Leave names blank to write them by hand.</p>
+  </fieldset>
+  <fieldset><legend>Paper and colour</legend>
+    <label>Page <select id="page"><option value="190x250">190 x 250 mm (A4 / Letter safe)</option><option value="280x280">280 x 280 mm (12 x 12 mat)</option><option value="250x190">250 x 190 mm landscape</option></select></label>
+    <label>Margin (mm) <output id="o-margin"></output><input type="range" id="margin" min="5" max="25" step="1" value="10"></label>
+    <label>Card preview <select id="card"><option value="mixed">berry, spruce, cream and midnight</option><option value="cream">cream</option><option value="red">berry red</option><option value="green">spruce green</option><option value="navy">midnight blue</option><option value="kraft">parcel brown</option></select></label>
+    <label>Detail pen <select id="ink"><option value="b18835">warm gold</option><option value="b42e48">berry red</option><option value="29634d">spruce green</option><option value="252d3a">ink blue</option><option value="eee9da">ivory gel</option></select></label>
+    <label>Motif and names pen <select id="nameink"><option value="b18835">warm gold</option><option value="b42e48">berry red</option><option value="29634d">spruce green</option><option value="252d3a">ink blue</option><option value="eee9da">ivory gel</option></select></label>
+    <label>View <select id="view"><option value="finished">finished card</option><option value="paths">pen and cut paths</option></select></label>
+  </fieldset>
+  <fieldset><legend>Make your tags</legend>
+    <div class="row"><button class="go" id="export">Download SVG</button><button id="split">Download pen + cut files</button></div>
+    <div class="row"><button id="save">Save settings</button><button id="loadbtn">Load SVG or settings</button><input type="file" id="loadfile" accept=".svg,.json,image/svg+xml,application/json" hidden></div>
+    <p class="hint">In Design Space: set “Pen details” and “Pen names” to Draw, keep “Cut card” as Basic Cut, then select all and Attach. Split files have the same full-page registration frame: align them, remove the frames, then Attach. Card colours are preview only.</p>
+    <p class="hint" id="message" role="status" aria-live="polite"></p>
+  </fieldset>
+</aside>
+<main>
+  <div class="paper"><canvas id="cv" width="800" height="1000" role="img" aria-label="Live preview of gift tags on the cutting sheet"></canvas></div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <p class="foot">A small finishing touch for a thoughtful parcel. The SVG contains unfilled pen paths and closed cut contours in millimetres. Cut-through windows are empty holes in one piece of card.</p>
+</main>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+const DEFAULTS = {shape:'mixed',size:70,count:0,seed:24,hole:3.5,pattern:'mixed',cutouts:'none',pitch:4,border:'stitch',writing:'blank',recipient:'',sender:'',page:'190x250',margin:10,card:'mixed',ink:'b18835',nameink:'b18835',view:'finished'};
+const PRESETS = {
+  parcel:{...DEFAULTS},
+  knit:{...DEFAULTS,shape:'tag',pattern:'knit',card:'red',seed:8,border:'double',nameink:'eee9da'},
+  stars:{...DEFAULTS,shape:'star',pattern:'stars',card:'navy',writing:'blank',size:75,seed:19,nameink:'eee9da'},
+  hearts:{...DEFAULTS,shape:'heart',pattern:'hearts',card:'cream',ink:'b42e48',nameink:'b42e48',size:75,seed:14},
+  lace:{...DEFAULTS,shape:'scallop',pattern:'stars',cutouts:'stars',card:'green',size:80,seed:31},
+  heartcuts:{...DEFAULTS,shape:'tag',pattern:'hearts',cutouts:'hearts',card:'cream',ink:'b42e48',nameink:'b42e48',size:80,seed:6},
+  tiny:{...DEFAULTS,size:45,pattern:'mixed',pitch:3.5,writing:'none',seed:47},
+  personal:{...DEFAULTS,shape:'tag',pattern:'knit',writing:'names',recipient:'RUDOLPH',sender:'SANTA',card:'cream',ink:'29634d',nameink:'252d3a',size:80}
+};
+const NUM = ['size','count','seed','hole','pitch','margin'];
+const OPTIONS = {shape:['mixed','tag','scallop','star','heart'],pattern:['mixed','knit','stars','hearts','plain'],cutouts:['none','stars','hearts','mixed'],border:['stitch','double','none'],writing:['blank','ruled','names','none'],page:['190x250','280x280','250x190'],card:['mixed','cream','red','green','navy','kraft'],ink:['b18835','b42e48','29634d','252d3a','eee9da'],nameink:['b18835','b42e48','29634d','252d3a','eee9da'],view:['finished','paths']};
+function normalize(input) {
+  const o={...DEFAULTS};
+  for(const [k,values] of Object.entries(OPTIONS)) if(values.includes(input[k])) o[k]=input[k];
+  for(const [k,lo,hi,step] of [['size',45,100,5],['count',0,24,1],['seed',1,999,1],['hole',2.5,5,.5],['pitch',3,6,.5],['margin',5,25,1]]) {
+    const n=Number(input[k]); if(Number.isFinite(n)) o[k]=clamp(lo+Math.round((n-lo)/step)*step,lo,hi);
+  }
+  for(const k of ['recipient','sender']) if(typeof input[k]==='string') o[k]=input[k].slice(0,20);
+  return o;
+}
+function read(){return normalize(Object.fromEntries(Object.keys(DEFAULTS).map(k=>[k,$(k).value])));}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const close = p => [...p,p[0]];
+const circle=(x,y,r,n=40)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(TAU*i/n),y+r*Math.sin(TAU*i/n)]);
+const star=(x,y,r,n=5,inner=.54,angle=-Math.PI/2)=>Array.from({length:n*2},(_,i)=>[x+r*(i%2?inner:1)*Math.cos(angle+Math.PI*i/n),y+r*(i%2?inner:1)*Math.sin(angle+Math.PI*i/n)]);
+function heart(x,y,r){return Array.from({length:80},(_,i)=>{const t=TAU*i/80;return[x+r*Math.sin(t)**3,y-r*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16];});}
+function distance(p,poly){
+  let inside=false,d=Infinity;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[j],b=poly[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
+    d=Math.min(d,Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy));
+    if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+  }
+  return inside?-d:d;
+}
+function outline(kind,w,h){
+  if(kind==='tag') return [[w*.2,0],[w*.8,0],[w,h*.15],[w,h*.94],[w*.94,h],[w*.06,h],[0,h*.94],[0,h*.15]];
+  if(kind==='star'){
+    const p=star(0,0,1,5,.64),xs=p.map(p=>p[0]),ys=p.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
+    return p.map(([x,y])=>[(x-a)/(b-a)*w,(y-c)/(d-c)*h]);
+  }
+  if(kind==='heart'){
+    const p=heart(0,0,1),ys=p.map(p=>p[1]),a=Math.min(...ys),b=Math.max(...ys);
+    return p.map(([x,y])=>[(x+1)*w/2,(y-a)/(b-a)*h]);
+  }
+  return Array.from({length:240},(_,i)=>{const t=TAU*i/240,rr=1+.035*Math.cos(16*t);return[w/2+w/2/1.035*rr*Math.cos(t),h/2+h/2/1.035*rr*Math.sin(t)];});
+}
+function clipped(line,allowed){
+  const out=[];let run=[];
+  const flush=()=>{if(run.length>1&&run.some(p=>Math.hypot(p[0]-run[0][0],p[1]-run[0][1])>.18))out.push(run);run=[];};
+  for(let i=0;i<line.length-1;i++){
+    const a=line[i],b=line[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.3));
+    for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n];if(allowed(p))run.push(p);else flush();}
+  }
+  if(allowed(line[line.length-1]))run.push(line[line.length-1]);else flush();flush();return out;
+}
+const FONT={
+ A:'04 20 44|12 32',B:'04 00 30 41 32 02|32 43 34 04',C:'40 10 01 03 14 44',D:'04 00 30 41 43 34 04',E:'40 00 04 44|02 32',F:'04 00 40|02 32',G:'40 10 01 03 14 44 42 22',H:'00 04|40 44|02 42',I:'00 40|20 24|04 44',J:'00 40 43 34 14 03',K:'00 04|40 02 44',L:'00 04 44',M:'04 00 22 40 44',N:'04 00 44 40',O:'10 30 41 43 34 14 03 01 10',P:'04 00 30 41 32 02',Q:'10 30 41 43 34 14 03 01 10|23 44',R:'04 00 30 41 32 02|22 44',S:'40 10 01 12 32 43 34 04',T:'00 40|20 24',U:'00 03 14 34 43 40',V:'00 24 40',W:'00 14 22 34 40',X:'00 44|40 04',Y:'00 22 40|22 24',Z:'00 40 04 44',
+ '0':'10 30 41 43 34 14 03 01 10|03 41','1':'11 20 24|14 34','2':'00 30 41 32 04 44','3':'00 30 41 22 43 34 04','4':'00 02 42|40 44','5':'40 00 02 32 43 34 04','6':'40 10 01 03 14 34 43 32 02','7':'00 40 14','8':'12 01 10 30 41 32 12 03 14 34 43 32','9':'42 12 01 10 30 41 43 34 04','-':'02 42',"'":'20 11','.':'24 34',':':'21 31|23 33','!':'20 22|24 34','?':'00 30 41 22 23|24 34','&':'43 10 01 12 34 43|12 03 14 42',
+ 'Æ':'04 20 24|12 22|40 20 24 44|22 42','Ø':'10 30 41 43 34 14 03 01 10|04 40','Å':'04 21 44|12 32|10 2-1 30 21 10'
+};
+function lettering(text,x,y,height){
+  const lines=[];let at=x;
+  for(const char of text.toUpperCase()){
+    if(FONT[char])for(const stroke of FONT[char].split('|'))lines.push(stroke.split(' ').map(p=>{const m=p.match(/^(\d)(-?\d)$/);return[at+Number(m[1])*height/4,y+Number(m[2])*height/4];}));
+    at+=height*1.4;
+  }return lines;
+}
+function build(input){
+  const o=normalize(input),[W,H]=o.page.split('x').map(Number),rand=rng(o.seed),layers={detail:[],names:[],cut:[]},tags=[],notes=[];
+  const kinds=o.shape==='mixed'?['tag','scallop','star','heart']:[o.shape];
+  const w=o.size*(o.shape==='tag'?.68:o.shape==='mixed'?1:.95),h=o.size,gap=5;
+  const cols=Math.floor((W-2*o.margin+gap)/(w+gap)),rows=Math.floor((H-2*o.margin+gap)/(h+gap)),capacity=cols*rows,count=Math.min(o.count||capacity,capacity);
+  const sx=(W-cols*w-(cols-1)*gap)/2,sy=(H-rows*h-(rows-1)*gap)/2;
+  let windows=0,rejected=0,minText=Infinity;
+  if(o.count>capacity)notes.push(`Requested ${o.count}; ${capacity} fit at this size.`);
+  const cleaned={};for(const k of ['recipient','sender']){
+    const upper=o[k].normalize('NFC').toUpperCase();cleaned[k]=Array.from(upper).map(c=>c===' '||FONT[c]?c:' ').join('');
+    if(cleaned[k]!==upper)notes.push(`Some ${k==='recipient'?'To':'From'} characters are unsupported and were left blank.`);
+  }
+  for(let n=0;n<count;n++){
+    const kind=kinds[n%kinds.length],tw=kind==='tag'?o.size*.68:w,tx=sx+n%cols*(w+gap)+(w-tw)/2,ty=sy+Math.floor(n/cols)*(h+gap),poly=outline(kind,tw,h),cuts=[];
+    const hole={x:kind==='heart'?tw*.27:tw/2,y:kind==='star'?h*.22:kind==='heart'?h*.17:h*.115,r:o.hole/2};
+    const box=kind==='star'?[tw*.30,h*.405,tw*.70,h*.605]:kind==='heart'?[tw*.24,h*.41,tw*.76,h*.63]:[tw*.16,h*.56,tw*.84,h*.82];
+    const reserved=p=>o.writing!=='none'&&p[0]>box[0]-1.4&&p[0]<box[2]+1.4&&p[1]>box[1]-1.4&&p[1]<box[3]+1.4;
+    const base=p=>distance(p,poly)<-1.1&&Math.hypot(p[0]-hole.x,p[1]-hole.y)>hole.r+1.1;
+    const candidates=[];
+    for(let y=h*.25;y<h*.9;y+=h*.19)for(let x=tw*.2;x<tw*.9;x+=tw*.3){const r=2.3+rand()*.65;candidates.push({x:x+(rand()-.5)*2,y:y+(rand()-.5)*2,r});}
+    if(o.cutouts!=='none')for(let i=0;i<candidates.length;i++){
+      const q=candidates[i],margin=q.r+2.15,nearPanel=o.writing!=='none'&&q.x+margin>box[0]-1.4&&q.x-margin<box[2]+1.4&&q.y+margin>box[1]-1.4&&q.y-margin<box[3]+1.4;
+      if(distance([q.x,q.y],poly)>-margin||Math.hypot(q.x-hole.x,q.y-hole.y)<q.r+hole.r+2.15||nearPanel||cuts.some(c=>Math.hypot(q.x-c.x,q.y-c.y)<q.r+c.r+2.15)){rejected++;continue;}
+      const type=o.cutouts==='mixed'?(i%2?'hearts':'stars'):o.cutouts;
+      q.poly=type==='hearts'?heart(q.x,q.y,q.r):star(q.x,q.y,q.r);cuts.push(q);windows++;
+    }
+    const allowed=p=>base(p)&&!reserved(p)&&cuts.every(c=>distance(p,c.poly)>1.0);
+    const global=line=>line.map(([x,y])=>[x+tx,y+ty]);
+    const add=(p,layer='detail',fn=allowed)=>{for(const run of clipped(p,fn))layers[layer].push(global(run));};
+    layers.cut.push(global(close(poly)),global(close(circle(hole.x,hole.y,hole.r))));
+    for(const q of cuts)layers.cut.push(global(close(q.poly)));
+    if(o.border!=='none')for(const inset of o.border==='double'?[2.2,3.6]:[2.6]){
+      const center=[tw/2,h/2],scale=1-2*inset/Math.min(tw,h),p=close(poly.map(([x,y])=>[center[0]+(x-center[0])*scale,center[1]+(y-center[1])*scale]));
+      let length=0,run=[];const flush=()=>{if(run.length>1)add(run);run=[];};
+      for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(d/.25);for(let j=0;j<steps;j++){const u=j/steps,q=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];if((length+d*u)%3<1.65)run.push(q);else flush();}length+=d;}flush();
+    }
+    const pat=o.pattern==='mixed'?['knit','stars','hearts'][n%3]:o.pattern;
+    if(pat==='knit'){
+      const motif=n%2?heart(tw*.5,h*.34,h*.12):star(tw*.5,h*.34,h*.12,8,.48);
+      for(let row=0,y=4;y<h-3;y+=o.pitch,row++)for(let col=0,x=3;x<tw-2;x+=o.pitch,col++){
+        const inMotif=distance([x,y],motif)<0,yy=y+((col%2)*.15),ww=o.pitch*.29,hh=o.pitch*.29;
+        if(inMotif)add([[x-ww,yy-hh],[x+ww,yy+hh]],'names');
+        add([[x-ww,yy-hh],[x,yy+hh],[x+ww,yy-hh]],inMotif?'names':'detail');
+      }
+    } else if(pat==='stars'){
+      for(let y=9;y<h-3;y+=o.pitch*2.3)for(let x=4;x<tw-2;x+=o.pitch*2.5){
+        const xx=x+(rand()-.5)*o.pitch,yy=y+(rand()-.5)*o.pitch,r=1.1+rand()*1.1;
+        add(close(star(xx,yy,r,5,.46,rand()*.6-Math.PI/2)));
+        if(rand()>.5){add([[xx+r+1,yy],[xx+r+2.5,yy-.4]]);add([[xx,yy-r-1],[xx+.3,yy-r-2.2]]);}
+      }
+      const x=tw*.46,y=h*.32;add(close(star(x,y,h*.09,5,.48)), 'names');
+      for(let k=0;k<3;k++)add(Array.from({length:24},(_,i)=>[x-h*.07-i*.5,y+k*1.3+Math.sin(i/23*Math.PI)*h*.05]));
+    } else if(pat==='hearts'){
+      for(let x=tw*.2;x<tw;x+=o.pitch*2.7){
+        add(Array.from({length:100},(_,i)=>[x+Math.sin(i/99*Math.PI*3)*2.5,i/99*h]));
+        for(let y=10;y<h-4;y+=o.pitch*3){const sign=(Math.round(y)%2)?1:-1,xx=x+sign*2.5;add([[x,y+3],[xx,y]]);add(close(heart(xx,y-1,1.8)));}
+      }
+      add(close(heart(tw*.5,h*.33,h*.095)),'names');
+    }
+    if(o.writing==='ruled'||o.writing==='names'){
+      const bw=box[2]-box[0],bh=box[3]-box[1],font=Math.min(2.4,bh*.23),labelW=font*5,room=bw-labelW;
+      for(let i=0;i<2;i++){
+        const y=box[1]+i*bh*.57,key=i?'sender':'recipient',label=i?'FROM':'TO',labelH=font*(i?.72:1);
+        for(const p of lettering(label,box[0],y,labelH))add(p,'names',base);
+        const text=o.writing==='names'?cleaned[key]:'';
+        if(text.trim()){
+          const size=Math.min(font,room/(Math.max(1,text.length)*1.4));minText=Math.min(minText,size);
+          for(const p of lettering(text,box[0]+labelW,y,size))add(p,'names',base);
+        } else add([[box[0]+labelW,y+font],[box[2],y+font]],'names',base);
+      }
+    }
+    tags.push({kind,x:tx,y:ty,w:tw,h,poly:global(poly),hole:{x:tx+hole.x,y:ty+hole.y,r:hole.r},windows:cuts.map(c=>({...c,x:c.x+tx,y:c.y+ty,poly:global(c.poly)})),box:box.map((v,i)=>v+(i%2?ty:tx))});
+  }
+  if(minText<1.8)notes.push('A name is below 1.8 mm tall. Shorten it or use a larger tag for easier reading.');
+  if(rejected)notes.push(`${rejected} window positions omitted to protect the card and writing space.`);
+  const points=Object.values(layers).flat(3),finite=points.every(Number.isFinite),inside=Object.values(layers).every(ls=>ls.every(l=>l.every(([x,y])=>x>=o.margin-.05&&y>=o.margin-.05&&x<=W-o.margin+.05&&y<=H-o.margin+.05)));
+  const gates=[['Tags fit the sheet',count>0],['Finite coordinates',finite],['Inside page margin',inside],['Closed cut contours',layers.cut.every(p=>p.length>3&&Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<.001)],['Ribbon hole clearance',tags.every(t=>distance([t.hole.x,t.hole.y],t.poly)+t.hole.r<=-2)]];
+  if(!count)notes.push('No tags fit. Reduce the size or margin, or choose a larger page.');
+  return {o,W,H,layers,tags,count,capacity,windows,notes,gates};
+}
+const fmt=n=>Number(n.toFixed(3));
+const pathData=p=>p.map(([x,y],i)=>(i?'L':'M')+fmt(x)+' '+fmt(y)).join('');
+const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function toSVG(r,only='all'){
+  if(r.gates.some(g=>!g[1]))throw Error('Adjust the settings until all sheet checks pass.');
+  const groups=[['detail','Pen details','#'+r.o.ink],['names','Pen names','#'+r.o.nameink],['cut','Cut card','#da3358']];
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${r.W}mm" height="${r.H}mm" viewBox="0 0 ${r.W} ${r.H}"><title>Christmas gift tags</title><metadata id="gift-tag-settings">${xml(JSON.stringify({generator:'christmas-gift-tags',version:1,settings:r.o}))}</metadata>`;
+  for(const [key,label,col] of groups)if(only==='all'||only===key||only==='pen'&&key!=='cut'){
+    svg+=`<g id="${label.replaceAll(' ','-')}" fill="none" stroke="${col}" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round">`;
+    if(key==='cut'){for(const p of r.layers[key])svg+=`<path d="${pathData(p)}Z"/>`;}
+    else if(r.layers[key].length)svg+=`<path d="${r.layers[key].map(pathData).join('')}"/>`;
+    svg+='</g>';
+  }
+  if(only!=='all')svg+=`<g id="Registration-remove-after-aligning" fill="none" stroke="#777777" stroke-width="0.2"><path d="M1 1H${r.W-1}V${r.H-1}H1Z"/></g>`;
+  return svg+'</svg>';
+}
+const PALETTE={red:'#832d44',green:'#285747',cream:'#f3e8ce',navy:'#24344b',kraft:'#b99367'};
+function draw(r){
+  const cv=$('cv'),ctx=cv.getContext('2d'),scale=Math.min(760/r.W,960/r.H);cv.width=Math.round(r.W*scale);cv.height=Math.round(r.H*scale);
+  ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle=r.o.view==='finished'?'#e8e3d9':'#ffffff';ctx.fillRect(0,0,r.W,r.H);
+  const trace=p=>{ctx.moveTo(p[0][0],p[0][1]);for(const q of p.slice(1))ctx.lineTo(q[0],q[1]);};
+  if(r.o.view==='finished')for(let i=0;i<r.tags.length;i++){
+    const t=r.tags[i];ctx.beginPath();trace(close(t.poly));trace(close(circle(t.hole.x,t.hole.y,t.hole.r)));for(const w of t.windows)trace(close(w.poly));
+    ctx.fillStyle=PALETTE[r.o.card==='mixed'?['red','green','cream','navy'][i%4]:r.o.card];ctx.fill('evenodd');
+  }
+  for(const [key,col] of [['detail','#'+r.o.ink],['names','#'+r.o.nameink],['cut',r.o.view==='paths'?'#da3358':'#867a69']]){
+    ctx.lineWidth=key==='cut'?.16:.3;ctx.lineCap='round';ctx.lineJoin='round';
+    for(const p of r.layers[key]){
+      ctx.strokeStyle=col;
+      ctx.beginPath();trace(p);ctx.stroke();
+    }
+  }
+}
+let current;
+function update(){
+  current=build(read());draw(current);
+  for(const k of NUM)$('o-'+k).textContent=current.o[k];
+  const failures=current.gates.filter(g=>!g[1]);
+  $('stats').textContent=`${current.count} tags · ${current.windows} cut-through windows · ${current.W} × ${current.H} mm · ${failures.length?'Sheet needs adjustment: '+failures.map(g=>g[0]).join(', '):'Sheet checks pass'}${current.notes.length?' · '+current.notes.join(' '):''}`;
+  $('export').disabled=$('split').disabled=!!failures.length;
+}
+function apply(settings){const o=normalize(settings);for(const [k,v] of Object.entries(o))$(k).value=v;update();}
+function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function saveSVG(mode){try{download(toSVG(current,mode),`christmas-gift-tags-${current.o.seed}-${mode}.svg`,'image/svg+xml');}catch(e){$('message').textContent=e.message;}}
+for(const key of Object.keys(DEFAULTS))$(key).addEventListener(NUM.includes(key)||['recipient','sender'].includes(key)?'input':'change',update);
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{apply(PRESETS[b.dataset.preset]);$('message').textContent=b.textContent+' loaded.';}));
+$('export').addEventListener('click',()=>saveSVG('all'));
+$('split').addEventListener('click',()=>{saveSVG('pen');setTimeout(()=>saveSVG('cut'),300);$('message').textContent='Two SVGs requested. If your browser asks, allow multiple downloads.';});
+$('save').addEventListener('click',()=>download(JSON.stringify({generator:'christmas-gift-tags',version:1,settings:read()},null,2),'christmas-gift-tags-settings.json','application/json'));
+$('loadbtn').addEventListener('click',()=>$('loadfile').click());
+$('loadfile').addEventListener('change',async e=>{
+  try{
+    const file=e.target.files[0];if(!file)return;if(file.size>5e6)throw Error('Choose a gift tag SVG or settings file smaller than 5 MB.');
+    const text=await file.text();let data;
+    if(text.trimStart().startsWith('{'))data=JSON.parse(text);else{const doc=new DOMParser().parseFromString(text,'image/svg+xml');data=JSON.parse(doc.querySelector('metadata#gift-tag-settings')?.textContent||'null');}
+    if(!data||data.generator!=='christmas-gift-tags'||data.version!==1||!data.settings||typeof data.settings!=='object')throw Error('This file does not contain gift tag settings.');
+    apply(data.settings);$('message').textContent='Gift tag settings loaded.';
+  }catch(err){$('message').textContent=err.message;}finally{e.target.value='';}
+});
+window.__studio={PRESETS,DEFAULTS,read,build,toSVG,apply,distance,normalize};
+apply(DEFAULTS);
+</script>
+</body></html>

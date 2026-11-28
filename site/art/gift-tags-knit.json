@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-knit",
+  "title": "Cosy knit",
+  "preset": "knit",
+  "content": {},
+  "settings": {
+    "size": "70",
+    "count": "0",
+    "seed": "8",
+    "hole": "3.5",
+    "pitch": "4",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "tag",
+    "pattern": "knit",
+    "cutouts": "none",
+    "border": "double",
+    "writing": "blank",
+    "page": "190x250",
+    "card": "red",
+    "ink": "b18835",
+    "nameink": "eee9da",
+    "view": "finished"
+  },
+  "sourceHash": "78c2672361d2fa6090c082d9c10ccdc102fa27138151b5afd1d9098dafcc5b86",
+  "svg": "site/art/gift-tags-knit.svg",
+  "image": "site/art/gift-tags-knit.webp",
+  "page": "190x250",
+  "seed": 8
+}

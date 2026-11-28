@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-tiny",
+  "title": "Little keepsakes",
+  "preset": "tiny",
+  "content": {},
+  "settings": {
+    "size": "45",
+    "count": "0",
+    "seed": "47",
+    "hole": "3.5",
+    "pitch": "3.5",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "mixed",
+    "pattern": "mixed",
+    "cutouts": "none",
+    "border": "stitch",
+    "writing": "none",
+    "page": "190x250",
+    "card": "mixed",
+    "ink": "b18835",
+    "nameink": "b18835",
+    "view": "finished"
+  },
+  "sourceHash": "78c2672361d2fa6090c082d9c10ccdc102fa27138151b5afd1d9098dafcc5b86",
+  "svg": "site/art/gift-tags-tiny.svg",
+  "image": "site/art/gift-tags-tiny.webp",
+  "page": "190x250",
+  "seed": 47
+}

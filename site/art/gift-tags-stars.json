@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-stars",
+  "title": "Wish upon a star",
+  "preset": "stars",
+  "content": {},
+  "settings": {
+    "size": "75",
+    "count": "0",
+    "seed": "19",
+    "hole": "3.5",
+    "pitch": "4",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "star",
+    "pattern": "stars",
+    "cutouts": "none",
+    "border": "stitch",
+    "writing": "blank",
+    "page": "190x250",
+    "card": "navy",
+    "ink": "b18835",
+    "nameink": "eee9da",
+    "view": "finished"
+  },
+  "sourceHash": "78c2672361d2fa6090c082d9c10ccdc102fa27138151b5afd1d9098dafcc5b86",
+  "svg": "site/art/gift-tags-stars.svg",
+  "image": "site/art/gift-tags-stars.webp",
+  "page": "190x250",
+  "seed": 19
+}
