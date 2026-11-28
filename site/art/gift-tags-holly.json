@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-holly",
+  "title": "Holly & berries",
+  "preset": "holly",
+  "content": {},
+  "settings": {
+    "size": "80",
+    "count": "0",
+    "seed": "33",
+    "hole": "3.5",
+    "pitch": "4",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "tag",
+    "pattern": "holly",
+    "cutouts": "none",
+    "border": "stitch",
+    "writing": "blank",
+    "page": "190x250",
+    "card": "cream",
+    "ink": "29634d",
+    "nameink": "b42e48",
+    "view": "finished"
+  },
+  "sourceHash": "32b6eee1ee2f3099121f012ed4b62946571da0aa1c2b96a89015427de23dba6e",
+  "svg": "site/art/gift-tags-holly.svg",
+  "image": "site/art/gift-tags-holly.webp",
+  "page": "190x250",
+  "seed": 33
+}

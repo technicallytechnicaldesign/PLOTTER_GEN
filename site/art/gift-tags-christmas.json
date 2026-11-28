@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-christmas",
+  "title": "Christmas sampler",
+  "preset": "christmas",
+  "content": {},
+  "settings": {
+    "size": "60",
+    "count": "0",
+    "seed": "57",
+    "hole": "3.5",
+    "pitch": "4",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "mixed",
+    "pattern": "mixed",
+    "cutouts": "none",
+    "border": "stitch",
+    "writing": "blank",
+    "page": "280x280",
+    "card": "mixed",
+    "ink": "b18835",
+    "nameink": "b18835",
+    "view": "finished"
+  },
+  "sourceHash": "32b6eee1ee2f3099121f012ed4b62946571da0aa1c2b96a89015427de23dba6e",
+  "svg": "site/art/gift-tags-christmas.svg",
+  "image": "site/art/gift-tags-christmas.webp",
+  "page": "280x280",
+  "seed": 57
+}

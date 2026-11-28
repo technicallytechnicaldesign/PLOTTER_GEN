@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-forest",
+  "title": "Little fir forest",
+  "preset": "forest",
+  "content": {},
+  "settings": {
+    "size": "80",
+    "count": "0",
+    "seed": "21",
+    "hole": "3.5",
+    "pitch": "4",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "tag",
+    "pattern": "trees",
+    "cutouts": "none",
+    "border": "stitch",
+    "writing": "blank",
+    "page": "190x250",
+    "card": "cream",
+    "ink": "29634d",
+    "nameink": "29634d",
+    "view": "finished"
+  },
+  "sourceHash": "32b6eee1ee2f3099121f012ed4b62946571da0aa1c2b96a89015427de23dba6e",
+  "svg": "site/art/gift-tags-forest.svg",
+  "image": "site/art/gift-tags-forest.webp",
+  "page": "190x250",
+  "seed": 21
+}

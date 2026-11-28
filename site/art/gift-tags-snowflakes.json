@@ -1,0 +1,32 @@
+{
+  "studio": "christmas-gift-tags-studio.html",
+  "id": "gift-tags-snowflakes",
+  "title": "Let it snow",
+  "preset": "snowflakes",
+  "content": {},
+  "settings": {
+    "size": "80",
+    "count": "0",
+    "seed": "12",
+    "hole": "3.5",
+    "pitch": "4",
+    "recipient": "",
+    "sender": "",
+    "margin": "10",
+    "shape": "scallop",
+    "pattern": "snowflakes",
+    "cutouts": "none",
+    "border": "stitch",
+    "writing": "blank",
+    "page": "190x250",
+    "card": "navy",
+    "ink": "eee9da",
+    "nameink": "eee9da",
+    "view": "finished"
+  },
+  "sourceHash": "32b6eee1ee2f3099121f012ed4b62946571da0aa1c2b96a89015427de23dba6e",
+  "svg": "site/art/gift-tags-snowflakes.svg",
+  "image": "site/art/gift-tags-snowflakes.webp",
+  "page": "190x250",
+  "seed": 12
+}

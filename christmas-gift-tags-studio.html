@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Make Christmas gift tags with knitted patterns, stars, hearts and cut-through windows. Download pen and cut SVGs for Cricut."><title>Christmas gift tags | Plotter Gen</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Make Christmas gift tags with knit, snowflakes, fir trees, holly, stars, hearts and cut-through windows. Download pen and cut SVGs for Cricut."><title>Christmas gift tags | Plotter Gen</title>
 <style>
 :root {
   --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
@@ -183,12 +183,12 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
 <header>
   <p class="eyebrow"><a href="index.html">Plotter Gen</a> / Christmas collection</p>
   <h1>A little something for you</h1>
-  <p class="sub">Whimsical gift tags in cosy knit, scattered stars and little hearts. Draw the details, cut the card, thread a ribbon. Leave room for a handwritten name or let the pen write it.</p>
+  <p class="sub">Whimsical gift tags in cosy knit, snowflakes, fir trees, holly, stars and little hearts. Draw the details, cut the card, thread a ribbon. Leave room for a handwritten name or let the pen write it.</p>
 </header>
 <div class="wrap">
 <aside>
   <fieldset><legend>Start with a favourite</legend>
-    <div class="row"><button data-preset="parcel">Parcel assortment</button><button data-preset="knit">Cosy knit</button><button data-preset="stars">Wish upon a star</button><button data-preset="hearts">With love</button><button data-preset="lace">Starlight windows</button><button data-preset="heartcuts">Heart windows</button><button data-preset="tiny">Little keepsakes</button><button data-preset="personal">For someone special</button></div>
+    <div class="row"><button data-preset="parcel">Parcel assortment</button><button data-preset="knit">Cosy knit</button><button data-preset="snowflakes">Let it snow</button><button data-preset="forest">Little fir forest</button><button data-preset="holly">Holly &amp; berries</button><button data-preset="christmas">Christmas sampler</button><button data-preset="stars">Wish upon a star</button><button data-preset="hearts">With love</button><button data-preset="lace">Starlight windows</button><button data-preset="heartcuts">Heart windows</button><button data-preset="tiny">Little keepsakes</button><button data-preset="personal">For someone special</button></div>
   </fieldset>
   <fieldset><legend>The tags</legend>
     <label>Shape <select id="shape"><option value="mixed">a little of everything</option><option value="tag">clipped parcel tag</option><option value="scallop">scalloped biscuit</option><option value="star">plump star</option><option value="heart">sweetheart</option></select></label>
@@ -198,10 +198,11 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
     <label>Ribbon hole (mm) <output id="o-hole"></output><input type="range" id="hole" min="2.5" max="5" step="0.5" value="3.5"></label>
   </fieldset>
   <fieldset><legend>A bit of magic</legend>
-    <label>Pattern <select id="pattern"><option value="mixed">knit, stars and hearts in turn</option><option value="knit">knitted stitches and Fair Isle</option><option value="stars">starbursts and shooting stars</option><option value="hearts">hearts on curling stems</option><option value="plain">just the stitched border</option></select></label>
+    <label>Pattern <select id="pattern"><option value="mixed">a Christmas assortment</option><option value="knit">knitted stitches and Fair Isle</option><option value="snowflakes">six-armed snowflakes</option><option value="trees">little fir trees</option><option value="holly">holly leaves and berries</option><option value="stars">wishing stars</option><option value="hearts">little hearts</option><option value="plain">just the stitched border</option></select></label>
     <label>Cut-through windows <select id="cutouts"><option value="none">none</option><option value="stars">little stars</option><option value="hearts">little hearts</option><option value="mixed">stars and hearts</option></select></label>
     <label>Pattern spacing (mm) <output id="o-pitch"></output><input type="range" id="pitch" min="3" max="6" step="0.5" value="4"></label>
     <label>Border <select id="border"><option value="stitch">running stitch</option><option value="double">double running stitch</option><option value="none">none</option></select></label>
+    <p class="hint">Small motifs stay whole, with breathing room around the border, ribbon hole, cut-outs and name panel.</p>
     <p class="hint">Windows stay clear of the ribbon hole and writing space, with at least 2 mm of card between cuts. These are starting dimensions; test your card first.</p>
   </fieldset>
   <fieldset><legend>To someone, from someone</legend>
@@ -245,9 +246,13 @@ const PRESETS = {
   heartcuts:{...DEFAULTS,shape:'tag',pattern:'hearts',cutouts:'hearts',card:'cream',ink:'b42e48',nameink:'b42e48',size:80,seed:6},
   tiny:{...DEFAULTS,size:45,pattern:'mixed',pitch:3.5,writing:'none',seed:47},
   personal:{...DEFAULTS,shape:'tag',pattern:'knit',writing:'names',recipient:'RUDOLPH',sender:'SANTA',card:'cream',ink:'29634d',nameink:'252d3a',size:80}
+  ,snowflakes:{...DEFAULTS,shape:'scallop',pattern:'snowflakes',size:80,card:'navy',ink:'eee9da',nameink:'eee9da',seed:12}
+  ,forest:{...DEFAULTS,shape:'tag',pattern:'trees',size:80,card:'cream',ink:'29634d',nameink:'29634d',seed:21}
+  ,holly:{...DEFAULTS,shape:'tag',pattern:'holly',size:80,card:'cream',ink:'29634d',nameink:'b42e48',seed:33}
+  ,christmas:{...DEFAULTS,shape:'mixed',pattern:'mixed',size:60,page:'280x280',card:'mixed',ink:'b18835',nameink:'b18835',seed:57}
 };
 const NUM = ['size','count','seed','hole','pitch','margin'];
-const OPTIONS = {shape:['mixed','tag','scallop','star','heart'],pattern:['mixed','knit','stars','hearts','plain'],cutouts:['none','stars','hearts','mixed'],border:['stitch','double','none'],writing:['blank','ruled','names','none'],page:['190x250','280x280','250x190'],card:['mixed','cream','red','green','navy','kraft'],ink:['b18835','b42e48','29634d','252d3a','eee9da'],nameink:['b18835','b42e48','29634d','252d3a','eee9da'],view:['finished','paths']};
+const OPTIONS = {shape:['mixed','tag','scallop','star','heart'],pattern:['mixed','knit','stars','hearts','snowflakes','trees','holly','plain'],cutouts:['none','stars','hearts','mixed'],border:['stitch','double','none'],writing:['blank','ruled','names','none'],page:['190x250','280x280','250x190'],card:['mixed','cream','red','green','navy','kraft'],ink:['b18835','b42e48','29634d','252d3a','eee9da'],nameink:['b18835','b42e48','29634d','252d3a','eee9da'],view:['finished','paths']};
 function normalize(input) {
   const o={...DEFAULTS};
   for(const [k,values] of Object.entries(OPTIONS)) if(values.includes(input[k])) o[k]=input[k];
@@ -293,6 +298,58 @@ function clipped(line,allowed){
   }
   if(allowed(line[line.length-1]))run.push(line[line.length-1]);else flush();flush();return out;
 }
+function samples(line,step=.4){
+  const points=[];
+  for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],count=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step));for(let j=0;j<count;j++)points.push([a[0]+(b[0]-a[0])*j/count,a[1]+(b[1]-a[1])*j/count]);}
+  return [...points,line.at(-1)];
+}
+const INSET_CACHE=new Map();
+function insetLoops(poly,w,h,inset,key){
+  const cacheKey=[key,w,h,inset].join(':');if(INSET_CACHE.has(cacheKey))return INSET_CACHE.get(cacheKey);
+  const step=.65,nx=Math.ceil(w/step)+1,ny=Math.ceil(h/step)+1,field=new Float32Array(nx*ny),edges=new Map();
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)field[y*nx+x]=distance([x*step,y*step],poly)+inset;
+  const link=(a,b)=>{if(!edges.has(a))edges.set(a,[]);if(!edges.has(b))edges.set(b,[]);edges.get(a).push(b);edges.get(b).push(a);};
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    const k=j*nx+i,a=field[k],b=field[k+1],c=field[k+nx+1],d=field[k+nx],code=(a<0?1:0)|(b<0?2:0)|(c<0?4:0)|(d<0?8:0),top=k*2,bottom=(k+nx)*2,left=k*2+1,right=(k+1)*2+1,mid=a+b+c+d<0;
+    switch(code){
+      case 1:case 14:link(left,top);break;case 2:case 13:link(top,right);break;case 3:case 12:link(left,right);break;
+      case 4:case 11:link(right,bottom);break;case 6:case 9:link(top,bottom);break;case 7:case 8:link(left,bottom);break;
+      case 5:if(mid){link(top,right);link(bottom,left);}else{link(left,top);link(right,bottom);}break;
+      case 10:if(mid){link(left,top);link(right,bottom);}else{link(top,right);link(bottom,left);}break;
+    }
+  }
+  const point=e=>{const k=e>>1,x=k%nx,y=(k-x)/nx,k2=e&1?k+nx:k+1,t=field[k]/(field[k]-field[k2]);return e&1?[x*step,(y+t)*step]:[(x+t)*step,y*step];};
+  const seen=new Set(),loops=[];
+  for(const start of edges.keys()){
+    if(seen.has(start))continue;const line=[];let prev=-1,at=start;
+    for(;;){seen.add(at);line.push(point(at));const next=edges.get(at).find(e=>e!==prev&&!seen.has(e));if(next===undefined){if(edges.get(at).includes(start)&&line.length>3)loops.push(close(line));break;}prev=at;at=next;}
+  }
+  if(INSET_CACHE.size>120)INSET_CACHE.clear();INSET_CACHE.set(cacheKey,loops);return loops;
+}
+function motif(type,x,y,r,large=false,angle=0){
+  const groups=[];
+  const add=(line,layer='detail')=>groups.push({line:line.map(([u,v])=>[x+r*(u*Math.cos(angle)-v*Math.sin(angle)),y+r*(u*Math.sin(angle)+v*Math.cos(angle))]),layer});
+  if(type==='stars')add(close(star(0,0,1,5,.48)),large?'names':'detail');
+  if(type==='hearts')add(close(heart(0,0,.88)),large?'names':'detail');
+  if(type==='snowflakes'){
+    for(let arm=0;arm<6;arm++){
+      const a=TAU*arm/6,dx=Math.cos(a),dy=Math.sin(a),at=(u,v)=>[dx*u-dy*v,dy*u+dx*v];
+      add([at(0,0),at(1,0)],large?'names':'detail');
+      for(const t of large?[.46,.72]:[.62])for(const sign of [-1,1])add([at(t+.18,sign*.18),at(t,0)],large?'names':'detail');
+    }
+  }
+  if(type==='trees'){
+    add([[0,-.82],[.35,-.35],[.20,-.35],[.53,.03],[.32,.03],[.72,.59],[-.72,.59],[-.32,.03],[-.53,.03],[-.20,-.35],[-.35,-.35],[0,-.82]]);
+    add([[0,.59],[0,.92]]);
+    if(large){add([[-.29,-.13],[.29,-.13]],'names');add([[-.41,.30],[.41,.30]],'names');}
+  }
+  if(type==='holly'){
+    const leaf=[[.32,-.13],[.42,-.48],[.55,-.45],[.62,-.73],[.76,-.65],[.96,-.83],[.98,-.53],[.87,-.42],[.92,-.29],[.67,-.23],[.63,-.08],[.32,-.13]];
+    add(leaf);add(leaf.map(([u,v])=>[-u,v]));
+    for(const [u,v] of [[-.23,.20],[.23,.20],[0,-.20]])add(close(circle(u,v,.14,16)),'names');
+  }
+  return groups;
+}
 const FONT={
  A:'04 20 44|12 32',B:'04 00 30 41 32 02|32 43 34 04',C:'40 10 01 03 14 44',D:'04 00 30 41 43 34 04',E:'40 00 04 44|02 32',F:'04 00 40|02 32',G:'40 10 01 03 14 44 42 22',H:'00 04|40 44|02 42',I:'00 40|20 24|04 44',J:'00 40 43 34 14 03',K:'00 04|40 02 44',L:'00 04 44',M:'04 00 22 40 44',N:'04 00 44 40',O:'10 30 41 43 34 14 03 01 10',P:'04 00 30 41 32 02',Q:'10 30 41 43 34 14 03 01 10|23 44',R:'04 00 30 41 32 02|22 44',S:'40 10 01 12 32 43 34 04',T:'00 40|20 24',U:'00 03 14 34 43 40',V:'00 24 40',W:'00 14 22 34 40',X:'00 44|40 04',Y:'00 22 40|22 24',Z:'00 40 04 44',
  '0':'10 30 41 43 34 14 03 01 10|03 41','1':'11 20 24|14 34','2':'00 30 41 32 04 44','3':'00 30 41 22 43 34 04','4':'00 02 42|40 44','5':'40 00 02 32 43 34 04','6':'40 10 01 03 14 34 43 32 02','7':'00 40 14','8':'12 01 10 30 41 32 12 03 14 34 43 32','9':'42 12 01 10 30 41 43 34 04','-':'02 42',"'":'20 11','.':'24 34',':':'21 31|23 33','!':'20 22|24 34','?':'00 30 41 22 23|24 34','&':'43 10 01 12 34 43|12 03 14 42',
@@ -320,52 +377,60 @@ function build(input){
   for(let n=0;n<count;n++){
     const kind=kinds[n%kinds.length],tw=kind==='tag'?o.size*.68:w,tx=sx+n%cols*(w+gap)+(w-tw)/2,ty=sy+Math.floor(n/cols)*(h+gap),poly=outline(kind,tw,h),cuts=[];
     const hole={x:kind==='heart'?tw*.27:tw/2,y:kind==='star'?h*.22:kind==='heart'?h*.17:h*.115,r:o.hole/2};
-    const box=kind==='star'?[tw*.30,h*.405,tw*.70,h*.605]:kind==='heart'?[tw*.24,h*.41,tw*.76,h*.63]:[tw*.16,h*.56,tw*.84,h*.82];
+    const borderLane=o.border==='double'?5.1:o.border==='stitch'?4.3:2.0;
+    const box=kind==='star'?[tw*.30,h*.47,tw*.70,h*.66]:kind==='heart'?[tw*.24,h*.46,tw*.76,h*.65]:[tw*.16,h*.56,tw*.84,h*.82];
+    for(let attempt=0;attempt<30;attempt++){
+      const corners=[[box[0],box[1]],[box[2],box[1]],[box[0],box[3]],[box[2],box[3]]];
+      if(corners.every(p=>distance(p,poly)<-borderLane-.5))break;
+      box[0]+=.35;box[2]-=.35;box[3]-=.1;
+    }
     const reserved=p=>o.writing!=='none'&&p[0]>box[0]-1.4&&p[0]<box[2]+1.4&&p[1]>box[1]-1.4&&p[1]<box[3]+1.4;
     const base=p=>distance(p,poly)<-1.1&&Math.hypot(p[0]-hole.x,p[1]-hole.y)>hole.r+1.1;
     const candidates=[];
     for(let y=h*.25;y<h*.9;y+=h*.19)for(let x=tw*.2;x<tw*.9;x+=tw*.3){const r=2.3+rand()*.65;candidates.push({x:x+(rand()-.5)*2,y:y+(rand()-.5)*2,r});}
     if(o.cutouts!=='none')for(let i=0;i<candidates.length;i++){
-      const q=candidates[i],margin=q.r+2.15,nearPanel=o.writing!=='none'&&q.x+margin>box[0]-1.4&&q.x-margin<box[2]+1.4&&q.y+margin>box[1]-1.4&&q.y-margin<box[3]+1.4;
-      if(distance([q.x,q.y],poly)>-margin||Math.hypot(q.x-hole.x,q.y-hole.y)<q.r+hole.r+2.15||nearPanel||cuts.some(c=>Math.hypot(q.x-c.x,q.y-c.y)<q.r+c.r+2.15)){rejected++;continue;}
+      const q=candidates[i],margin=q.r*1.1+Math.max(2.2,borderLane+.6),nearPanel=o.writing!=='none'&&q.x+q.r*1.1+2.2>box[0]-1.4&&q.x-q.r*1.1-2.2<box[2]+1.4&&q.y+q.r*1.1+2.2>box[1]-1.4&&q.y-q.r*1.1-2.2<box[3]+1.4;
+      if(distance([q.x,q.y],poly)>-margin||Math.hypot(q.x-hole.x,q.y-hole.y)<q.r*1.1+hole.r+2.2||nearPanel||cuts.some(c=>Math.hypot(q.x-c.x,q.y-c.y)<(q.r+c.r)*1.1+2.2)){rejected++;continue;}
       const type=o.cutouts==='mixed'?(i%2?'hearts':'stars'):o.cutouts;
       q.poly=type==='hearts'?heart(q.x,q.y,q.r):star(q.x,q.y,q.r);cuts.push(q);windows++;
     }
     const allowed=p=>base(p)&&!reserved(p)&&cuts.every(c=>distance(p,c.poly)>1.0);
     const global=line=>line.map(([x,y])=>[x+tx,y+ty]);
     const add=(p,layer='detail',fn=allowed)=>{for(const run of clipped(p,fn))layers[layer].push(global(run));};
+    const motifs=[],borderPaths=[];
+    const whole=(line,fn=allowed)=>samples(line).every(fn);
+    const borderSafe=p=>base(p)&&cuts.every(c=>distance(p,c.poly)>1.15);
+    const patternSafe=p=>distance(p,poly)<-borderLane&&Math.hypot(p[0]-hole.x,p[1]-hole.y)>hole.r+1.7&&!reserved(p)&&cuts.every(c=>distance(p,c.poly)>1.25);
+    const place=(type,x,y,parts)=>{
+      const points=parts.flatMap(p=>p.line),r=Math.max(...points.map(p=>Math.hypot(p[0]-x,p[1]-y)));
+      if(motifs.some(m=>Math.hypot(x-m.x,y-m.y)<r+m.r+.85)||parts.some(p=>!whole(p.line,patternSafe)))return false;
+      for(const p of parts)layers[p.layer].push(global(p.line));
+      motifs.push({type,x,y,r,parts:parts.map(p=>({layer:p.layer,line:p.line}))});return true;
+    };
     layers.cut.push(global(close(poly)),global(close(circle(hole.x,hole.y,hole.r))));
     for(const q of cuts)layers.cut.push(global(close(q.poly)));
-    if(o.border!=='none')for(const inset of o.border==='double'?[2.2,3.6]:[2.6]){
-      const center=[tw/2,h/2],scale=1-2*inset/Math.min(tw,h),p=close(poly.map(([x,y])=>[center[0]+(x-center[0])*scale,center[1]+(y-center[1])*scale]));
-      let length=0,run=[];const flush=()=>{if(run.length>1)add(run);run=[];};
-      for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(d/.25);for(let j=0;j<steps;j++){const u=j/steps,q=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];if((length+d*u)%3<1.65)run.push(q);else flush();}length+=d;}flush();
+    if(o.border!=='none')for(const inset of o.border==='double'?[2.0,3.3]:[2.2])for(const p of insetLoops(poly,tw,h,inset,kind)){
+      let length=0,run=[];const flush=()=>{if(run.length>1&&whole(run,borderSafe)){layers.detail.push(global(run));borderPaths.push(global(run));}run=[];};
+      for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(d/.20);for(let j=0;j<steps;j++){const u=j/steps,q=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];if((length+d*u)%3.2<1.65)run.push(q);else flush();}length+=d;}flush();
     }
-    const pat=o.pattern==='mixed'?['knit','stars','hearts'][n%3]:o.pattern;
+    const pat=o.pattern==='mixed'?['knit','snowflakes','stars','hearts','trees','holly'][n%6]:o.pattern;
     if(pat==='knit'){
-      const motif=n%2?heart(tw*.5,h*.34,h*.12):star(tw*.5,h*.34,h*.12,8,.48);
-      for(let row=0,y=4;y<h-3;y+=o.pitch,row++)for(let col=0,x=3;x<tw-2;x+=o.pitch,col++){
-        const inMotif=distance([x,y],motif)<0,yy=y+((col%2)*.15),ww=o.pitch*.29,hh=o.pitch*.29;
-        if(inMotif)add([[x-ww,yy-hh],[x+ww,yy+hh]],'names');
-        add([[x-ww,yy-hh],[x,yy+hh],[x+ww,yy-hh]],inMotif?'names':'detail');
+      const fair=rand()<.5?heart(tw*.5,h*.33,h*.15):star(tw*.5,h*.33,h*.16,8,.5);
+      for(let row=-Math.ceil(h/o.pitch);row<=Math.ceil(h/o.pitch);row++)for(let col=-Math.ceil(tw/o.pitch);col<=Math.ceil(tw/o.pitch);col++){
+        const x=tw/2+col*o.pitch,y=h*.33+row*o.pitch,ww=o.pitch*.24,hh=o.pitch*.25;
+        place('stitch',x,y,[{line:[[x-ww,y-hh],[x,y+hh],[x+ww,y-hh]],layer:distance([x,y],fair)<0?'names':'detail'}]);
       }
-    } else if(pat==='stars'){
-      for(let y=9;y<h-3;y+=o.pitch*2.3)for(let x=4;x<tw-2;x+=o.pitch*2.5){
-        const xx=x+(rand()-.5)*o.pitch,yy=y+(rand()-.5)*o.pitch,r=1.1+rand()*1.1;
-        add(close(star(xx,yy,r,5,.46,rand()*.6-Math.PI/2)));
-        if(rand()>.5){add([[xx+r+1,yy],[xx+r+2.5,yy-.4]]);add([[xx,yy-r-1],[xx+.3,yy-r-2.2]]);}
+    } else if(pat!=='plain'){
+      const heroX=tw/2,heroY=kind==='star'?h*.35:kind==='heart'?h*.31:h*.33;
+      for(const factor of [1,.82,.65]){const radius=Math.min(tw*.19,h*.115)*factor;if(place('hero-'+pat,heroX,heroY,motif(pat,heroX,heroY,radius,true,pat==='stars'?.12:0)))break;}
+      const pitch=o.pitch*2.4,radius=pat==='holly'?Math.min(3.1,o.pitch*.65):Math.min(2.6,o.pitch*.57),phase=rand()*.3;
+      for(let row=0,y=phase+pitch*.5;y<h;y+=pitch,row++)for(let col=-Math.ceil(tw/pitch),x=tw/2+col*pitch+(row%2?pitch*.5:0);x<tw+pitch;x+=pitch,col++){
+        const xx=x,yy=y,angle=pat==='stars'?((row+col)%3-1)*.14:0;
+        place(pat,xx,yy,motif(pat,xx,yy,radius,false,angle));
       }
-      const x=tw*.46,y=h*.32;add(close(star(x,y,h*.09,5,.48)), 'names');
-      for(let k=0;k<3;k++)add(Array.from({length:24},(_,i)=>[x-h*.07-i*.5,y+k*1.3+Math.sin(i/23*Math.PI)*h*.05]));
-    } else if(pat==='hearts'){
-      for(let x=tw*.2;x<tw;x+=o.pitch*2.7){
-        add(Array.from({length:100},(_,i)=>[x+Math.sin(i/99*Math.PI*3)*2.5,i/99*h]));
-        for(let y=10;y<h-4;y+=o.pitch*3){const sign=(Math.round(y)%2)?1:-1,xx=x+sign*2.5;add([[x,y+3],[xx,y]]);add(close(heart(xx,y-1,1.8)));}
-      }
-      add(close(heart(tw*.5,h*.33,h*.095)),'names');
     }
     if(o.writing==='ruled'||o.writing==='names'){
-      const bw=box[2]-box[0],bh=box[3]-box[1],font=Math.min(2.4,bh*.23),labelW=font*5,room=bw-labelW;
+      const bw=box[2]-box[0],bh=box[3]-box[1],font=Math.min(2.4,bh*.23,bw/10),labelW=font*5,room=bw-labelW;
       for(let i=0;i<2;i++){
         const y=box[1]+i*bh*.57,key=i?'sender':'recipient',label=i?'FROM':'TO',labelH=font*(i?.72:1);
         for(const p of lettering(label,box[0],y,labelH))add(p,'names',base);
@@ -376,7 +441,7 @@ function build(input){
         } else add([[box[0]+labelW,y+font],[box[2],y+font]],'names',base);
       }
     }
-    tags.push({kind,x:tx,y:ty,w:tw,h,poly:global(poly),hole:{x:tx+hole.x,y:ty+hole.y,r:hole.r},windows:cuts.map(c=>({...c,x:c.x+tx,y:c.y+ty,poly:global(c.poly)})),box:box.map((v,i)=>v+(i%2?ty:tx))});
+    tags.push({kind,pattern:pat,x:tx,y:ty,w:tw,h,poly:global(poly),hole:{x:tx+hole.x,y:ty+hole.y,r:hole.r},windows:cuts.map(c=>({...c,x:c.x+tx,y:c.y+ty,poly:global(c.poly)})),box:box.map((v,i)=>v+(i%2?ty:tx)),borderPaths,motifs:motifs.map(m=>({...m,x:m.x+tx,y:m.y+ty,parts:m.parts.map(p=>({...p,line:global(p.line)}))}))});
   }
   if(minText<1.8)notes.push('A name is below 1.8 mm tall. Shorten it or use a larger tag for easier reading.');
   if(rejected)notes.push(`${rejected} window positions omitted to protect the card and writing space.`);
