@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Six Christmas window cards with a sliding pocket for children's drawings. Cut a tree, baubles, present, snowman, stars or mitten, then add a colourful paper insert."><title>Christmas window cards | Plotter Gen</title><style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar span { margin-right:auto; font-style:italic; }
+.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+}
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
+    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();</script>
+<style>.eyebrow{font:12px var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.eyebrow a{color:inherit}header h1{font-size:2.3rem}.sub{max-width:80ch}label{font-size:14px}legend,.making h2{font-size:16px}button{font-size:14px}.hint,.foot{font-size:13px}.making{background:var(--surface);border:1px solid var(--grid);padding:14px 20px;margin-top:14px}.making h2{font-weight:normal;margin:0}.making ol{padding-left:22px;font-size:15px}.making li{margin:7px 0}button:disabled{opacity:.45;cursor:not-allowed}</style></head>
+<body>
+<header>
+  <p class="eyebrow"><a href="index.html">Plotter Gen</a> / Christmas collection</p>
+  <h1>Made by little hands</h1>
+  <p class="sub">Cut a little Christmas window, let your child fill a sheet of paper with colour, then slide their drawing into the pocket behind it. Six simple cards, one easy construction, a different little masterpiece every time.</p>
+</header>
+<div class="wrap">
+<aside>
+  <fieldset><legend>Choose a Christmas window</legend>
+    <div class="row"><button data-preset="tree">Little tree</button><button data-preset="baubles">Three baubles</button><button data-preset="present">A little present</button><button data-preset="snowman">Snowman</button><button data-preset="stars">Christmas stars</button><button data-preset="mitten">Cosy mitten</button></div>
+    <label>Motif <select id="motif"><option value="tree">tree and star</option><option value="baubles">three baubles</option><option value="present">present with a ribbon</option><option value="snowman">snowman in a hat</option><option value="stars">Christmas stars</option><option value="mitten">cosy mitten</option></select></label>
+  </fieldset>
+  <fieldset><legend>Card and paper</legend>
+    <label>Folded card size <select id="size"><option value="100x140">100 x 140 mm</option><option value="105x148">A6, 105 x 148 mm</option><option value="90x125">little card, 90 x 125 mm</option><option value="110x110">square, 110 x 110 mm</option></select></label>
+    <label>Cutting page <select id="page"><option value="250x190">250 x 190 mm (A4 / Letter safe)</option><option value="280x280">280 x 280 mm (12 x 12 mat)</option><option value="190x250">190 x 250 mm portrait</option></select></label>
+    <label>Sheet to preview <select id="sheet"><option value="cover">folding cover</option><option value="pocket">inside pocket backer</option><option value="insert">blank drawing insert</option></select></label>
+    <p class="hint">The three parts use separate sheets. The cover rotates on the page when needed. The insert is plain paper; the cover and pocket backer are card.</p>
+  </fieldset>
+  <fieldset><legend>A little finishing touch</legend>
+    <label>Optional pen work <select id="pen"><option value="message">greeting and small details</option><option value="stitched">greeting and stitched border</option><option value="off">cut only, no pen</option></select></label>
+    <label data-when="pen!=off">Greeting <select id="greeting"><option value="merry">Merry Christmas</option><option value="jul">Glædelig jul</option><option value="none">no greeting</option></select></label>
+    <label data-when="pen!=off">Pen colour <select id="ink"><option value="29634d">spruce green</option><option value="b42e48">berry red</option><option value="b18835">warm gold</option><option value="252d3a">ink blue</option><option value="eee9da">ivory gel</option></select></label>
+    <label>Pocket glue guides <select id="guides"><option value="on">draw the three glue rails</option><option value="off">no pen guides</option></select></label>
+    <p class="hint">For a blade-only job, choose “cut only” and turn off the pocket guides. Crease the cover by hand, or set its Fold layer to Score in Design Space.</p>
+  </fieldset>
+  <fieldset><legend>See how it works</legend>
+    <label>View <select id="view"><option value="finished">finished card</option><option value="parts">how the parts fit</option><option value="drawing">drawing insert and window positions</option><option value="sheet">flat cutting sheet</option></select></label>
+    <label>Card colour (preview) <select id="card"><option value="cream">cream</option><option value="red">berry red</option><option value="green">spruce green</option><option value="navy">midnight blue</option><option value="white">white</option></select></label>
+    <label>Example drawing (preview) <select id="art"><option value="rainbow">rainbow scribbles</option><option value="winter">winter blues</option><option value="berries">berries and gold</option></select></label>
+    <p class="hint">The coloured scribbles are an example of the idea. Your child makes the real drawing. Colours and window-position guides are preview only; the exported insert is blank.</p>
+  </fieldset>
+  <fieldset><legend>The sliding pocket</legend>
+    <label>Glue rail width (mm) <output id="o-glue"></output><input type="range" id="glue" min="4" max="7" step="0.5" value="5"></label>
+    <label>Insert side clearance (mm) <output id="o-play"></output><input type="range" id="play" min="0.5" max="2" step="0.25" value="1"></label>
+    <p class="hint">The pocket stays open at the top, with a thumb notch to reach the paper. The clearance leaves room to slide the drawing in; the first card is a fit test for your materials.</p>
+  </fieldset>
+  <fieldset><legend>Make a little masterpiece</legend>
+    <div class="row"><button class="go" id="cover">Cover SVG</button><button id="pocket">Pocket SVG</button><button id="insert">Blank insert SVG</button></div>
+    <div class="row"><button id="kit">Download all three SVGs</button><button id="save">Save settings</button></div>
+    <div class="row"><button id="loadbtn">Load SVG or settings</button><input type="file" id="loadfile" accept=".svg,.json,image/svg+xml,application/json" hidden></div>
+    <p class="hint">In Design Space: set Pen to Draw, Fold to Score, and Cut to Basic Cut, then select all and Attach. Check the millimetre size. The three downloads are separate cutting pages.</p>
+    <p class="hint" id="message" role="status" aria-live="polite"></p>
+  </fieldset>
+</aside>
+<main>
+  <div class="paper"><canvas id="cv" width="800" height="900" role="img" aria-label="Live preview of a Christmas window card and its removable drawing insert"></canvas></div>
+  <p class="hint" id="previewcaption"></p>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <section class="making"><h2>Colour, cut, slide, smile.</h2>
+    <ol><li>Cut the cover and pocket from card. Cut the blank insert from drawing paper.</li><li>Let your child draw right across the insert, including its edges. Big colourful marks work well.</li><li>Fold the cover. On the inside of its windowed front, centre the pocket backer 4 mm in from each side and 8 mm below the top.</li><li>Use thin tape or a little glue on the pocket’s left, right and bottom rails only. Keep the middle and top opening free; let glue dry.</li><li>Slide the drawing in through the top, with the artwork facing the windows. The thumb notch lets you pull it out again.</li></ol>
+    <p class="hint" id="dimensions"></p>
+  </section>
+</main>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),TAU=Math.PI*2;
+const DEFAULTS={motif:'tree',size:'100x140',page:'250x190',sheet:'cover',pen:'message',greeting:'merry',ink:'29634d',guides:'on',view:'finished',card:'cream',art:'rainbow',glue:5,play:1};
+const PRESETS={tree:{...DEFAULTS},baubles:{...DEFAULTS,motif:'baubles',card:'red',ink:'eee9da'},present:{...DEFAULTS,motif:'present',card:'green',ink:'eee9da',pen:'stitched'},snowman:{...DEFAULTS,motif:'snowman',card:'navy',ink:'eee9da',art:'winter'},stars:{...DEFAULTS,motif:'stars',card:'navy',ink:'b18835'},mitten:{...DEFAULTS,motif:'mitten',ink:'b42e48',art:'berries',pen:'stitched'}};
+const OPTIONS={motif:['tree','baubles','present','snowman','stars','mitten'],size:['100x140','105x148','90x125','110x110'],page:['250x190','280x280','190x250'],sheet:['cover','pocket','insert'],pen:['message','stitched','off'],greeting:['merry','jul','none'],ink:['29634d','b42e48','b18835','252d3a','eee9da'],guides:['on','off'],view:['finished','parts','drawing','sheet'],card:['cream','red','green','navy','white'],art:['rainbow','winter','berries']};
+function normalize(input){const o={...DEFAULTS};for(const [k,v] of Object.entries(OPTIONS))if(v.includes(input[k]))o[k]=input[k];for(const [k,a,b,s] of [['glue',4,7,.5],['play',.5,2,.25]]){const n=Number(input[k]);if(Number.isFinite(n))o[k]=Math.max(a,Math.min(b,a+Math.round((n-a)/s)*s));}return o;}
+function read(){return normalize(Object.fromEntries(Object.keys(DEFAULTS).map(k=>[k,$(k).value])));}
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
+const closed=p=>[...p,p[0]];
+const circle=(x,y,r,n=64)=>Array.from({length:n+1},(_,i)=>[x+r*Math.cos(TAU*i/n),y+r*Math.sin(TAU*i/n)]);
+const star=(x,y,r)=>closed(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+Math.PI*i/5,d=r*(i%2?.48:1);return[x+d*Math.cos(a),y+d*Math.sin(a)];}));
+const move=(line,x,y)=>line.map(([u,v])=>[u+x,v+y]);
+function cubic(a,b,c,d,n=20){return Array.from({length:n+1},(_,i)=>{const t=i/n,s=1-t;return[s*s*s*a[0]+3*s*s*t*b[0]+3*s*t*t*c[0]+t*t*t*d[0],s*s*s*a[1]+3*s*s*t*b[1]+3*s*t*t*c[1]+t*t*t*d[1]];});}
+function bauble(x,y,r){const cap=Math.min(3,r*.3),a=Math.acos(cap/r),p=[];for(let i=0;i<=64;i++){const t=-a+(Math.PI+2*a)*i/64;p.push([x+r*Math.cos(t),y+r*Math.sin(t)]);}p.push([x-cap,y-r-3],[x+cap,y-r-3],p[0]);return p;}
+function windowDesign(o,B){
+  const [x,y,w,h]=B,cx=x+w/2,holes=[],details=[];
+  if(o.motif==='tree'){
+    const r=Math.min(6,w*.085),top=y+2*r+6,th=h-2*r-6,tw=Math.min(w*.84,th*.88);
+    holes.push(star(cx,y+r,r));
+    holes.push([[cx,top],[cx+tw*.22,top+th*.29],[cx+tw*.11,top+th*.29],[cx+tw*.37,top+th*.61],[cx+tw*.23,top+th*.61],[cx+tw*.5,top+th*.88],[cx+tw*.10,top+th*.88],[cx+tw*.10,top+th],[cx-tw*.10,top+th],[cx-tw*.10,top+th*.88],[cx-tw*.5,top+th*.88],[cx-tw*.23,top+th*.61],[cx-tw*.37,top+th*.61],[cx-tw*.11,top+th*.29],[cx-tw*.22,top+th*.29],[cx,top]]);
+  }
+  if(o.motif==='baubles'){
+    const r=(w-12)/6;
+    for(const [bx,by] of [[x+r,y+h*.42],[cx,y+h*.67],[x+w-r,y+h*.42]]){holes.push(bauble(bx,by,r));details.push([[bx,y],[bx,by-r-5]]);}
+  }
+  if(o.motif==='present'){
+    const bw=w*.78,bh=h*.52,left=cx-bw/2,top=y+h*.96-bh,slot=6,cw=(bw-slot)/2,ch=(bh-slot)/2;
+    for(let row=0;row<2;row++)for(let col=0;col<2;col++)holes.push(rect(left+col*(cw+slot),top+row*(ch+slot),cw,ch));
+    const by=top-5,bx=Math.min(23,w*.34),loop=[...cubic([cx-3,by],[cx-bx,by-23],[cx-bx-1,by-16],[cx-bx,by-11]),...cubic([cx-bx,by-11],[cx-bx+1,by-2],[cx-11,by],[cx-3,by]).slice(1)];
+    holes.push(loop,loop.map(([u,v])=>[2*cx-u,v]));
+  }
+  if(o.motif==='snowman'){
+    const unit=Math.min(w/32,(h-13.5)/72),hatH=10*unit;let at=y;
+    holes.push([[cx-12*unit,at+hatH],[cx+12*unit,at+hatH],[cx+12*unit,at+7*unit],[cx+8*unit,at+7*unit],[cx+8*unit,at],[cx-8*unit,at],[cx-8*unit,at+7*unit],[cx-12*unit,at+7*unit],[cx-12*unit,at+hatH]]);at+=hatH+4.5;
+    for(const radius of [7*unit,10*unit,14*unit]){holes.push(circle(cx,at+radius,radius));at+=radius*2+4.5;}
+  }
+  if(o.motif==='stars'){
+    const r=Math.min(w*.37,h*.27),small=Math.min(6,w*.08);
+    holes.push(star(cx,y+h*.37,r));
+    for(const bx of [x+small,cx,x+w-small])holes.push(star(bx,y+h*.88,small));
+  }
+  if(o.motif==='mitten'){
+    const mw=w*.72,mh=h*.88,top=y+(h-mh)/2,P=(u,v)=>[cx+u*mw,top+v*mh];
+    const p=[P(-.23,1),P(.23,1),P(.23,.78),...cubic(P(.23,.78),P(.42,.61),P(.38,.18),P(.22,.08)).slice(1),...cubic(P(.22,.08),P(.13,-.015),P(-.17,-.01),P(-.25,.18)).slice(1),P(-.25,.48),P(-.42,.33),...cubic(P(-.42,.33),P(-.60,.20),P(-.69,.33),P(-.64,.43)).slice(1),...cubic(P(-.64,.43),P(-.64,.57),P(-.36,.65),P(-.23,.79)).slice(1),P(-.23,1)];holes.push(p);
+  }
+  return {holes,details};
+}
+const FONT={
+ A:'04 20 44|12 32',B:'04 00 30 41 32 02|32 43 34 04',C:'40 10 01 03 14 44',D:'04 00 30 41 43 34 04',E:'40 00 04 44|02 32',F:'04 00 40|02 32',G:'40 10 01 03 14 44 42 22',H:'00 04|40 44|02 42',I:'00 40|20 24|04 44',J:'00 40 43 34 14 03',K:'00 04|40 02 44',L:'00 04 44',M:'04 00 22 40 44',N:'04 00 44 40',O:'10 30 41 43 34 14 03 01 10',P:'04 00 30 41 32 02',Q:'10 30 41 43 34 14 03 01 10|23 44',R:'04 00 30 41 32 02|22 44',S:'40 10 01 12 32 43 34 04',T:'00 40|20 24',U:'00 03 14 34 43 40',V:'00 24 40',W:'00 14 22 34 40',X:'00 44|40 04',Y:'00 22 40|22 24',Z:'00 40 04 44',
+ '0':'10 30 41 43 34 14 03 01 10|03 41','1':'11 20 24|14 34','2':'00 30 41 32 04 44','3':'00 30 41 22 43 34 04','4':'00 02 42|40 44','5':'40 00 02 32 43 34 04','6':'40 10 01 03 14 34 43 32 02','7':'00 40 14','8':'12 01 10 30 41 32 12 03 14 34 43 32','9':'42 12 01 10 30 41 43 34 04','-':'02 42',"'":'20 11','.':'24 34',':':'21 31|23 33','!':'20 22|24 34','?':'00 30 41 22 23|24 34','&':'43 10 01 12 34 43|12 03 14 42',
+ 'Æ':'04 20 24|12 22|40 20 24 44|22 42','Ø':'10 30 41 43 34 14 03 01 10|04 40','Å':'04 21 44|12 32|10 2-1 30 21 10'
+};
+function lettering(text,x,y,height){
+  const lines=[];let at=x;
+  for(const char of text.toUpperCase()){
+    if(FONT[char])for(const stroke of FONT[char].split('|'))lines.push(stroke.split(' ').map(p=>{const m=p.match(/^(\d)(-?\d)$/);return[at+Number(m[1])*height/4,y+Number(m[2])*height/4];}));
+    at+=height*1.4;
+  }return lines;
+}
+
+function segDistance(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);}
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+function segmentGap(a,b,c,d){if(cross(a,b,c)*cross(a,b,d)<-1e-9&&cross(c,d,a)*cross(c,d,b)<-1e-9)return 0;return Math.min(segDistance(a,c,d),segDistance(b,c,d),segDistance(c,a,b),segDistance(d,a,b));}
+function loopGap(a,b){let gap=Infinity;for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++)gap=Math.min(gap,segmentGap(a[i-1],a[i],b[j-1],b[j]));return gap;}
+function selfCrosses(p){for(let i=1;i<p.length;i++)for(let j=i+2;j<p.length;j++){if(i===1&&j===p.length-1)continue;if(cross(p[i-1],p[i],p[j-1])*cross(p[i-1],p[i],p[j])<-1e-9&&cross(p[j-1],p[j],p[i-1])*cross(p[j-1],p[j],p[i])<-1e-9)return true;}return false;}
+function build(input){
+  const o=normalize(input),[cw,ch]=o.size.split('x').map(Number),[W,H]=o.page.split('x').map(Number),bw=cw-8,bh=ch-14,g=o.glue,play=o.play;
+  const iw=bw-2*g-2*play,ih=bh-g-2*play,ix=4+g+play,iy=8+2*play;
+  const B=[Math.max(14,ix+3),Math.max(ch*.14,iy+3),0,0];B[2]=cw-2*B[0];B[3]=Math.min(ch*.79,iy+ih-3)-B[1];
+  const design=windowDesign(o,B),cover={w:2*cw,h:ch,cut:[rect(0,0,2*cw,ch),...design.holes.map(p=>move(p,cw,0))],pen:[],score:[[[cw,1],[cw,ch-1]]]},pocket={w:bw,h:bh,cut:[],pen:[],score:[]},insert={w:iw,h:ih,cut:[rect(0,0,iw,ih)],pen:[],score:[]};
+  const notch=Math.min(10,bw*.16),backer=[[0,0],[bw/2-notch,0]];
+  for(let i=1;i<=40;i++){const a=Math.PI-Math.PI*i/40;backer.push([bw/2+notch*Math.cos(a),notch*Math.sin(a)]);}backer.push([bw,0],[bw,bh],[0,bh],[0,0]);pocket.cut.push(backer);
+  if(o.guides==='on')pocket.pen.push([[g,0],[g,bh-g],[bw-g,bh-g],[bw-g,0]]);
+  if(o.pen!=='off'){
+    cover.pen.push(...design.details.map(p=>move(p,cw,0)));
+    const text=o.greeting==='merry'?'MERRY CHRISTMAS':o.greeting==='jul'?'GLÆDELIG JUL':'';
+    if(text){const height=Math.min(3.2,(cw-28)/(text.length*1.4)),width=(text.length*1.4-.4)*height;cover.pen.push(...lettering(text,cw+(cw-width)/2,ch*.875,height));}
+    if(o.pen==='stitched'){
+      const inset=6,dash=1.7,pitch=3.5;
+      for(const [a,b] of [[[cw+inset,inset],[2*cw-inset,inset]],[[2*cw-inset,inset],[2*cw-inset,ch-inset]],[[2*cw-inset,ch-inset],[cw+inset,ch-inset]],[[cw+inset,ch-inset],[cw+inset,inset]]]){
+        const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/length,dy=(b[1]-a[1])/length;
+        for(let at=0;at+dash<length;at+=pitch)cover.pen.push([[a[0]+at*dx,a[1]+at*dy],[a[0]+(at+dash)*dx,a[1]+(at+dash)*dy]]);
+      }
+    }
+  }
+  const piece={cover,pocket,insert}[o.sheet],margin=10,rotate=piece.w>W-2*margin||piece.h>H-2*margin,pw=rotate?piece.h:piece.w,ph=rotate?piece.w:piece.h,ox=(W-pw)/2,oy=(H-ph)/2;
+  const transform=p=>p.map(([x,y])=>rotate?[ox+piece.h-y,oy+x]:[ox+x,oy+y]);
+  const layers={pen:piece.pen.map(transform),score:piece.score.map(transform),cut:piece.cut.map(transform)};
+  let bridge=Infinity;for(let i=0;i<design.holes.length;i++)for(let j=i+1;j<design.holes.length;j++)bridge=Math.min(bridge,loopGap(design.holes[i],design.holes[j]));
+  const inArt=design.holes.every(p=>p.every(([x,y])=>x>=ix+2.5&&x<=ix+iw-2.5&&y>=iy+2.5&&y<=iy+ih-2.5));
+  const gates=[['Piece fits the page',pw<=W-2*margin&&ph<=H-2*margin],['Finite coordinates',Object.values(layers).flat(3).every(Number.isFinite)],['Closed cut contours',layers.cut.every(p=>p.length>=4&&Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<.001)],['Simple window outlines',design.holes.every(p=>!selfCrosses(p))],['Windows have card bridges',bridge>=3.99],['Drawing covers every window',inArt],['Pocket and insert fit',iw>0&&ih>0&&iw+2*play===bw-2*g&&Math.abs(iy+ih-(ch-6-g))<.001],['On the page',Object.values(layers).every(ls=>ls.every(p=>p.every(([x,y])=>x>=margin-.01&&x<=W-margin+.01&&y>=margin-.01&&y<=H-margin+.01)))]];
+  return {o,W,H,cw,ch,bw,bh,iw,ih,ix,iy,g,play,cover,pocket,insert,design,layers,rotate,gates,bridge};
+}
+const fmt=n=>Number(n.toFixed(3));
+const data=p=>p.map(([x,y],i)=>(i?'L':'M')+fmt(x)+' '+fmt(y)).join('');
+const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function toSVG(r){
+  if(r.gates.some(g=>!g[1]))throw Error('Adjust the settings until all construction checks pass.');
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${r.W}mm" height="${r.H}mm" viewBox="0 0 ${r.W} ${r.H}"><title>Christmas window card: ${r.o.motif}, ${r.o.sheet}</title><metadata id="christmas-card-settings">${xml(JSON.stringify({generator:'christmas-window-cards',version:1,settings:r.o}))}</metadata>`;
+  for(const [key,id,colour] of [['pen','Pen-draw','#'+r.o.ink],['score','Fold-score','#316fcc'],['cut','Cut-card','#d33757']])if(r.layers[key].length){svg+=`<g id="${id}" fill="none" stroke="${colour}" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round">`;if(key==='cut')for(const line of r.layers[key])svg+=`<path d="${data(line)}Z"/>`;else svg+=`<path d="${r.layers[key].map(data).join('')}"/>`;svg+='</g>';}
+  return svg+'</svg>';
+}
+const CARD={cream:'#f3e8ce',red:'#832d44',green:'#285747',navy:'#24344b',white:'#ffffff'};
+function draw(r){
+  const cv=$('cv'),ctx=cv.getContext('2d'),mode=r.o.view,visualW=mode==='sheet'?r.W:mode==='parts'?r.cw*3+48:mode==='drawing'?r.iw+20:r.cw+28,visualH=mode==='sheet'?r.H:mode==='parts'?r.ch+30:mode==='drawing'?r.ih+20:r.ch+28,scale=Math.min(800/visualW,930/visualH);
+  cv.width=Math.round(visualW*scale);cv.height=Math.round(visualH*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#e8e3d9';ctx.fillRect(0,0,visualW,visualH);
+  const trace=p=>{ctx.moveTo(p[0][0],p[0][1]);for(const q of p.slice(1))ctx.lineTo(q[0],q[1]);};
+  const stroke=(lines,col,w=.3,dashed=false)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dashed?[2,1.5]:[]);ctx.beginPath();for(const line of lines)trace(line);ctx.stroke();ctx.setLineDash([]);};
+  const art=(x,y,w,h)=>{
+    ctx.save();ctx.beginPath();trace(rect(x,y,w,h));ctx.clip();ctx.fillStyle='#fffdf6';ctx.fillRect(x,y,w,h);
+    const colours=r.o.art==='winter'?['#4a83ba','#7fc5da','#8c83ba','#afd9d6']:r.o.art==='berries'?['#ba3c55','#d59e3b','#5c8868','#e591a4']:['#d86069','#e8b33c','#5c9b87','#5e8fc2','#b780b4'];
+    for(let k=0;k<24;k++){
+      const yy=y+(k+.5)*h/24,line=Array.from({length:70},(_,i)=>{const t=i/69;return[x-4+t*(w+8),yy+Math.sin(t*Math.PI*3.4+k*.6)*h*.07];});stroke([line],colours[k%colours.length],3.1);
+    }
+    for(let k=0;k<6;k++){const cx=x+w*(k+.5)/6,cy=y+h*(.25+(k%3)*.24);stroke([Array.from({length:65},(_,i)=>{const a=i/64*TAU;return[cx+Math.cos(a)*w*.14,cy+Math.sin(a)*h*.07];})],colours[(k+1)%colours.length],1.6);}
+    ctx.restore();
+  };
+  const front=(x,y)=>{
+    art(x+r.ix,y+r.iy,r.iw,r.ih);ctx.beginPath();trace(rect(x,y,r.cw,r.ch));for(const p of r.design.holes)trace(move(p,x,y));ctx.fillStyle=CARD[r.o.card];ctx.fill('evenodd');
+    stroke([rect(x,y,r.cw,r.ch)],'#9b9385',.2);stroke(r.cover.pen.map(p=>move(p,x-r.cw,y)),'#'+r.o.ink,.3);
+  };
+  if(mode==='finished')front(14,14);
+  if(mode==='drawing'){
+    art(10,10,r.iw,r.ih);stroke([rect(10,10,r.iw,r.ih)],'#9b9385',.2);stroke(r.design.holes.map(p=>move(p,10-r.ix,10-r.iy)),'#303b4b',.25,true);
+  }
+  if(mode==='parts'){
+    front(8,15);const ax=r.cw+24,px=r.cw*2+36;art(ax,15+r.iy,r.iw,r.ih);stroke([rect(ax,15+r.iy,r.iw,r.ih)],'#9b9385',.2);
+    ctx.beginPath();trace(move(r.pocket.cut[0],px,15+8));ctx.fillStyle='#e0d6bf';ctx.fill();stroke([move(r.pocket.cut[0],px,23)],'#9b9385',.2);stroke(r.pocket.pen.map(p=>move(p,px,23)),'#6a665d',.3,true);
+    ctx.fillStyle='rgba(122,92,0,.16)';ctx.fillRect(px,23,r.g,r.bh);ctx.fillRect(px+r.bw-r.g,23,r.g,r.bh);ctx.fillRect(px,23+r.bh-r.g,r.bw,r.g);
+  }
+  if(mode==='sheet'){
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,r.W,r.H);stroke(r.layers.pen,'#'+r.o.ink);stroke(r.layers.score,'#316fcc',.3,true);stroke(r.layers.cut,'#d33757',.22);
+  }
+}
+let current;
+function update(){
+  current=build(read());draw(current);const r=current,bad=r.gates.filter(g=>!g[1]);for(const k of ['glue','play'])$('o-'+k).textContent=r.o[k];
+  $('stats').textContent=`${r.cw} × ${r.ch} mm folded card · ${fmt(r.iw)} × ${fmt(r.ih)} mm drawing insert · ${r.design.holes.length} window${r.design.holes.length===1?'':'s'} · ${bad.length?'Check: '+bad.map(g=>g[0]).join(', '):'Construction checks pass'}`;
+  $('dimensions').textContent=`Pocket backer: ${r.bw} × ${r.bh} mm. Glue rails: ${r.g} mm. Blank drawing insert: ${fmt(r.iw)} × ${fmt(r.ih)} mm, with ${r.play} mm clearance on each side. Cut and sliding fit need a first physical test.`;
+  $('previewcaption').textContent={finished:'A folded card with example scribbles showing through the windows. Exported covers are flat, with a plain back panel and a fold line.',parts:'Left: the windowed front. Middle: the drawing paper. Right: the pocket backer; shaded rails are the only places to glue.',drawing:'Window outlines show where the drawing will be visible. These guides are preview only; the downloaded insert is completely blank.',sheet:'The selected part, as exported: pen details, a blue fold line on the cover, and pink cut contours.'}[r.o.view];
+  for(const k of ['cover','pocket','insert','kit'])$(k).disabled=!!bad.length;
+}
+function apply(input){const o=normalize(input);for(const [k,v] of Object.entries(o))$(k).value=v;update();}
+function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);}
+function exportSheet(sheet){try{const r=build({...read(),sheet});download(toSVG(r),`christmas-${r.o.motif}-${sheet}-${r.cw}x${r.ch}.svg`,'image/svg+xml');}catch(e){$('message').textContent=e.message;}}
+for(const k of Object.keys(DEFAULTS))$(k).addEventListener(['glue','play'].includes(k)?'input':'change',update);
+for(const k of ['cover','pocket','insert'])$(k).addEventListener('click',()=>exportSheet(k));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{apply(PRESETS[b.dataset.preset]);$('message').textContent=b.textContent+' loaded.';}));
+$('kit').addEventListener('click',()=>{['cover','pocket','insert'].forEach((sheet,i)=>setTimeout(()=>exportSheet(sheet),i*350));$('message').textContent='Three SVGs requested. Allow multiple downloads if your browser asks.';});
+$('save').addEventListener('click',()=>download(JSON.stringify({generator:'christmas-window-cards',version:1,settings:read()},null,2),'christmas-window-card-settings.json','application/json'));
+$('loadbtn').addEventListener('click',()=>$('loadfile').click());
+$('loadfile').addEventListener('change',async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>5e6)throw Error('Choose an SVG or settings file smaller than 5 MB.');const text=await file.text();let data;if(text.trimStart().startsWith('{'))data=JSON.parse(text);else{const doc=new DOMParser().parseFromString(text,'image/svg+xml');data=JSON.parse(doc.querySelector('metadata#christmas-card-settings')?.textContent||'null');}if(data?.generator!=='christmas-window-cards'||data.version!==1||!data.settings||typeof data.settings!=='object')throw Error('This file does not contain Christmas window card settings.');apply(data.settings);$('message').textContent='Christmas card settings loaded.';}catch(err){$('message').textContent=err.message;}finally{e.target.value='';}});
+window.__studio={DEFAULTS,PRESETS,read,build,toSVG,apply,normalize,loopGap,selfCrosses};
+apply(DEFAULTS);
+</script></body></html>

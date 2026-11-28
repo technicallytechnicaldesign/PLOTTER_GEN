@@ -1,0 +1,27 @@
+{
+  "studio": "christmas-cards-studio.html",
+  "id": "christmas-cards-snowman",
+  "title": "Snowman",
+  "preset": "snowman",
+  "content": {},
+  "settings": {
+    "glue": "5",
+    "play": "1",
+    "motif": "snowman",
+    "size": "100x140",
+    "page": "250x190",
+    "sheet": "cover",
+    "pen": "message",
+    "greeting": "merry",
+    "ink": "eee9da",
+    "guides": "on",
+    "view": "finished",
+    "card": "navy",
+    "art": "winter"
+  },
+  "sourceHash": "315028ea5377c8a34c38d36d0b6e423cce364257e3f13612f11fe18aca739271",
+  "svg": "site/art/christmas-cards-snowman.svg",
+  "image": "site/art/christmas-cards-snowman.webp",
+  "page": "250x190",
+  "seed": null
+}

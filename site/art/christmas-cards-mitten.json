@@ -1,0 +1,27 @@
+{
+  "studio": "christmas-cards-studio.html",
+  "id": "christmas-cards-mitten",
+  "title": "Cosy mitten",
+  "preset": "mitten",
+  "content": {},
+  "settings": {
+    "glue": "5",
+    "play": "1",
+    "motif": "mitten",
+    "size": "100x140",
+    "page": "250x190",
+    "sheet": "cover",
+    "pen": "stitched",
+    "greeting": "merry",
+    "ink": "b42e48",
+    "guides": "on",
+    "view": "finished",
+    "card": "cream",
+    "art": "berries"
+  },
+  "sourceHash": "315028ea5377c8a34c38d36d0b6e423cce364257e3f13612f11fe18aca739271",
+  "svg": "site/art/christmas-cards-mitten.svg",
+  "image": "site/art/christmas-cards-mitten.webp",
+  "page": "250x190",
+  "seed": null
+}

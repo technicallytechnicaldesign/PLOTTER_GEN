@@ -1,0 +1,27 @@
+{
+  "studio": "christmas-cards-studio.html",
+  "id": "christmas-cards-tree",
+  "title": "Little tree",
+  "preset": "tree",
+  "content": {},
+  "settings": {
+    "glue": "5",
+    "play": "1",
+    "motif": "tree",
+    "size": "100x140",
+    "page": "250x190",
+    "sheet": "cover",
+    "pen": "message",
+    "greeting": "merry",
+    "ink": "29634d",
+    "guides": "on",
+    "view": "finished",
+    "card": "cream",
+    "art": "rainbow"
+  },
+  "sourceHash": "315028ea5377c8a34c38d36d0b6e423cce364257e3f13612f11fe18aca739271",
+  "svg": "site/art/christmas-cards-tree.svg",
+  "image": "site/art/christmas-cards-tree.webp",
+  "page": "250x190",
+  "seed": null
+}
