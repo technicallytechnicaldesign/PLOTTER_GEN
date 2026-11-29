@@ -1,0 +1,19 @@
+{
+  "studio": "science-wall-studio.html",
+  "id": "science-wall-beaker",
+  "title": "Beaker",
+  "preset": "beaker",
+  "content": {},
+  "settings": {
+    "height": "270",
+    "liquid": "0",
+    "shape": "beaker",
+    "details": "marks",
+    "label": "none"
+  },
+  "sourceHash": "b9fc1ec268e326b68c07d30d4cbf9a540914f2b28138b76ac791adbf9c83e76c",
+  "svg": "site/art/science-wall-beaker.svg",
+  "image": "site/art/science-wall-beaker.webp",
+  "page": "210x297",
+  "seed": null
+}

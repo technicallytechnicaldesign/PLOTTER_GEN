@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Build a bubbling beaker, a filling beaker, a colour-change flask and removable paper corks with A4 Cricut cutting files."><title>Moving science laboratory | Plotter Gen</title><style>:root{font-family:Georgia,'Times New Roman',serif;color:#173d55;background:#edf3f5;font-size:16px}*{box-sizing:border-box}body{margin:0}a{color:#236780}header{max-width:1180px;margin:auto;padding:25px 24px 12px}h1,h2{font-weight:normal}h1{font-size:2.5rem;margin:.2em 0}header>p:last-child{font-size:1.1rem;max-width:70ch;color:#496474}.eyebrow{font:14px ui-monospace,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}.lab-layout{max-width:1180px;margin:auto;padding:0 24px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px}aside{background:#f7fafb;border:1px solid #cbdce1;padding:16px;max-height:calc(100vh - 26px);overflow:auto;align-self:start;position:sticky;top:12px}fieldset{border:0;border-bottom:1px solid #cbdce1;padding:0 0 16px;margin:0 0 16px;min-width:0}fieldset:last-child{border:0;margin:0}legend{font-size:1.05rem;margin-bottom:10px;color:#236780}label{display:block;margin:14px 0 5px}select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #b5cbd3;border-radius:4px;padding:8px}input[type=range]{width:100%;accent-color:#236780}button{font:inherit;border:1px solid #aac6d0;border-radius:4px;background:white;color:#173d55;padding:8px 10px;cursor:pointer}button:hover{border-color:#236780}button[aria-pressed=true],.primary{background:#236780;color:white}button:disabled{opacity:.45;cursor:not-allowed}.preset-row,.download-row{display:flex;flex-wrap:wrap;gap:8px}.motion-row{display:flex;align-items:center;justify-content:space-between}.hint{font-size:.875rem;line-height:1.5;color:#496474}.status{font-size:.875rem;line-height:1.5;color:#236780;overflow-wrap:anywhere}main{min-width:0}.preview{background:#dfeaf0;border:1px solid #cbdce1;display:flex;align-items:center;justify-content:center;height:650px;padding:12px;max-height:82vh}.preview>svg{display:block;width:100%;height:100%;max-height:100%}.caption{line-height:1.5}.checks{font:14px ui-monospace,Consolas,monospace;color:#276d54}.checks[data-pass=false]{color:#ad3544}.making{max-width:1132px;margin:35px auto 0;padding:25px 0 45px;border-top:1px solid #cbdce1;line-height:1.65}.making h2{font-size:2rem}.making ol{padding-left:25px;max-width:90ch}.making li{padding-left:5px;margin:12px 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{padding:10px;border-bottom:1px solid #cbdce1;text-align:left}.proof{font-size:.9rem;color:#496474;max-width:85ch}[hidden]{display:none!important}@media(max-width:760px){header{padding:16px}h1{font-size:2rem}.lab-layout{display:flex;flex-direction:column;padding:0 16px;gap:18px}.lab-layout main{order:-1}.preview{height:490px;max-height:68vh}aside{position:static;max-height:none;width:100%}.making{margin:24px 16px;padding-top:10px}.caption{font-size:.9rem}}@media print{aside,header .eyebrow{display:none}.lab-layout{display:block}.preview{height:450px}.making{break-before:page}}</style></head><body data-kit="bubbles">
+<header><p class="eyebrow"><a href="science-wall-studio.html">Science art wall</a> / Paper experiments</p><h1>A little laboratory that moves</h1><p>Push the bubbles. Fill the beaker. Turn a potion a different colour. Pop in a cork.</p><p><a href="https://technicallytechnicaldesign.github.io/PLOTTER_GEN/site/downloads/science-lab-starter-kit.zip" download>Download all moving kits and six stopper sets</a></p></header>
+<div class="lab-layout"><aside aria-label="Kit controls">
+<fieldset><legend>Choose an experiment</legend><div class="preset-row"><button data-kit="bubbles">Bubbles</button><button data-kit="fill">Filling</button><button data-kit="colour">Colour change</button><button data-kit="stoppers">Corks / stoppers</button></div><label for="kit">Cutting kit</label><select id="kit"><option value="bubbles">bubble beaker</option><option value="fill">filling beaker</option><option value="colour">colour-change flask</option><option value="stoppers">corks and glass stoppers</option></select>
+<div id="shape-controls" hidden><label for="shape">Matching vessel</label><select id="shape"><option value="conical">conical flask</option><option value="round">round flask</option><option value="tube">test tube</option><option value="bottle">reagent bottle</option><option value="beaker">beaker</option><option value="cylinder">measuring cylinder</option></select></div></fieldset>
+<fieldset><legend>Try it out</legend><label for="position" id="motion-label">Bubbles rising</label><input type="range" id="position" min="0" max="100" step="1" value="45"><div class="motion-row"><output id="position-value" for="position">45%</output><button id="play" type="button">Play movement</button></div><label for="style">Removable top</label><select id="style"><option value="cork">cork</option><option value="glass">glass stopper</option></select><label for="view">Preview</label><select id="view"><option value="assembled">put together</option><option value="parts">selected cutting sheet</option></select></fieldset>
+<fieldset><legend>Cut the parts</legend><label for="part">Part to inspect or download</label><select id="part"></select><label for="clearance">Side clearance</label><select id="clearance"><option value="1">1 mm on each side</option><option value="0.5">0.5 mm, closer fit</option><option value="1.5">1.5 mm, looser fit</option></select><p class="hint">The vessel stays 270 mm tall. Every piece fits its own A4 page. Tabs and the turning wheel extend beyond the vessel after assembly.</p><div class="download-row"><button class="primary" id="zip">Download this kit ZIP</button><button id="svg">Selected part SVG</button><button id="cut-only">Selected part: cut only</button><button id="all-stoppers" hidden>All six stopper sets ZIP</button></div><p class="hint">Pink = Basic Cut. Blue = Pen / Draw. Assign those operations and Attach. Check the artwork size shown below, rather than resizing every component to the A4 page size.</p><p class="status" id="message" aria-live="polite"></p></fieldset>
+</aside><main><div class="preview" id="preview"></div><p class="caption" id="caption" aria-live="polite"></p><div class="checks" id="checks"></div><p class="hint">Colours show how the finished paper toy could look. Colour your wheel, bubble carrier or liquid panel before closing the layers.</p></main></div>
+<section class="making"><p class="eyebrow">Cut, colour, assemble</p><h2 id="assembly-title"></h2><p id="assembly-summary"></p><ol id="instructions"></ol><details><summary>Parts, copies and exact artwork sizes</summary><table><thead><tr><th>Part</th><th>Copies</th><th>Artwork size</th></tr></thead><tbody id="part-table"></tbody></table></details><p class="proof">The movement and clearances have digital geometry checks. The first paper assembly is still a fit test, especially with glue, card thickness and the paper fastener.</p></section>
+<script>
+const NAMES={beaker:'Beaker',conical:'Conical flask',round:'Round flask',tube:'Test tube',cylinder:'Measuring cylinder',bottle:'Reagent bottle'};
+const DEFAULTS={shape:'beaker',height:270,details:'marks',label:'none',liquid:0};
+const PRESETS=Object.fromEntries(Object.keys(NAMES).map(shape=>[shape,{...DEFAULTS,shape}]));
+function normalize(input={}){return {shape:NAMES[input.shape]?input.shape:'beaker',height:Math.max(160,Math.min(270,Math.round(Number(input.height)||270))),details:['blank','rim','glass','marks'].includes(input.details)?input.details:'marks',label:input.label==='panel'?'panel':'none',liquid:Math.max(0,Math.min(80,Math.round(Number(input.liquid)||0)))}}
+function outline(kind){
+  const p=[];let last;
+  const M=(x,y)=>{last=[x,y];p.push(last)},L=M;
+  function C(a,b,c,d,x,y){const [u,v]=last;const steps=Math.max(16,Math.ceil((Math.hypot(a-u,b-v)+Math.hypot(c-a,d-b)+Math.hypot(x-c,y-d))/1.2));for(let i=1;i<=steps;i++){const t=i/steps,s=1-t;p.push([s*s*s*u+3*s*s*t*a+3*s*t*t*c+t*t*t*x,s*s*s*v+3*s*s*t*b+3*s*t*t*d+t*t*t*y])}last=[x,y]}
+  if(kind==='beaker'){M(-82,7);C(-58,-7/3,65,-7/3,74,7);C(74,13,70,16,68,18);L(64,248);C(64,261,59,270,47,270);L(-47,270);C(-59,270,-64,261,-64,248);L(-66,35);C(-66,23,-73,14,-82,7)}
+  if(kind==='conical'){M(-25,5);C(-25,-1.667,25,-1.667,25,5);C(25,11,23,14,20,14);L(20,78);C(20,97,72,205,83,242);C(89,260,80,270,64,270);L(-64,270);C(-80,270,-89,260,-83,242);C(-72,205,-20,97,-20,78);L(-20,14);C(-23,14,-25,11,-25,5)}
+  if(kind==='round'){M(-25,5);C(-25,-1.667,25,-1.667,25,5);C(25,11,23,14,20,14);L(20,78);C(20,99,83,108,83,179);C(83,231,53,270,0,270);C(-53,270,-83,231,-83,179);C(-83,108,-20,99,-20,78);L(-20,14);C(-23,14,-25,11,-25,5)}
+  if(kind==='tube'){M(-31,6);C(-31,-2,31,-2,31,6);C(31,11,28,14,26,14);L(26,236);C(26,257,15,270,0,270);C(-15,270,-26,257,-26,236);L(-26,14);C(-28,14,-31,11,-31,6)}
+  if(kind==='cylinder'){M(-25,6);C(-25,-2,25,-2,25,6);C(25,11,22,14,20,14);L(20,239);C(20,247,32,247,42,252);C(51,256,49,264,42,268);C(22,270.667,-22,270.667,-42,268);C(-49,264,-51,256,-42,252);C(-32,247,-20,247,-20,239);L(-20,24);C(-20,20,-30,17,-32,12);C(-35,5,-31,3,-25,6)}
+  if(kind==='bottle'){M(-29,5);C(-29,-1.667,29,-1.667,29,5);L(29,20);C(29,24,27,26,23,27);L(23,57);C(23,76,61,78,63,105);L(63,250);C(63,263,57,270,44,270);L(-44,270);C(-57,270,-63,263,-63,250);L(-63,105);C(-61,78,-23,76,-23,57);L(-23,27);C(-27,26,-29,24,-29,20);L(-29,5)}
+  if(Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<1e-8)p.pop();const low=Math.min(...p.map(q=>q[1])),high=Math.max(...p.map(q=>q[1]));return p.map(([x,y])=>[x,(y-low)*270/(high-low)]);
+}
+function inside([x,y],p){let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes}return yes}
+function distance(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function beakerMouth(){const p=[[-76,7]];let last=p[0];for(const [a,b,c,d,x,y] of [[-53,2,58,2,68,7],[58,13,-38,13,-58,9.5],[-65,8,-70,7,-76,7]]){const [u,v]=last;for(let i=1;i<=80;i++){const t=i/80,s=1-t;p.push([s*s*s*u+3*s*s*t*a+3*s*t*t*c+t*t*t*x,s*s*s*v+3*s*s*t*b+3*s*t*t*d+t*t*t*y])}last=[x,y]}return p}
+function safe(p,poly,gap){return inside(p,poly)&&poly.every((a,i)=>distance(p,a,poly[(i+1)%poly.length])>=gap)}
+function build(input){
+  const o=normalize(input),scale=o.height/270,raw=outline(o.shape),cut=raw.map(([x,y])=>[105+x*scale,(297-o.height)/2+y*scale]);
+  const pen=[];function line(x1,y1,x2,y2){let current=[];const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/.5);for(let i=0;i<=n;i++){const t=i/n,p=[105+(x1+(x2-x1)*t)*scale,(297-o.height)/2+(y1+(y2-y1)*t)*scale];if(safe(p,cut,1.8*scale)){current.push(p)}else{if(current.length>1)pen.push(current);current=[]}}if(current.length>1)pen.push(current)}
+  function curve(points){let part=[];for(const [x,y] of points){const p=[105+x*scale,(297-o.height)/2+y*scale];if(safe(p,cut,1.8*scale)){part.push(p)}else{if(part.length>1)pen.push(part);part=[]}}if(part.length>1)pen.push(part)}
+  function arc(cx,cy,rx,ry,start,end){curve(Array.from({length:101},(_,i)=>{const t=start+(end-start)*i/100;return [cx+rx*Math.cos(t),cy+ry*Math.sin(t)]}))}
+  function span(y){const xs=[];raw.forEach(([a,b],j)=>{const [c,d]=raw[(j+1)%raw.length];if((b>y)!=(d>y))xs.push(a+(c-a)*(y-b)/(d-b))});return [Math.min(...xs),Math.max(...xs)]}
+  if(o.details!=='blank'){
+    if(o.shape==='beaker')curve(beakerMouth());
+    else if(o.shape==='bottle'){arc(0,20,25,3,0,Math.PI);arc(0,54,18,2,0,Math.PI)}
+    else{const rx={beaker:62,conical:18,round:18,tube:23,cylinder:17}[o.shape];arc(0,7,rx,2.5,0,Math.PI*2)}
+  }
+  if(o.details==='glass'||o.details==='marks'){
+    if(o.shape==='round')arc(0,179,74,80,.9,Math.PI-.9);
+    if(o.shape==='tube')arc(0,236,18,24,0,Math.PI);
+    if(o.shape==='beaker')arc(0,250,54,10,0,Math.PI);
+    if(o.shape==='conical')arc(0,251,62,9,.1,Math.PI-.1);
+    if(o.shape==='bottle')arc(0,250,52,10,0,Math.PI);
+    if(o.shape==='cylinder')arc(0,260,36,4,0,Math.PI*2);
+  }
+  if(o.details==='marks'){
+    const start=['conical','round','bottle'].includes(o.shape)?125:55,step=['conical','round','bottle'].includes(o.shape)?26:34;
+    for(let y=start,i=0;y<=230;y+=step,i++){const x=span(y)[1]-8;line(x-(i%2===0?10:6),y,x,y)}
+  }
+  if(o.label==='panel'&&o.details!=='blank'){const [a,b]=span(184),w=Math.min(76,(b-a)*.42),h=25,rad=3,y=182;line(-w/2+rad,y-h/2,w/2-rad,y-h/2);line(-w/2+rad,y+h/2,w/2-rad,y+h/2);line(-w/2,y-h/2+rad,-w/2,y+h/2-rad);line(w/2,y-h/2+rad,w/2,y+h/2-rad);arc(w/2-rad,y-h/2+rad,rad,rad,-Math.PI/2,0);arc(w/2-rad,y+h/2-rad,rad,rad,0,Math.PI/2);arc(-w/2+rad,y+h/2-rad,rad,rad,Math.PI/2,Math.PI);arc(-w/2+rad,y-h/2+rad,rad,rad,Math.PI,Math.PI*1.5)}
+  if(o.liquid>0){const floor=o.shape==='cylinder'?235:250,y=floor-(floor-110)*o.liquid/80;line(-100,y,100,y)}
+  const xs=cut.map(p=>p[0]),ys=cut.map(p=>p[1]);
+  return {o,W:210,H:297,cut,pen,width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys),gates:[['A4 margins',cut.every(([x,y])=>x>=10&&x<=200&&y>=10&&y<=287)],['One closed silhouette',cut.length>20],['Pen stays inside',pen.every(p=>p.every(q=>safe(q,cut,1.75*scale)))]]};
+}
+const fmt=n=>Number(n.toFixed(3));
+const pathData=(p,closed=false)=>p.map(([x,y],i)=>(i?'L':'M')+fmt(x)+' '+fmt(y)).join(' ')+(closed?' Z':'');
+function toSVG(r,mode='combined'){
+  if(r.gates.some(g=>!g[1]))throw Error('Geometry check failed');
+  const cut=mode!=='pen'?`<g id="Cut" fill="none" stroke="#e23f72" stroke-width="0.25" stroke-linejoin="round"><path d="${pathData(r.cut,true)}"/></g>`:'';
+  const pen=mode!=='cut'&&r.pen.length?`<g id="Pen" fill="none" stroke="#173d55" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">${r.pen.map(p=>`<path d="${pathData(p)}"/>`).join('')}</g>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><title>${NAMES[r.o.shape]}, ${r.height} mm tall</title><metadata>${JSON.stringify({studio:'science-wall',version:1,settings:r.o})}</metadata>${pen}${cut}</svg>`;
+}
+
+const LAB_DEFAULTS={kit:'bubbles',part:'front',view:'assembled',position:45,style:'cork',shape:'conical',clearance:1};
+const LAB_NAMES={bubbles:'Bubble beaker',fill:'Filling beaker',colour:'Colour-change flask',stoppers:'Corks and glass stoppers'};
+const MOUTH={beaker:116,conical:30,round:30,tube:38,cylinder:24,bottle:34};
+function labNormalize(input={}){return {kit:LAB_NAMES[input.kit]?input.kit:'bubbles',part:String(input.part||'front'),view:input.view==='parts'?'parts':'assembled',position:Math.max(0,Math.min(100,Number(input.position)||0)),style:input.style==='glass'?'glass':'cork',shape:NAMES[input.shape]?input.shape:'conical',clearance:Math.max(.5,Math.min(1.5,Number(input.clearance)||1))}}
+function labCurve(fn,n=80){return Array.from({length:n+1},(_,i)=>fn(i/n))}
+function labEllipse(x,y,rx,ry,start=0,end=Math.PI*2){return labCurve(t=>[x+rx*Math.cos(start+(end-start)*t),y+ry*Math.sin(start+(end-start)*t)])}
+function labRect(x,y,w,h,r=1){r=Math.min(r,w/2,h/2);return [[x+r,y],[x+w-r,y],...labEllipse(x+w-r,y+r,r,r,-Math.PI/2,0).slice(1),[x+w,y+h-r],...labEllipse(x+w-r,y+h-r,r,r,0,Math.PI/2).slice(1),[x+r,y+h],...labEllipse(x+r,y+h-r,r,r,Math.PI/2,Math.PI).slice(1),[x,y+r],...labEllipse(x+r,y+r,r,r,Math.PI,Math.PI*1.5).slice(1)]}
+function labBend(commands){let p=[],last;for(const cmd of commands){if(cmd.length===2){last=cmd;p.push(cmd)}else{const [a,b,c,d,x,y]=cmd,[u,v]=last;for(let i=1;i<=40;i++){const t=i/40,s=1-t;p.push([s*s*s*u+3*s*s*t*a+3*s*t*t*c+t*t*t*x,s*s*s*v+3*s*s*t*b+3*s*t*t*d+t*t*t*y])}last=[x,y]}}return p}
+function labBounds(paths){const pts=paths.flat(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+const labShift=(p,x,y)=>p.map(([a,b])=>[a+x,b+y]);
+function labPart(id,name,polys,pen=[],open=[]){return {id,name,polys,pen,open}}
+function labFront(shape,holes=[]){const b=build({shape,height:270,details:'glass'}),pen=b.pen.map(p=>p.map(([x,y])=>[x-105,y-13.5])),slot=MOUTH[shape];return labPart('front','Vessel front',[outline(shape),...holes],pen,[[[-slot/2,9],[slot/2,9]]])}
+function labStopper(shape,style,clearance){
+  const slot=MOUTH[shape],top=slot+12,bottom=slot+8,tongue=slot-2*clearance;
+  let cap;
+  if(style==='cork')cap=labBend([[-top/2+4,0],[top/2-4,0],[top/2,0,top/2,3,top/2,5],[bottom/2,25],[bottom/2,28],[tongue/2,28],[tongue/2,38],[tongue/2,40,tongue/2-2,40,tongue/2-2,40],[-tongue/2+2,40],[-tongue/2,40,-tongue/2,38,-tongue/2,38],[-tongue/2,28],[-bottom/2,28],[-top/2,5],[-top/2,3,-top/2,0,-top/2+4,0]]);
+  else cap=labBend([[0,0],[top*.65,0,top*.63,18,bottom*.38,23],[bottom/2,25],[bottom/2,28],[tongue/2,28],[tongue/2,38],[tongue/2,40,tongue/2-2,40,tongue/2-2,40],[-tongue/2+2,40],[-tongue/2,40,-tongue/2,38,-tongue/2,38],[-tongue/2,28],[-bottom/2,28],[-bottom/2,25],[-bottom*.38,23],[-top*.63,18,-top*.65,0,0,0]]);
+  const pen=[];if(style==='cork'){pen.push(labEllipse(0,5,top/2-5,2));for(let i=0;i<7;i++){const x=-top*.32+i*top*.105,y=12+(i%3)*4;pen.push([[x-1.7,y],[x+1.7,y+.5]])}}
+  else{pen.push(labEllipse(0,25,bottom/2-3,1));pen.push(labBend([[-top*.27,5],[-top*.4,10,-top*.35,14,-top*.25,17]]))}
+  return {...labPart('stopper',style==='cork'?'Cork with insertion tongue':'Glass stopper with insertion tongue',[cap],pen),slot,tongue,shoulder:28,tongueDepth:12};
+}
+function labPocket(shape){const half=MOUTH[shape]/2;return [{x:-half-3,y:10,w:3,h:11,role:'Mouth left'},{x:half,y:10,w:3,h:11,role:'Mouth right'},{x:-half-3,y:21,w:half*2+6,h:3,role:'Mouth bottom'}]}
+function labSpacerSheet(rects){let x=0,y=0,rowH=0;const placed=[],cuts=[];for(const r of [...rects].sort((a,b)=>b.h-a.h)){if(x+r.w>188){x=0;y+=rowH+4;rowH=0}cuts.push(labRect(x,y,r.w,r.h,.3));placed.push({...r,sheetX:x,sheetY:y});x+=r.w+4;rowH=Math.max(rowH,r.h)}return {...labPart('spacers','Spacer rails: cut three copies',cuts),placements:rects,sheetLayout:placed,copies:3}}
+function labCarrier(w,h,stem){const a=w/2;return labBend([[-a+3,0],[a-3,0],[a,0,a,2,a,3],[a,h-3],[a,h,a-2,h,a-3,h],[6,h],[6,h+stem-4],[12,h+stem],[15,h+stem+3,15,h+stem+17,10,h+stem+20],[-10,h+stem+20],[-15,h+stem+17,-15,h+stem+3,-12,h+stem],[-6,h+stem-4],[-6,h],[-a+3,h],[-a,h,-a,h-2,-a,h-3],[-a,3],[-a,0,-a+2,0,-a+3,0]])}
+function labBuild(input={}){
+  const o=labNormalize(input),shape=o.kit==='colour'?'round':o.kit==='stoppers'?o.shape:'beaker',outer=outline(shape),parts=[],spacers=labPocket(shape),holes=[];
+  const stopper=labStopper(shape,o.style,o.clearance);
+  let track=null,wheel=null;
+  if(o.kit==='bubbles'){
+    for(const x of [-34,0,34])holes.push(labRect(x-9,124,18,102,5));
+    track={w:108,h:160,minY:73,maxY:105,travel:32,stem:80};
+    const pen=[];for(let j=0;j<3;j++)for(let i=0;i<5;i++)pen.push(labEllipse([-34,0,34][j],14+i*30+(j%2)*9,[5,6,4][(i+j)%3],[5,6,4][(i+j)%3]));
+    parts.push(labPart('slider','Bubble slider',[labCarrier(track.w,track.h,track.stem)],pen));
+  }
+  if(o.kit==='fill'){
+    holes.push(labRect(-45,106,90,70,7));
+    track={w:108,h:154,minY:25,maxY:103,travel:78,stem:82,boundary:77};
+    const wave=labCurve(t=>[-54+108*t,77+2*Math.sin(t*Math.PI*4)]);
+    parts.push(labPart('slider','White carrier: keep the top half white',[labCarrier(track.w,track.h,track.stem)],[wave]));
+    parts.push(labPart('liquid','Coloured liquid overlay',[[...wave,[54,154],[-54,154]]]));
+    spacers.pop();
+  }
+  if(track){
+    const half=track.w/2+o.clearance;
+    spacers.push({x:-half-4,y:track.minY,w:4,h:Math.min(track.h+track.travel,250-track.minY),role:'Track left'},{x:half,y:track.minY,w:4,h:Math.min(track.h+track.travel,250-track.minY),role:'Track right'},{x:-half,y:track.minY-4,w:2*half,h:4,role:'Upper stop'},{x:-45,y:track.maxY+track.h,w:37,h:4,role:'Lower stop left'},{x:8,y:track.maxY+track.h,w:37,h:4,role:'Lower stop right'});
+  }
+  if(o.kit==='colour'){
+    holes.push(labEllipse(0,170,43,22));wheel={x:0,y:218,r:74,hole:1.6};
+    const ring=labEllipse(0,0,74,74),pivot=labEllipse(0,0,1.6,1.6),pen=[];
+    for(let i=0;i<4;i++){const t=i*Math.PI/2;pen.push([[5*Math.cos(t),5*Math.sin(t)],[71*Math.cos(t),71*Math.sin(t)]])}
+    parts.push(labPart('wheel','Four-colour wheel: colour the four quarters',[ring,pivot],pen));
+    const washers=[];for(let i=0;i<2;i++){washers.push(labEllipse(i*18,0,6,6));washers.push(labEllipse(i*18,0,1.6,1.6))}parts.push(labPart('washers','Two washers: cut from thin paper',washers));
+    spacers.push({x:-43,y:120,w:12,h:16,role:'Body left'},{x:31,y:120,w:12,h:16,role:'Body right'});
+  }
+  const front=labFront(shape,holes),backer=labPart('backer','Backing card',[outer],spacers.map(r=>labRect(r.x,r.y,r.w,r.h,.3)));
+  if(wheel){front.polys.push(labEllipse(wheel.x,wheel.y,wheel.hole,wheel.hole));backer.polys.push(labEllipse(wheel.x,wheel.y,wheel.hole,wheel.hole))}
+  parts.unshift(front,backer);parts.push(labSpacerSheet(spacers),stopper);
+  const current=parts.find(p=>p.id===o.part)||front;o.part=current.id;
+  const gates=[['Parts fit A4',parts.every(p=>{const b=labBounds([...p.polys,...p.open,...p.pen]);return b.w<=190.01&&b.h<=277.01})],['Windows inside vessel',holes.every(p=>p.every(q=>safe(q,outer,3)))],['Spacer footprints inside vessel',spacers.every(r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].every(q=>inside(q,outer)))],['Stopper clearance',Math.abs((stopper.slot-stopper.tongue)/2-o.clearance)<.001]];
+  return {o,shape,parts,current,front,backer,stopper,spacers,holes,track,wheel,gates};
+}
+function labPartSVG(model,partId=model.o.part,cutOnly=false){const part=model.parts.find(p=>p.id===partId);if(!part)throw Error('Unknown part');if(model.gates.some(g=>!g[1]))throw Error('Construction check failed: '+model.gates.filter(g=>!g[1]).map(g=>g[0]).join(', '));const b=labBounds([...part.polys,...part.open,...part.pen]),dx=105-b.x-b.w/2,dy=148.5-b.y-b.h/2;
+  const cut=[...part.polys.map(p=>`<path d="${pathData(labShift(p,dx,dy),true)}"/>`),...part.open.map(p=>`<path d="${pathData(labShift(p,dx,dy))}"/>`)].join('');
+  const pen=cutOnly?'':part.pen.map(p=>`<path d="${pathData(labShift(p,dx,dy))}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><title>${LAB_NAMES[model.o.kit]}: ${part.name}</title><metadata>${JSON.stringify({studio:'science-lab',version:1,settings:model.o,part:part.id,artworkWidth:fmt(b.w),artworkHeight:fmt(b.h),sheetWidth:210,sheetHeight:297})}</metadata>${pen?`<g id="Pen" stroke="#173d55" stroke-width="0.3" fill="none" stroke-linecap="round" stroke-linejoin="round">${pen}</g>`:''}<g id="Cut" fill="none" stroke="#e23f72" stroke-width="0.25" stroke-linejoin="round">${cut}</g></svg>`;
+}
+const labStroke=(paths,colour='#173d55',width=.45)=>`<g fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${paths.map(p=>`<path d="${pathData(p)}"/>`).join('')}</g>`;
+function labAssembled(m,position=m.o.position){
+  const t=Math.max(0,Math.min(1,position/100)),palette=['#df6580','#efc85b','#71b7cc','#8abd8b'],shift=m.track?m.track.maxY-t*m.track.travel:0,stopperY=9-28-(m.o.kit==='stoppers'?(1-t)*42:0);
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105 -68 210 ${m.track?450:386}" role="img" aria-label="${LAB_NAMES[m.o.kit]} assembled preview"><defs><clipPath id="stopper-cap"><rect x="-105" y="-90" width="210" height="${stopperY+28+90}"/></clipPath></defs>`;
+  s+=`<path d="${pathData(outline(m.shape),true)}" fill="#e8edef" stroke="#173d55" stroke-width=".5"/>`;
+  if(m.track){const slider=m.parts.find(p=>p.id==='slider');s+=`<g transform="translate(0 ${shift})"><path d="${pathData(slider.polys[0],true)}" fill="${m.o.kit==='bubbles'?'#dcf0ee':'#ffffff'}" stroke="#173d55" stroke-width=".45"/>`;
+    if(m.o.kit==='fill')s+=`<path d="${pathData(m.parts.find(p=>p.id==='liquid').polys[0],true)}" fill="#71b7cc"/>`;else s+=labStroke(slider.pen,'#357b85',.65);s+='</g>';
+  }
+  if(m.wheel){const w=m.wheel,angle=t*360;s+=`<g transform="translate(${w.x} ${w.y}) rotate(${angle})">`;for(let i=0;i<4;i++){const a=i*Math.PI/2,b=(i+1)*Math.PI/2,p=[[0,0],...labEllipse(0,0,w.r,w.r,a,b)];s+=`<path d="${pathData(p,true)}" fill="${palette[i]}" stroke="#fff" stroke-width=".4"/>`}s+=`<circle r="${w.r}" fill="none" stroke="#173d55" stroke-width=".5"/></g>`}
+  const stopperMarkup=`<g transform="translate(0 ${stopperY})"><path d="${pathData(m.stopper.polys[0],true)}" fill="${m.o.style==='cork'?'#cfaa78':'#d9eaf0'}" stroke="#173d55" stroke-width=".55"/>${labStroke(m.stopper.pen,'#725b42',.35)}</g>`;
+  s+=stopperMarkup;
+  s+=`<path d="${m.front.polys.map(p=>pathData(p,true)).join(' ')}" fill="#ffffff" fill-rule="evenodd" stroke="#173d55" stroke-width=".6" stroke-linejoin="round"/>${labStroke(m.front.pen)}`;
+  s+=`<g clip-path="url(#stopper-cap)">${stopperMarkup}</g>`;
+  if(m.wheel)s+=`<circle cx="${m.wheel.x}" cy="${m.wheel.y}" r="3" fill="#c49b4c" stroke="#173d55" stroke-width=".5"/>`;
+  return s+'</svg>';
+}
+function labPartsPreview(m){return labPartSVG(m).replace('<svg xmlns=', '<svg role="img" aria-label="Selected A4 cutting sheet" xmlns=').replace('<metadata>', '<metadata>').replace('</metadata>','</metadata><rect width="210" height="297" fill="white"/>')}
+function labInstructions(m){
+  const common=['Use the same 270 mm vessel scale for every part. In Design Space, set pink Cut to Basic Cut and blue Pen to Draw, select both layers and Attach. Draw before cutting.','Cut one front and one backer from card. Cut the spacer sheet three times from the same card. Stack matching spacer pieces to make rails three card plies deep. The shapes drawn on the backer show exactly where they go.','Glue the rails to the marked backer, keeping glue out of the track and mouth pocket. Keep the front loose until the moving part works by hand.'];
+  let steps=[];
+  if(m.o.kit==='bubbles')steps=['Cut the bubble slider from card. Draw the rings, colour the panel, or glue on your own drawn bubbles. Keep decoration flat.','Place the slider between the side rails, with its narrow stem passing between the two lower stops. Its top edge travels from 105 mm to 73 mm below the vessel top, a 32 mm stroke.','Slide it both ways. The three windows remain covered by the panel; the top bar and lower split bar stop it falling out. When it moves freely, glue the front onto the spacer stacks.'];
+  if(m.o.kit==='fill')steps=['Cut the white carrier and blue liquid overlay. Glue the overlay onto the lower section of the carrier, matching the wavy pen line and bottom corners. Keep the upper section white. Alternatively colour below the wavy line directly on the carrier.','Place the carrier between the side rails, with its stem through the gap in the lower stop. Its top edge travels between 103 mm (empty) and 25 mm (full), a 78 mm stroke.','Check empty and full: the blue edge must disappear below and above the window. The opaque front hides the rest of the panel. Add another spacer ply if the two-layer carrier rubs, then glue the front on.'];
+  if(m.o.kit==='colour')steps=['Cut the colour wheel and colour its four quarters. Cut two washers from thin paper. All three pivot holes are 3.2 mm diameter; check them against your paper fastener before final assembly.','Put a paper washer behind the wheel and one in front. Align the holes in the backer, washers, wheel and front; pass a paper fastener through the front and open it loosely at the back.','Turn the exposed lower rim of the wheel. Once it spins freely, glue the front to the stacked spacer pads. Keep glue away from the wheel, washers and fastener. The quarter colours sweep across the window.'];
+  if(m.o.kit==='stoppers')steps=['The front SVG includes a mouth slit. Re-cut this stopper-ready front if your existing silhouette has no slit. The stopper matches only the selected 270 mm vessel.','The three spacer pieces make a shallow mouth pocket. Stack each piece three plies deep, glue onto its matching backer guide and attach the front above it. Keep the slit and centre of the pocket clear.'];
+  const closing=['Cut the selected cork or glass stopper. Its narrow tongue goes through the front mouth slit and behind the rim; the wider shoulder stays outside. Push gently until the tongue meets the pocket bottom, then pull it out by the cap.','Test the fit in scrap card before the final build. Clearance is a design assumption until cut: the control changes the gap on each side of the slider and stopper tongue. Mount the backer on the wall; leave the tab or wheel rim clear.'];
+  return [...common,...steps,...closing];
+}
+function labKitFiles(m,prefix=''){
+  const files=[];for(const p of m.parts.filter(p=>p.id!=='stopper'))files.push({name:prefix+p.id+'.svg',text:labPartSVG(m,p.id)});
+  for(const style of ['cork','glass']){const alt=labBuild({...m.o,style});files.push({name:prefix+'stopper-'+style+'.svg',text:labPartSVG(alt,'stopper')})}
+  const rows=m.parts.map(p=>{const b=labBounds([...p.polys,...p.open,...p.pen]);return `<tr><td>${p.name}</td><td>${p.copies||1}</td><td>${fmt(b.w)} x ${fmt(b.h)} mm</td></tr>`}).join('');
+  const guide=`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${LAB_NAMES[m.o.kit]} assembly</title><style>body{font:17px/1.55 Georgia,serif;max-width:1000px;padding:24px;margin:auto;color:#173d55}h1,h2{font-weight:normal}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid #ccdce0;text-align:left}.poses{display:flex;gap:20px}.poses svg{width:31%;max-height:520px;background:#f3f8f9}li{margin:12px 0}p{max-width:80ch}@media print{body{font-size:12pt}.poses svg{max-height:320px}}</style><h1>${LAB_NAMES[m.o.kit]}</h1><p>A 270 mm vessel with matching parts. Each SVG is a separate 210 x 297 mm A4 page. These are construction-ready digital prototypes; paper fit and wear have not been physically tested.</p><div class="poses">${[0,50,100].map(pos=>labAssembled(m,pos)).join('')}</div><h2>Parts and cutting counts</h2><table><thead><tr><th>Part</th><th>Copies</th><th>Actual artwork size</th></tr></thead><tbody>${rows}</tbody></table><p>Both cork and glass stopper files are included. Cut either or both. Spacer copies are stacked, not placed side by side. If a cut-only version is wanted, hide the Pen group in Design Space.</p><h2>Assembly</h2><ol>${labInstructions(m).map(s=>'<li>'+s+'</li>').join('')}</ol><h2>Spacer positions</h2><p>Coordinates below are measured from the centre of the vessel at the top: x is left or right of centre, y is down from the top. Use the matching drawn guides on the backer.</p><table><thead><tr><th>Rail</th><th>Left x / top y</th><th>Width / height</th></tr></thead><tbody>${m.spacers.map(r=>`<tr><td>${r.role}</td><td>${fmt(r.x)} / ${fmt(r.y)} mm</td><td>${fmt(r.w)} / ${fmt(r.h)} mm</td></tr>`).join('')}</tbody></table><p>Keep adhesive out of moving areas and the mouth pocket. Try scrap card first. Mount only the backing card, with all controls free to move.</p></html>`;
+  files.push({name:prefix+'ASSEMBLY.html',text:guide});return files;
+}
+function labZip(files){
+  const encoder=new TextEncoder(),chunks=[],entries=[];let offset=0;
+  function record(size){const b=new Uint8Array(size);return {b,v:new DataView(b.buffer)}}
+  const crc=data=>{let c=0xffffffff;for(const n of data){c^=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
+  for(const f of files){const name=encoder.encode(f.name),data=encoder.encode(f.text),sum=crc(data),h=record(30);h.v.setUint32(0,0x04034b50,true);h.v.setUint16(4,20,true);h.v.setUint16(6,0x0800,true);h.v.setUint16(12,33,true);h.v.setUint32(14,sum,true);h.v.setUint32(18,data.length,true);h.v.setUint32(22,data.length,true);h.v.setUint16(26,name.length,true);chunks.push(h.b,name,data);entries.push({name,size:data.length,sum,offset});offset+=30+name.length+data.length}
+  const centralStart=offset;
+  for(const e of entries){const h=record(46);h.v.setUint32(0,0x02014b50,true);h.v.setUint16(4,20,true);h.v.setUint16(6,20,true);h.v.setUint16(8,0x0800,true);h.v.setUint16(14,33,true);h.v.setUint32(16,e.sum,true);h.v.setUint32(20,e.size,true);h.v.setUint32(24,e.size,true);h.v.setUint16(28,e.name.length,true);h.v.setUint32(42,e.offset,true);chunks.push(h.b,e.name);offset+=46+e.name.length}
+  const end=record(22);end.v.setUint32(0,0x06054b50,true);end.v.setUint16(8,entries.length,true);end.v.setUint16(10,entries.length,true);end.v.setUint32(12,offset-centralStart,true);end.v.setUint32(16,centralStart,true);chunks.push(end.b);
+  const result=new Uint8Array(offset+22);let at=0;for(const chunk of chunks){result.set(chunk,at);at+=chunk.length}return result;
+}
+
+const el=id=>document.getElementById(id);let model,playing=false,frameId=0,startTime=0;
+function labRead(){return labNormalize(Object.fromEntries(Object.keys(LAB_DEFAULTS).map(k=>[k,el(k).value])))}
+function renderMotion(){el('preview').innerHTML=model.o.view==='parts'?labPartsPreview(model):labAssembled(model);el('position-value').textContent=Math.round(model.o.position)+'%';const b=labBounds([...model.current.polys,...model.current.open,...model.current.pen]);el('caption').textContent=model.o.view==='parts'?`${model.current.name}: ${fmt(b.w)} x ${fmt(b.h)} mm of artwork on 210 x 297 mm A4.`:`${LAB_NAMES[model.o.kit]}. Vessel: 270 mm tall.${model.track?' Slider stroke: '+model.track.travel+' mm.':model.wheel?' Wheel: 148 mm across; turn the exposed bottom edge.':' Tongue: 12 mm deep; the shoulder stays outside.'}`}
+function updateLab(){const input=labRead();model=labBuild(input);el('part').innerHTML=model.parts.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');el('part').value=model.o.part;el('shape-controls').hidden=model.o.kit!=='stoppers';el('all-stoppers').hidden=model.o.kit!=='stoppers';el('motion-label').textContent={bubbles:'Push the bubbles up',fill:'Empty to full',colour:'Turn the colour wheel',stoppers:'Pull out to pop in'}[model.o.kit];document.querySelectorAll('button[data-kit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kit===model.o.kit)));el('assembly-title').textContent=LAB_NAMES[model.o.kit];el('assembly-summary').textContent=model.track?'A front, backer and stacked spacer rails make a shallow track. The broad slider body stays captive; its narrow stem comes out below the vessel.':model.wheel?'A coloured disc turns on a paper fastener between the front and backer. The bottom edge stays exposed for little fingers.':'Each stopper has a wide cap and a narrow tongue. A slit in the rim leads into a shallow pocket behind the front.';el('instructions').innerHTML=labInstructions(model).map(s=>'<li>'+s+'</li>').join('');el('part-table').innerHTML=model.parts.map(p=>{const b=labBounds([...p.polys,...p.open,...p.pen]);return `<tr><td>${p.name}</td><td>${p.copies||1}</td><td>${fmt(b.w)} x ${fmt(b.h)} mm</td></tr>`}).join('');el('checks').textContent=model.gates.every(g=>g[1])?'Construction geometry checks pass':model.gates.filter(g=>!g[1]).map(g=>g[0]).join('; ');el('checks').dataset.pass=String(model.gates.every(g=>g[1]));for(const id of ['zip','svg','cut-only','all-stoppers'])el(id).disabled=model.gates.some(g=>!g[1]);renderMotion()}
+function applyLab(input){const o=labNormalize(input);for(const k of Object.keys(LAB_DEFAULTS))if(k!=='part')el(k).value=o[k];updateLab();el('part').value=model.parts.some(p=>p.id===o.part)?o.part:'front';model.o.part=el('part').value;model.current=model.parts.find(p=>p.id===model.o.part);renderMotion()}
+function downloadLab(data,name,type){const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);el('message').textContent='Downloaded '+name+'. The ZIP includes both stopper styles and assembly instructions.'}
+for(const k of Object.keys(LAB_DEFAULTS)){if(k==='position')continue;el(k).addEventListener('input',updateLab)}
+el('position').addEventListener('input',()=>{model.o.position=Number(el('position').value);renderMotion()});
+document.querySelectorAll('button[data-kit]').forEach(b=>b.addEventListener('click',()=>applyLab({...labRead(),kit:b.dataset.kit,part:'front',view:'assembled'})));
+el('svg').addEventListener('click',()=>downloadLab(labPartSVG(model),`science-${model.o.kit}-${model.o.part}.svg`,'image/svg+xml'));
+el('cut-only').addEventListener('click',()=>downloadLab(labPartSVG(model,model.o.part,true),`science-${model.o.kit}-${model.o.part}-cut.svg`,'image/svg+xml'));
+el('zip').addEventListener('click',()=>downloadLab(labZip(labKitFiles(model)),`science-${model.o.kit}-${model.shape}-kit.zip`,'application/zip'));
+el('all-stoppers').addEventListener('click',()=>{const files=Object.keys(NAMES).flatMap(shape=>labKitFiles(labBuild({...labRead(),kit:'stoppers',shape}),'stopper-'+shape+'/'));downloadLab(labZip(files),'science-all-six-stopper-sets.zip','application/zip')});
+function animateLab(time){if(!playing)return;if(!startTime)startTime=time;model.o.position=(1-Math.cos((time-startTime)/1800))*50;el('position').value=model.o.position;renderMotion();frameId=requestAnimationFrame(animateLab)}
+el('play').addEventListener('click',()=>{playing=!playing;el('play').textContent=playing?'Pause movement':'Play movement';if(playing){startTime=0;frameId=requestAnimationFrame(animateLab)}else cancelAnimationFrame(frameId)});
+window.__lab={LAB_DEFAULTS,labBuild,labPartSVG,labAssembled,labKitFiles,labZip,applyLab,labRead};applyLab({...LAB_DEFAULTS,kit:document.body.dataset.kit||'bubbles'});
+window.__studio={read:labRead,build:labBuild,toSVG:labPartSVG,apply:applyLab,PRESETS:Object.fromEntries(Object.keys(LAB_NAMES).map(kit=>[kit,{...LAB_DEFAULTS,kit}]))};
+</script></body></html>

@@ -1,0 +1,21 @@
+{
+  "studio": "science-lab-studio.html",
+  "id": "science-lab-bubbles",
+  "title": "Bubble beaker",
+  "preset": "bubbles",
+  "content": {},
+  "settings": {
+    "kit": "bubbles",
+    "part": "front",
+    "view": "assembled",
+    "position": "55",
+    "style": "cork",
+    "shape": "conical",
+    "clearance": "1"
+  },
+  "sourceHash": "56b4d5c6df93514ab8cb929330f1592eaad9408b207216144c03c296c3e0ff7e",
+  "svg": "site/art/science-lab-bubbles.svg",
+  "image": "site/art/science-lab-bubbles.webp",
+  "page": "210x297",
+  "seed": null
+}

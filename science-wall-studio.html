@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A4 science art wall: six large flask, beaker and test-tube cutouts with optional pen guides and five moving paper experiments."><title>Science art wall | Plotter Gen</title><style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar span { margin-right:auto; font-style:italic; }
+.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+}
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
+    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();</script>
+<style>:root{--page:#edf3f5;--surface:#f7fafb;--ink:#153545;--ink-2:#294c5d;--muted:#496474;--grid:#ccdae0;--accent:#236780}header h1{font-size:2.5rem}.sub{font-size:1rem}label,button,select{font-size:1rem}.hint,.stats{font-size:.875rem}legend{font-size:1rem}.eyebrow{font:14px var(--font-mono);text-transform:uppercase;letter-spacing:.08em}.eyebrow a{color:inherit}button[aria-pressed=true]{background:var(--accent);color:white}.paper{background:#e2ecf0}html:not([data-dock-img="wide"]) .dock-frame canvas{max-height:calc(100vh - 245px);width:auto}canvas{max-height:72vh;width:auto;max-width:100%;background:white}.ideas{max-width:1152px;margin:0 auto;padding:0 24px 45px}.ideas h2{font-size:2rem;font-weight:normal}.idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.idea-grid article{background:var(--surface);border:1px solid var(--grid);padding:18px}.idea-grid h3{margin:0;color:var(--accent);font-size:1.3rem}.idea-grid p{font-size:1rem}.wrap main{align-self:start}@media(max-width:760px){html:not([data-dock-img="wide"]) .dock-frame canvas{max-height:42vh}canvas{max-height:52vh}.ideas{padding:0 16px 32px}}</style></head><body>
+<header><p class="eyebrow"><a href="index.html">Plotter Gen</a> / Cut and draw</p><h1>The science art wall</h1><p class="sub">Big paper glassware for little inventors. Cut a shape, draw a wild experiment, fill a wall with science.</p><p><a href="science-lab-studio.html">Make it move: bubbles, filling, colour change and removable corks</a></p><p><a href="https://technicallytechnicaldesign.github.io/PLOTTER_GEN/site/downloads/science-wall-kit.zip" download>Download all six basic shapes as a ZIP</a></p></header>
+<div class="wrap"><aside>
+<fieldset><legend>Pick your glassware</legend><div class="row"><button data-preset="beaker">Beaker</button><button data-preset="conical">Conical flask</button><button data-preset="round">Round flask</button><button data-preset="tube">Test tube</button><button data-preset="cylinder">Cylinder</button><button data-preset="bottle">Bottle</button></div>
+<label>Shape <select id="shape"><option value="beaker">beaker</option><option value="conical">conical flask</option><option value="round">round flask</option><option value="tube">test tube</option><option value="cylinder">measuring cylinder</option><option value="bottle">reagent bottle</option></select></label></fieldset>
+<fieldset><legend>One shape per A4 page</legend><label>Shape height (mm) <output id="heightout">270</output><input type="range" id="height" min="160" max="270" step="1" value="270"></label><label>Drawing guide <select id="details"><option value="marks">rim, base and a few ticks</option><option value="glass">rim and curved base</option><option value="rim">rim only</option><option value="blank">blank cutout</option></select></label><label>Label space <select id="label"><option value="none">leave the centre open</option><option value="panel">small rounded label</option></select></label><label>Optional liquid line <output id="liquidout">off</output><input type="range" id="liquid" min="0" max="80" step="1" value="0"></label><p class="hint">270 mm is about A4 height, with room around the edges. The ticks are decoration, with no volume calibration. The round flask has a curved bottom for a wall display.</p></fieldset>
+<fieldset><legend>Make it</legend><div class="row"><button class="go" id="combined">Draw + cut SVG</button><button id="cut">Blank cut SVG</button></div><div class="row"><button id="all">All six blank shapes</button></div><p class="hint">Pink = Basic Cut. Blue = Pen / Draw. In Design Space, ungroup, assign the operations, select both layers and Attach. Draw before cutting; keep the card on the mat until both are finished.</p><p class="hint">Check the actual shape height after import: 270 mm at the default size. The SVG page is 210 x 297 mm; Design Space may show the artwork bounds instead. Do not use Print Then Cut.</p><p id="message" role="status" aria-live="polite"></p></fieldset>
+</aside><main><div class="paper"><canvas id="cv" width="630" height="891" role="img" aria-label="A4 laboratory glassware cut and pen preview"></canvas></div><p class="stats" id="stats" aria-live="polite"></p><p class="hint">The preview shows the finished glassware. In the exported SVG, pink is Cut and blue is Pen. There are no internal cutouts. Colour with crayons or pens before putting your experiment on the wall. These files have geometry checks; a physical Cricut cut is still to be tried.</p></main></div>
+<section class="ideas"><p class="eyebrow">Next experiments / five paper mechanisms</p><h2>Make the wall move</h2><p>These are workshop concepts for a next round of cutting files. Each starts with a front shape, a backing card and paper spacers to leave the moving part free.</p>
+<div class="idea-grid">
+<article><h3>Bubble elevator</h3><p><strong>Move:</strong> push a tab up and down to send bubbles through a beaker.</p><p><strong>Cut:</strong> a beaker front with three tall viewing windows, a bubble strip, two guide rails and a backer. Draw circles on the strip, or glue bubble discs to it. The solid front hides the strip between the windows.</p><p>Leave a finger tab below the beaker and add wide end stops behind the front so the strip stays captive. Try 35 mm of travel first.</p></article>
+<article><h3>Fill / empty flask</h3><p><strong>Move:</strong> slide a side tab to raise or lower the liquid level.</p><p><strong>Cut:</strong> a flask frame with a large inside window, a blue sliding panel with a wavy top, two rails and a full backer. The panel moves vertically, with a tab through a slot at the side.</p><p>Make the panel taller than the window plus its travel so its lower edge never appears. Leave a pocket below the flask on the backing board to hide the panel when empty.</p></article>
+<article><h3>Colour-change potion</h3><p><strong>Move:</strong> turn a wheel and the liquid changes colour.</p><p><strong>Cut:</strong> a flask front with a small liquid window, a colour wheel, a backing card and matching pivot holes. Colour the wheel in broad wedges before assembly.</p><p>Set the pivot beside the window so each colour sweeps underneath it. Let a little wheel edge stick out of the backer for turning; use a loose paper fastener.</p></article>
+<article><h3>Hot / cold thermometer</h3><p><strong>Move:</strong> pull a red tab up the stem, from chilly blue to sizzling orange.</p><p><strong>Cut:</strong> a thermometer front with a long narrow window, a red strip, guide rails and a backer. Draw weather doodles beside the scale.</p><p>Put a white section above the red on the strip, so a crisp red / white boundary rises through the window. Add captive stops at both ends.</p></article>
+<article><h3>Pop-up reaction cloud</h3><p><strong>Move:</strong> pull a side tab and a cloud of fizz rises above a test tube.</p><p><strong>Cut:</strong> a test-tube front, a cloud joined to a wide vertical stem, a backer and two guide loops. The tube hides the cloud at rest.</p><p>Place the cloud slider behind the tube and leave the top open. Add a side tab and travel stops. Draw bubbles, sparks or a surprised little face on the cloud.</p></article>
+</div><p class="hint">Start with the bubble elevator. Prototype the rails in scrap card, then tune the clearance for your card and tape; roughly 1 mm of side clearance is a starting assumption. Glue goes on the rails and backer, away from the slider.</p></section>
+<script>
+const NAMES={beaker:'Beaker',conical:'Conical flask',round:'Round flask',tube:'Test tube',cylinder:'Measuring cylinder',bottle:'Reagent bottle'};
+const DEFAULTS={shape:'beaker',height:270,details:'marks',label:'none',liquid:0};
+const PRESETS=Object.fromEntries(Object.keys(NAMES).map(shape=>[shape,{...DEFAULTS,shape}]));
+function normalize(input={}){return {shape:NAMES[input.shape]?input.shape:'beaker',height:Math.max(160,Math.min(270,Math.round(Number(input.height)||270))),details:['blank','rim','glass','marks'].includes(input.details)?input.details:'marks',label:input.label==='panel'?'panel':'none',liquid:Math.max(0,Math.min(80,Math.round(Number(input.liquid)||0)))}}
+function outline(kind){
+  const p=[];let last;
+  const M=(x,y)=>{last=[x,y];p.push(last)},L=M;
+  function C(a,b,c,d,x,y){const [u,v]=last;const steps=Math.max(16,Math.ceil((Math.hypot(a-u,b-v)+Math.hypot(c-a,d-b)+Math.hypot(x-c,y-d))/1.2));for(let i=1;i<=steps;i++){const t=i/steps,s=1-t;p.push([s*s*s*u+3*s*s*t*a+3*s*t*t*c+t*t*t*x,s*s*s*v+3*s*s*t*b+3*s*t*t*d+t*t*t*y])}last=[x,y]}
+  if(kind==='beaker'){M(-82,7);C(-58,-7/3,65,-7/3,74,7);C(74,13,70,16,68,18);L(64,248);C(64,261,59,270,47,270);L(-47,270);C(-59,270,-64,261,-64,248);L(-66,35);C(-66,23,-73,14,-82,7)}
+  if(kind==='conical'){M(-25,5);C(-25,-1.667,25,-1.667,25,5);C(25,11,23,14,20,14);L(20,78);C(20,97,72,205,83,242);C(89,260,80,270,64,270);L(-64,270);C(-80,270,-89,260,-83,242);C(-72,205,-20,97,-20,78);L(-20,14);C(-23,14,-25,11,-25,5)}
+  if(kind==='round'){M(-25,5);C(-25,-1.667,25,-1.667,25,5);C(25,11,23,14,20,14);L(20,78);C(20,99,83,108,83,179);C(83,231,53,270,0,270);C(-53,270,-83,231,-83,179);C(-83,108,-20,99,-20,78);L(-20,14);C(-23,14,-25,11,-25,5)}
+  if(kind==='tube'){M(-31,6);C(-31,-2,31,-2,31,6);C(31,11,28,14,26,14);L(26,236);C(26,257,15,270,0,270);C(-15,270,-26,257,-26,236);L(-26,14);C(-28,14,-31,11,-31,6)}
+  if(kind==='cylinder'){M(-25,6);C(-25,-2,25,-2,25,6);C(25,11,22,14,20,14);L(20,239);C(20,247,32,247,42,252);C(51,256,49,264,42,268);C(22,270.667,-22,270.667,-42,268);C(-49,264,-51,256,-42,252);C(-32,247,-20,247,-20,239);L(-20,24);C(-20,20,-30,17,-32,12);C(-35,5,-31,3,-25,6)}
+  if(kind==='bottle'){M(-29,5);C(-29,-1.667,29,-1.667,29,5);L(29,20);C(29,24,27,26,23,27);L(23,57);C(23,76,61,78,63,105);L(63,250);C(63,263,57,270,44,270);L(-44,270);C(-57,270,-63,263,-63,250);L(-63,105);C(-61,78,-23,76,-23,57);L(-23,27);C(-27,26,-29,24,-29,20);L(-29,5)}
+  if(Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<1e-8)p.pop();const low=Math.min(...p.map(q=>q[1])),high=Math.max(...p.map(q=>q[1]));return p.map(([x,y])=>[x,(y-low)*270/(high-low)]);
+}
+function inside([x,y],p){let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)yes=!yes}return yes}
+function distance(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function beakerMouth(){const p=[[-76,7]];let last=p[0];for(const [a,b,c,d,x,y] of [[-53,2,58,2,68,7],[58,13,-38,13,-58,9.5],[-65,8,-70,7,-76,7]]){const [u,v]=last;for(let i=1;i<=80;i++){const t=i/80,s=1-t;p.push([s*s*s*u+3*s*s*t*a+3*s*t*t*c+t*t*t*x,s*s*s*v+3*s*s*t*b+3*s*t*t*d+t*t*t*y])}last=[x,y]}return p}
+function safe(p,poly,gap){return inside(p,poly)&&poly.every((a,i)=>distance(p,a,poly[(i+1)%poly.length])>=gap)}
+function build(input){
+  const o=normalize(input),scale=o.height/270,raw=outline(o.shape),cut=raw.map(([x,y])=>[105+x*scale,(297-o.height)/2+y*scale]);
+  const pen=[];function line(x1,y1,x2,y2){let current=[];const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/.5);for(let i=0;i<=n;i++){const t=i/n,p=[105+(x1+(x2-x1)*t)*scale,(297-o.height)/2+(y1+(y2-y1)*t)*scale];if(safe(p,cut,1.8*scale)){current.push(p)}else{if(current.length>1)pen.push(current);current=[]}}if(current.length>1)pen.push(current)}
+  function curve(points){let part=[];for(const [x,y] of points){const p=[105+x*scale,(297-o.height)/2+y*scale];if(safe(p,cut,1.8*scale)){part.push(p)}else{if(part.length>1)pen.push(part);part=[]}}if(part.length>1)pen.push(part)}
+  function arc(cx,cy,rx,ry,start,end){curve(Array.from({length:101},(_,i)=>{const t=start+(end-start)*i/100;return [cx+rx*Math.cos(t),cy+ry*Math.sin(t)]}))}
+  function span(y){const xs=[];raw.forEach(([a,b],j)=>{const [c,d]=raw[(j+1)%raw.length];if((b>y)!=(d>y))xs.push(a+(c-a)*(y-b)/(d-b))});return [Math.min(...xs),Math.max(...xs)]}
+  if(o.details!=='blank'){
+    if(o.shape==='beaker')curve(beakerMouth());
+    else if(o.shape==='bottle'){arc(0,20,25,3,0,Math.PI);arc(0,54,18,2,0,Math.PI)}
+    else{const rx={beaker:62,conical:18,round:18,tube:23,cylinder:17}[o.shape];arc(0,7,rx,2.5,0,Math.PI*2)}
+  }
+  if(o.details==='glass'||o.details==='marks'){
+    if(o.shape==='round')arc(0,179,74,80,.9,Math.PI-.9);
+    if(o.shape==='tube')arc(0,236,18,24,0,Math.PI);
+    if(o.shape==='beaker')arc(0,250,54,10,0,Math.PI);
+    if(o.shape==='conical')arc(0,251,62,9,.1,Math.PI-.1);
+    if(o.shape==='bottle')arc(0,250,52,10,0,Math.PI);
+    if(o.shape==='cylinder')arc(0,260,36,4,0,Math.PI*2);
+  }
+  if(o.details==='marks'){
+    const start=['conical','round','bottle'].includes(o.shape)?125:55,step=['conical','round','bottle'].includes(o.shape)?26:34;
+    for(let y=start,i=0;y<=230;y+=step,i++){const x=span(y)[1]-8;line(x-(i%2===0?10:6),y,x,y)}
+  }
+  if(o.label==='panel'&&o.details!=='blank'){const [a,b]=span(184),w=Math.min(76,(b-a)*.42),h=25,rad=3,y=182;line(-w/2+rad,y-h/2,w/2-rad,y-h/2);line(-w/2+rad,y+h/2,w/2-rad,y+h/2);line(-w/2,y-h/2+rad,-w/2,y+h/2-rad);line(w/2,y-h/2+rad,w/2,y+h/2-rad);arc(w/2-rad,y-h/2+rad,rad,rad,-Math.PI/2,0);arc(w/2-rad,y+h/2-rad,rad,rad,0,Math.PI/2);arc(-w/2+rad,y+h/2-rad,rad,rad,Math.PI/2,Math.PI);arc(-w/2+rad,y-h/2+rad,rad,rad,Math.PI,Math.PI*1.5)}
+  if(o.liquid>0){const floor=o.shape==='cylinder'?235:250,y=floor-(floor-110)*o.liquid/80;line(-100,y,100,y)}
+  const xs=cut.map(p=>p[0]),ys=cut.map(p=>p[1]);
+  return {o,W:210,H:297,cut,pen,width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys),gates:[['A4 margins',cut.every(([x,y])=>x>=10&&x<=200&&y>=10&&y<=287)],['One closed silhouette',cut.length>20],['Pen stays inside',pen.every(p=>p.every(q=>safe(q,cut,1.75*scale)))]]};
+}
+const fmt=n=>Number(n.toFixed(3));
+const pathData=(p,closed=false)=>p.map(([x,y],i)=>(i?'L':'M')+fmt(x)+' '+fmt(y)).join(' ')+(closed?' Z':'');
+function toSVG(r,mode='combined'){
+  if(r.gates.some(g=>!g[1]))throw Error('Geometry check failed');
+  const cut=mode!=='pen'?`<g id="Cut" fill="none" stroke="#e23f72" stroke-width="0.25" stroke-linejoin="round"><path d="${pathData(r.cut,true)}"/></g>`:'';
+  const pen=mode!=='cut'&&r.pen.length?`<g id="Pen" fill="none" stroke="#173d55" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">${r.pen.map(p=>`<path d="${pathData(p)}"/>`).join('')}</g>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><title>${NAMES[r.o.shape]}, ${r.height} mm tall</title><metadata>${JSON.stringify({studio:'science-wall',version:1,settings:r.o})}</metadata>${pen}${cut}</svg>`;
+}
+
+const $=id=>document.getElementById(id);
+function read(){return normalize(Object.fromEntries(Object.keys(DEFAULTS).map(k=>[k,$(k).value])))}
+function draw(r){const cv=$('cv'),ctx=cv.getContext('2d');ctx.setTransform(3,0,0,3,0,0);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,210,297);ctx.strokeStyle='#173d55';ctx.lineWidth=.6;ctx.lineJoin='round';ctx.lineCap='round';function stroke(p,close){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(close)ctx.closePath();ctx.stroke()}stroke(r.cut,true);ctx.lineWidth=.35;r.pen.forEach(p=>stroke(p,false))}
+function update(){const r=build(read());draw(r);$('heightout').textContent=r.o.height;$('liquidout').textContent=r.o.liquid?r.o.liquid+' / 80':'off';$('stats').textContent=`${NAMES[r.o.shape]}: ${r.width.toFixed(1)} x ${r.height.toFixed(1)} mm | A4, 210 x 297 mm | ${r.gates.every(g=>g[1])?'Geometry checks pass':'Check geometry'}`;document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===r.o.shape)))}
+function apply(o){const n=normalize(o);for(const k of Object.keys(DEFAULTS))$(k).value=n[k];update()}
+function save(r,mode){const svg=toSVG(r,mode),a=document.createElement('a'),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.href=url;a.download=`science-${r.o.shape}-${r.o.height}mm-${mode}.svg`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>apply(PRESETS[b.dataset.preset])));
+for(const k of Object.keys(DEFAULTS))$(k).addEventListener('input',update);
+$('combined').addEventListener('click',()=>{save(build(read()),'combined');$('message').textContent='SVG downloaded. Set blue to Draw and pink to Basic Cut, then Attach.'});
+$('cut').addEventListener('click',()=>{save(build({...read(),details:'blank',liquid:0}),'cut');$('message').textContent='Blank silhouette downloaded. Set its single layer to Basic Cut.'});
+$('all').addEventListener('click',()=>{Object.keys(NAMES).forEach((shape,i)=>setTimeout(()=>save(build({...read(),shape,details:'blank',liquid:0}),'cut'),i*250));$('message').textContent='Six separate SVGs requested. Your browser may ask to allow multiple downloads.'});
+window.__studio={DEFAULTS,PRESETS,NAMES,read,build,toSVG,apply,normalize,outline};apply(DEFAULTS);
+</script></body></html>

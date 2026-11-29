@@ -1,0 +1,19 @@
+{
+  "studio": "science-wall-studio.html",
+  "id": "science-wall-bottle",
+  "title": "Reagent bottle",
+  "preset": "bottle",
+  "content": {},
+  "settings": {
+    "height": "270",
+    "liquid": "0",
+    "shape": "bottle",
+    "details": "marks",
+    "label": "none"
+  },
+  "sourceHash": "b9fc1ec268e326b68c07d30d4cbf9a540914f2b28138b76ac791adbf9c83e76c",
+  "svg": "site/art/science-wall-bottle.svg",
+  "image": "site/art/science-wall-bottle.webp",
+  "page": "210x297",
+  "seed": null
+}

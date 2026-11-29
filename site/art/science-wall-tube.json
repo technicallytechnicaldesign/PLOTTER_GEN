@@ -1,0 +1,19 @@
+{
+  "studio": "science-wall-studio.html",
+  "id": "science-wall-tube",
+  "title": "Test tube",
+  "preset": "tube",
+  "content": {},
+  "settings": {
+    "height": "270",
+    "liquid": "0",
+    "shape": "tube",
+    "details": "marks",
+    "label": "none"
+  },
+  "sourceHash": "b9fc1ec268e326b68c07d30d4cbf9a540914f2b28138b76ac791adbf9c83e76c",
+  "svg": "site/art/science-wall-tube.svg",
+  "image": "site/art/science-wall-tube.webp",
+  "page": "210x297",
+  "seed": null
+}

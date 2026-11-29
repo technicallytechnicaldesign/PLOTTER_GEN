@@ -1,0 +1,19 @@
+{
+  "studio": "science-wall-studio.html",
+  "id": "science-wall-round",
+  "title": "Round flask",
+  "preset": "round",
+  "content": {},
+  "settings": {
+    "height": "270",
+    "liquid": "0",
+    "shape": "round",
+    "details": "marks",
+    "label": "none"
+  },
+  "sourceHash": "b9fc1ec268e326b68c07d30d4cbf9a540914f2b28138b76ac791adbf9c83e76c",
+  "svg": "site/art/science-wall-round.svg",
+  "image": "site/art/science-wall-round.webp",
+  "page": "210x297",
+  "seed": null
+}
