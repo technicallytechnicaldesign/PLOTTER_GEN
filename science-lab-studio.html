@@ -1,12 +1,198 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Build a bubbling beaker, a filling beaker, a colour-change flask and removable paper corks with A4 Cricut cutting files."><title>Moving science laboratory | Plotter Gen</title><style>:root{font-family:Georgia,'Times New Roman',serif;color:#173d55;background:#edf3f5;font-size:16px}*{box-sizing:border-box}body{margin:0}a{color:#236780}header{max-width:1180px;margin:auto;padding:25px 24px 12px}h1,h2{font-weight:normal}h1{font-size:2.5rem;margin:.2em 0}header>p:last-child{font-size:1.1rem;max-width:70ch;color:#496474}.eyebrow{font:14px ui-monospace,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}.lab-layout{max-width:1180px;margin:auto;padding:0 24px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px}aside{background:#f7fafb;border:1px solid #cbdce1;padding:16px;max-height:calc(100vh - 26px);overflow:auto;align-self:start;position:sticky;top:12px}fieldset{border:0;border-bottom:1px solid #cbdce1;padding:0 0 16px;margin:0 0 16px;min-width:0}fieldset:last-child{border:0;margin:0}legend{font-size:1.05rem;margin-bottom:10px;color:#236780}label{display:block;margin:14px 0 5px}select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #b5cbd3;border-radius:4px;padding:8px}input[type=range]{width:100%;accent-color:#236780}button{font:inherit;border:1px solid #aac6d0;border-radius:4px;background:white;color:#173d55;padding:8px 10px;cursor:pointer}button:hover{border-color:#236780}button[aria-pressed=true],.primary{background:#236780;color:white}button:disabled{opacity:.45;cursor:not-allowed}.preset-row,.download-row{display:flex;flex-wrap:wrap;gap:8px}.motion-row{display:flex;align-items:center;justify-content:space-between}.hint{font-size:.875rem;line-height:1.5;color:#496474}.status{font-size:.875rem;line-height:1.5;color:#236780;overflow-wrap:anywhere}main{min-width:0}.preview{background:#dfeaf0;border:1px solid #cbdce1;display:flex;align-items:center;justify-content:center;height:650px;padding:12px;max-height:82vh}.preview>svg{display:block;width:100%;height:100%;max-height:100%}.caption{line-height:1.5}.checks{font:14px ui-monospace,Consolas,monospace;color:#276d54}.checks[data-pass=false]{color:#ad3544}.making{max-width:1132px;margin:35px auto 0;padding:25px 0 45px;border-top:1px solid #cbdce1;line-height:1.65}.making h2{font-size:2rem}.making ol{padding-left:25px;max-width:90ch}.making li{padding-left:5px;margin:12px 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{padding:10px;border-bottom:1px solid #cbdce1;text-align:left}.proof{font-size:.9rem;color:#496474;max-width:85ch}[hidden]{display:none!important}@media(max-width:760px){header{padding:16px}h1{font-size:2rem}.lab-layout{display:flex;flex-direction:column;padding:0 16px;gap:18px}.lab-layout main{order:-1}.preview{height:490px;max-height:68vh}aside{position:static;max-height:none;width:100%}.making{margin:24px 16px;padding-top:10px}.caption{font-size:.9rem}}@media print{aside,header .eyebrow{display:none}.lab-layout{display:block}.preview{height:450px}.making{break-before:page}}</style></head><body data-kit="bubbles">
-<header><p class="eyebrow"><a href="science-wall-studio.html">Science art wall</a> / Paper experiments</p><h1>A little laboratory that moves</h1><p>Push the bubbles. Fill the beaker. Turn a potion a different colour. Pop in a cork.</p><p><a href="https://technicallytechnicaldesign.github.io/PLOTTER_GEN/site/downloads/science-lab-starter-kit.zip" download>Download all moving kits and six stopper sets</a></p></header>
-<div class="lab-layout"><aside aria-label="Kit controls">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Build a bubbling beaker, a filling beaker, a colour-change flask and removable paper corks with A4 Cricut cutting files."><title>Moving science laboratory | Plotter Gen</title><style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar span { margin-right:auto; font-style:italic; }
+.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+}
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
+    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();</script>
+<style>
+header h1{font-size:1.8rem}.sub{font-size:.92rem}.eyebrow{font:14px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.eyebrow a{color:inherit}a,a:visited{color:var(--accent)}a:hover{color:var(--ink)}
+aside label,aside select,aside button{font-size:14px}.hint,.stats,.caption,.proof,.status{font-size:14px;line-height:1.5}.hint,.proof{color:var(--muted)}button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.preset-row,.download-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lab-controls label{display:block;margin-top:10px}.lab-controls select{width:100%;max-width:none;padding:4px 6px}.motion-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.motion-row output{font:14px var(--font-mono)}
+.export-link,.export-link:visited{display:inline-block;font-size:14px;background:var(--page);color:var(--ink);border:1px solid var(--grid);border-radius:var(--radius);padding:4px 10px;text-decoration:none}.export-link:hover{border-color:var(--accent)}.status{color:var(--ink-2);overflow-wrap:anywhere}
+.lab-preview #preview{display:flex;justify-content:center;width:100%;min-width:0}.lab-preview svg{display:block;width:100%;height:auto}.caption{color:var(--ink-2)}.checks{font:14px var(--font-mono);color:var(--good)}.checks[data-pass=false]{color:var(--crit)}[hidden]{display:none!important}
+.making,.ideas{max-width:1152px;margin:25px auto 0;padding:18px 24px 40px;border-top:1px solid var(--grid);line-height:1.65}.making h2,.ideas h2{font-size:1.5rem;font-weight:normal}.making ol{max-width:85ch;padding-left:24px}.making li{margin:10px 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--grid)}.idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.idea-grid article{background:var(--surface);border:1px solid var(--grid);padding:16px}.idea-grid h3{font-size:1.15rem;font-weight:normal}.idea-grid p{font-size:1rem}
+@media(min-width:761px){html:not([data-dock-img="wide"]) .dock-frame canvas{max-height:calc(100vh - 200px);width:auto}html:not([data-dock-img="wide"]) .lab-preview svg{height:calc(100vh - 200px);max-height:700px;width:auto;max-width:100%}}
+@media(max-width:760px){.lab-preview svg{height:42vh;width:auto;max-width:100%}html[data-dock-img="s"] .lab-preview svg{height:26vh}html[data-dock-img="l"] .lab-preview svg{height:62vh}html[data-dock-img="off"] .lab-preview svg{height:auto;width:100%}.making,.ideas{margin:20px 16px 0;padding:16px 0 30px}}
+@media print{aside,.eyebrow{display:none}.wrap{display:block}.dock-size{display:none}.making{break-before:page}}
+</style></head><body data-kit="bubbles">
+<header><p class="eyebrow"><a href="index.html">Plotter Gen</a> / <a href="science-wall-studio.html">Science art wall</a></p><h1>A little laboratory that moves</h1><p class="sub">Push the bubbles. Fill the beaker. Turn a potion a different colour. Pop in a cork.</p></header>
+<div class="wrap"><aside class="lab-controls" aria-label="Kit controls">
 <fieldset><legend>Choose an experiment</legend><div class="preset-row"><button data-kit="bubbles">Bubbles</button><button data-kit="fill">Filling</button><button data-kit="colour">Colour change</button><button data-kit="stoppers">Corks / stoppers</button></div><label for="kit">Cutting kit</label><select id="kit"><option value="bubbles">bubble beaker</option><option value="fill">filling beaker</option><option value="colour">colour-change flask</option><option value="stoppers">corks and glass stoppers</option></select>
 <div id="shape-controls" hidden><label for="shape">Matching vessel</label><select id="shape"><option value="conical">conical flask</option><option value="round">round flask</option><option value="tube">test tube</option><option value="bottle">reagent bottle</option><option value="beaker">beaker</option><option value="cylinder">measuring cylinder</option></select></div></fieldset>
 <fieldset><legend>Try it out</legend><label for="position" id="motion-label">Bubbles rising</label><input type="range" id="position" min="0" max="100" step="1" value="45"><div class="motion-row"><output id="position-value" for="position">45%</output><button id="play" type="button">Play movement</button></div><label for="style">Removable top</label><select id="style"><option value="cork">cork</option><option value="glass">glass stopper</option></select><label for="view">Preview</label><select id="view"><option value="assembled">put together</option><option value="parts">selected cutting sheet</option></select></fieldset>
-<fieldset><legend>Cut the parts</legend><label for="part">Part to inspect or download</label><select id="part"></select><label for="clearance">Side clearance</label><select id="clearance"><option value="1">1 mm on each side</option><option value="0.5">0.5 mm, closer fit</option><option value="1.5">1.5 mm, looser fit</option></select><p class="hint">The vessel stays 270 mm tall. Every piece fits its own A4 page. Tabs and the turning wheel extend beyond the vessel after assembly.</p><div class="download-row"><button class="primary" id="zip">Download this kit ZIP</button><button id="svg">Selected part SVG</button><button id="cut-only">Selected part: cut only</button><button id="all-stoppers" hidden>All six stopper sets ZIP</button></div><p class="hint">Pink = Basic Cut. Blue = Pen / Draw. Assign those operations and Attach. Check the artwork size shown below, rather than resizing every component to the A4 page size.</p><p class="status" id="message" aria-live="polite"></p></fieldset>
-</aside><main><div class="preview" id="preview"></div><p class="caption" id="caption" aria-live="polite"></p><div class="checks" id="checks"></div><p class="hint">Colours show how the finished paper toy could look. Colour your wheel, bubble carrier or liquid panel before closing the layers.</p></main></div>
+<fieldset><legend>Cut the parts</legend><label for="part">Part to inspect or download</label><select id="part"></select><label for="clearance">Side clearance</label><select id="clearance"><option value="1">1 mm on each side</option><option value="0.5">0.5 mm, closer fit</option><option value="1.5">1.5 mm, looser fit</option></select><p class="hint">The vessel stays 270 mm tall. Every piece fits its own A4 page. Tabs and the turning wheel extend beyond the vessel after assembly.</p><div class="download-row"><button class="go" id="zip">Download this kit ZIP</button><button id="svg">Selected part SVG</button><button id="cut-only">Selected part: cut only</button><button id="all-stoppers" hidden>All six stopper sets ZIP</button><a class="export-link" href="https://technicallytechnicaldesign.github.io/PLOTTER_GEN/site/downloads/science-lab-starter-kit.zip" download>All science kits ZIP</a></div><p class="hint">Pink = Basic Cut. Blue = Pen / Draw. Assign those operations and Attach. Check the artwork size shown below, rather than resizing every component to the A4 page size.</p><p class="status" id="message" aria-live="polite"></p></fieldset>
+</aside><main><div class="paper lab-preview"><div id="preview"></div></div><p class="caption" id="caption" aria-live="polite"></p><div class="checks" id="checks"></div><p class="hint">Colours show how the finished paper toy could look. Colour your wheel, bubble carrier or liquid panel before closing the layers.</p></main></div>
 <section class="making"><p class="eyebrow">Cut, colour, assemble</p><h2 id="assembly-title"></h2><p id="assembly-summary"></p><ol id="instructions"></ol><details><summary>Parts, copies and exact artwork sizes</summary><table><thead><tr><th>Part</th><th>Copies</th><th>Artwork size</th></tr></thead><tbody id="part-table"></tbody></table></details><p class="proof">The movement and clearances have digital geometry checks. The first paper assembly is still a fit test, especially with glue, card thickness and the paper fastener.</p></section>
 <script>
 const NAMES={beaker:'Beaker',conical:'Conical flask',round:'Round flask',tube:'Test tube',cylinder:'Measuring cylinder',bottle:'Reagent bottle'};
