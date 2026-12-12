@@ -1,0 +1,31 @@
+{
+  "studio": "christmas-snowflakes-studio.html",
+  "id": "christmas-snowflakes-glass",
+  "title": "Stained glass",
+  "preset": "glass",
+  "content": {},
+  "settings": {
+    "seed": "31",
+    "detail": "4",
+    "size": "120",
+    "inset": "2",
+    "bridge": "2",
+    "window": "2.5",
+    "style": "plate",
+    "holes": "on",
+    "page": "280x280",
+    "count": "fill",
+    "hang": "on",
+    "lines": "both",
+    "ink": "2b3a55",
+    "mode": "cut",
+    "view": "coloured",
+    "card": "white",
+    "palette": "candy"
+  },
+  "sourceHash": "55b88135e60aedcb046ac85e930ddd757a6e6264bae2010ec2b3f26de2159f36",
+  "svg": "site/art/christmas-snowflakes-glass.svg",
+  "image": "site/art/christmas-snowflakes-glass.webp",
+  "page": "280x280",
+  "seed": 31
+}

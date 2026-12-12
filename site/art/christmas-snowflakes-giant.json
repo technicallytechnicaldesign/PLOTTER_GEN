@@ -1,0 +1,31 @@
+{
+  "studio": "christmas-snowflakes-studio.html",
+  "id": "christmas-snowflakes-giant",
+  "title": "One giant",
+  "preset": "giant",
+  "content": {},
+  "settings": {
+    "seed": "2412",
+    "detail": "5",
+    "size": "260",
+    "inset": "3",
+    "bridge": "3",
+    "window": "4",
+    "style": "dendrite",
+    "holes": "on",
+    "page": "280x280",
+    "count": "1",
+    "hang": "on",
+    "lines": "both",
+    "ink": "2b3a55",
+    "mode": "cut",
+    "view": "coloured",
+    "card": "white",
+    "palette": "forest"
+  },
+  "sourceHash": "55b88135e60aedcb046ac85e930ddd757a6e6264bae2010ec2b3f26de2159f36",
+  "svg": "site/art/christmas-snowflakes-giant.svg",
+  "image": "site/art/christmas-snowflakes-giant.webp",
+  "page": "280x280",
+  "seed": 2412
+}

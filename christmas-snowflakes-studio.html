@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Generative Christmas snowflakes for a cutting plotter: every flake grows from its own seed, cuts out with little windows and has pen lines to colour in."><title>Snowflakes to cut and colour | Plotter Gen</title><style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar span { margin-right:auto; font-style:italic; }
+.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+}
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
+    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();</script>
+<style>.eyebrow{font:12px var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.eyebrow a{color:inherit}header h1{font-size:2.3rem}.sub{max-width:80ch}.making{background:var(--surface);border:1px solid var(--grid);padding:14px 20px;margin-top:14px}.making h2{font-weight:normal;margin:0;font-size:16px}.making ol{padding-left:22px;font-size:15px}.making li{margin:7px 0}button:disabled{opacity:.45;cursor:not-allowed}input[type=number]{width:100%}</style></head>
+<body>
+<header>
+  <p class="eyebrow"><a href="index.html">Plotter Gen</a> / Christmas collection</p>
+  <h1>Snowflakes to cut and colour</h1>
+  <p class="sub">Every snowflake on the sheet grows from its own seed, so no two are alike. The blade cuts each one out with its little windows, the pen draws gentle lines inside, and you colour them in. Then hang them in the window.</p>
+</header>
+<div class="wrap">
+<aside>
+  <fieldset><legend>Grow some snowflakes</legend>
+    <div class="row"><button class="go" id="reseed">New snowflakes</button></div>
+    <div class="row"><button data-preset="frost">Frosty mix</button><button data-preset="little">Little hands</button><button data-preset="lace">Lacy</button><button data-preset="glass">Stained glass</button><button data-preset="giant">One giant</button><button data-preset="page">Colouring page</button></div>
+    <label>Seed <input type="text" id="seed" inputmode="numeric" pattern="[0-9]*" value="1225"></label>
+    <label>Style <select id="style"><option value="mixed">a mix of everything</option><option value="dendrite">feathery star (branches)</option><option value="plate">sectored plate (hexagons)</option><option value="fern">fern (many fine twigs)</option><option value="spiky">sharp star (spears)</option><option value="chunky">chunky and simple</option></select></label>
+    <label>Detail <output id="o-detail"></output><input type="range" id="detail" min="1" max="5" step="1" value="3"></label>
+    <label>Cut-out windows <select id="holes"><option value="on">yes, little windows inside</option><option value="off">no, solid flakes</option></select></label>
+  </fieldset>
+  <fieldset><legend>Size and sheet</legend>
+    <label>Snowflake width (mm) <output id="o-size"></output><input type="range" id="size" min="50" max="260" step="5" value="90"></label>
+    <label>Cutting page <select id="page"><option value="280x280">280 x 280 mm (12 x 12 mat)</option><option value="280x585">280 x 585 mm (12 x 24 mat)</option><option value="190x270">190 x 270 mm (A4 safe)</option><option value="270x190">270 x 190 mm (A4 landscape)</option></select></label>
+    <label>How many <select id="count"><option value="fill">fill the page</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="9">9</option></select></label>
+    <label>Hanging hole <select id="hang"><option value="on">ribbon hole at the top</option><option value="off">no hole</option></select></label>
+  </fieldset>
+  <fieldset><legend>Lines to colour in</legend>
+    <label>Pen lines <select id="lines"><option value="facets">crystal facets</option><option value="rings">rings</option><option value="both">facets and rings</option><option value="border">border only</option><option value="none">no pen lines</option></select></label>
+    <label data-when="lines!=none">Border inset (mm) <output id="o-inset"></output><input type="range" id="inset" min="1.5" max="4" step="0.5" value="2"></label>
+    <label data-when="lines!=none">Pen colour <select id="ink"><option value="2b3a55">ink blue</option><option value="222222">black</option><option value="7a8899">soft grey</option><option value="b18835">warm gold</option><option value="b42e48">berry red</option></select></label>
+    <label>Make it as <select id="mode"><option value="cut">cut out, with pen lines</option><option value="cutonly">cut only, no pen</option><option value="draw">colouring page (pen only)</option></select></label>
+    <p class="hint">“Colouring page” draws the outlines with the pen too, so you can colour first and cut with scissors later.</p>
+  </fieldset>
+  <fieldset><legend>For your card</legend>
+    <label>Thinnest card bridge (mm) <output id="o-bridge"></output><input type="range" id="bridge" min="1.5" max="4" step="0.25" value="2"></label>
+    <label>Smallest window (mm) <output id="o-window"></output><input type="range" id="window" min="1.5" max="5" step="0.5" value="2.5"></label>
+    <p class="hint">Every snowflake is checked: one piece, no part thinner than the bridge, no window smaller than the limit. A flake that fails is regrown until it passes. Thin printer card likes 2 mm; heavy card or little hands like 3 mm or more.</p>
+  </fieldset>
+  <fieldset><legend>Preview</legend>
+    <label>View <select id="view"><option value="coloured">cut out and coloured in</option><option value="blank">cut out, ready to colour</option><option value="sheet">cutting sheet as exported</option></select></label>
+    <label>Card colour <select id="card"><option value="white">white</option><option value="cream">cream</option><option value="ice">ice blue</option><option value="silver">silver grey</option></select></label>
+    <label data-when="view=coloured">Crayon box <select id="palette"><option value="frost">frost (blues and lilac)</option><option value="candy">candy cane</option><option value="rainbow">rainbow</option><option value="forest">forest and gold</option></select></label>
+  </fieldset>
+  <fieldset><legend>Cut and colour</legend>
+    <div class="row"><button class="go" id="svg">Sheet SVG</button><button id="save">Save settings</button></div>
+    <div class="row"><button id="loadbtn">Load SVG or settings</button><input type="file" id="loadfile" accept=".svg,.json,image/svg+xml,application/json" hidden></div>
+    <p class="hint">In Design Space: set the Pen layer to Draw and the Cut layer to Basic Cut, select all and Attach, then check the size is in millimetres. The pen draws first, then the blade cuts.</p>
+    <p class="hint" id="message" role="status" aria-live="polite"></p>
+  </fieldset>
+</aside>
+<main>
+  <div class="paper"><canvas id="cv" width="800" height="800" role="img" aria-label="Live preview of generated snowflakes"></canvas></div>
+  <p class="hint" id="previewcaption"></p>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <section class="making"><h2>Cut, colour, hang.</h2>
+    <ol><li>Put card on the mat. Let the pen draw the lines, then the blade cuts the snowflakes and their windows.</li><li>Lift the snowflakes off slowly and push out any windows that stayed in.</li><li>Colour between the lines. Felt pens, crayons and glitter glue all work; the pattern is the same in all six arms, so try matching colours.</li><li>Thread a ribbon or cotton through the top hole and hang them in a window or on the tree.</li></ol>
+    <p class="hint" id="dimensions"></p>
+  </section>
+</main>
+</div>
+<script>
+(function(Math,Number,Object,Array,Float64Array,Int32Array,Uint8Array,Map,Set,JSON,String){
+const $=id=>document.getElementById(id),TAU=Math.PI*2,S3=Math.sqrt(3)/2;
+const DEFAULTS={seed:1225,style:'mixed',detail:3,holes:'on',size:90,page:'280x280',count:'fill',hang:'on',lines:'facets',inset:2,ink:'2b3a55',mode:'cut',bridge:2,window:2.5,view:'coloured',card:'white',palette:'frost'};
+const PRESETS={frost:{...DEFAULTS},little:{...DEFAULTS,seed:77,style:'chunky',detail:2,size:120,lines:'both',inset:2.5,bridge:3.5,window:4,palette:'rainbow'},lace:{...DEFAULTS,seed:4096,style:'fern',detail:5,size:110,lines:'border',bridge:1.75,window:2,card:'ice'},glass:{...DEFAULTS,seed:31,style:'plate',detail:4,size:120,lines:'both',palette:'candy'},giant:{...DEFAULTS,seed:2412,style:'dendrite',detail:5,size:260,count:'1',lines:'both',inset:3,bridge:3,window:4,palette:'forest'},page:{...DEFAULTS,seed:1312,page:'190x270',size:80,mode:'draw',lines:'both',view:'blank'}};
+const OPTIONS={style:['mixed','dendrite','plate','fern','spiky','chunky'],holes:['on','off'],page:['280x280','280x585','190x270','270x190'],count:['fill','1','2','3','4','6','9'],hang:['on','off'],lines:['facets','rings','both','border','none'],ink:['2b3a55','222222','7a8899','b18835','b42e48'],mode:['cut','cutonly','draw'],view:['coloured','blank','sheet'],card:['white','cream','ice','silver'],palette:['frost','candy','rainbow','forest']};
+const RANGES=[['seed',1,999999,1],['detail',1,5,1],['size',50,260,5],['inset',1.5,4,.5],['bridge',1.5,4,.25],['window',1.5,5,.5]];
+function normalize(input){const o={...DEFAULTS};input=input||{};for(const [k,v] of Object.entries(OPTIONS))if(v.includes(String(input[k])))o[k]=String(input[k]);for(const [k,a,b,s] of RANGES){const n=Number(input[k]);if(Number.isFinite(n))o[k]=Math.max(a,Math.min(b,+(a+Math.round((n-a)/s)*s).toFixed(4)));}return o;}
+function read(){return normalize(Object.fromEntries(Object.keys(DEFAULTS).map(k=>[k,$(k).value])));}
+
+function rng(...keys){let h=2166136261>>>0;for(const k of keys){h^=k>>>0;h=Math.imul(h,16777619)>>>0;h^=h>>>13;}let a=h||1;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+const between=(r,a,b)=>a+(b-a)*r();
+const pick=(r,list)=>list[Math.floor(r()*list.length)];
+
+function sdCap(px,py,e){const dx=e.bx-e.ax,dy=e.by-e.ay,qx=px-e.ax,qy=py-e.ay,t=Math.max(0,Math.min(1,(qx*dx+qy*dy)/(dx*dx+dy*dy||1)));return Math.hypot(qx-dx*t,qy-dy*t)-e.r;}
+function sdHex(px,py,e){const x0=Math.abs(px-e.cx),y0=Math.abs(py-e.cy),a=e.a-e.round,kx=-0.866025404,ky=0.5,kz=0.577350269,d=2*Math.min(kx*x0+ky*y0,0);
+  let x=x0-d*kx,y=y0-d*ky;x-=Math.max(-kz*a,Math.min(kz*a,x));y-=a;return Math.hypot(x,y)*Math.sign(y)-e.round;}
+function sdCircle(px,py,e){return Math.hypot(px-e.cx,py-e.cy)-e.r;}
+const SD={cap:sdCap,hex:sdHex,circle:sdCircle};
+function smin(a,b,k){const h=Math.max(k-Math.abs(a-b),0);return Math.min(a,b)-h*h/(4*k);}
+
+function design(o,index,attempt){
+  const r=rng(o.seed,index,attempt,97),R=o.size/2,b=o.bridge,detail=o.detail+(attempt>3?-1:0);
+  const style=o.style==='mixed'?pick(r,['dendrite','plate','fern','spiky','dendrite','plate','chunky']):o.style;
+  const chunk=style==='chunky'?1.9:style==='fern'?.85:1;
+  const minR=b/2*1.12+attempt*.12;
+  const colour=o.lines!=='none'&&o.mode!=='cutonly',room=colour?Math.min(o.inset+1.8,R*.09):0;
+  const w=Math.max(minR,room,R*between(r,.028,.05)*chunk);
+  const add=[],cut=[],veins=[],plates=[];
+  const cap=(ax,ay,bx,by,rr,vein=true)=>{rr=Math.max(minR,rr);add.push({k:'cap',ax,ay,bx,by,r:rr});if(vein)veins.push({line:[[ax,ay],[bx,by]],r:rr});};
+  const hex=(cx,cy,a,hole)=>{a=Math.max(a,b*1.2);add.push({k:'hex',cx,cy,a,round:Math.min(a*.9,b/2)});plates.push({cx,cy,a});
+    if(hole&&o.holes==='on'){const ha=a-b*1.35;if(ha>o.window*.55)cut.push({k:'hex',cx,cy,a:ha,round:Math.min(ha*.9,o.window*.3)});}};
+  const core=style==='plate'?between(r,.2,.34)*R:style==='chunky'?between(r,.16,.26)*R:between(r,.08,.2)*R;
+  const coreHole=o.holes==='on'&&r()<(style==='plate'?.85:.55);
+  hex(0,0,Math.max(core,w*1.8),coreHole&&r()<.5);
+  if(coreHole&&!cut.length){
+    const cr=Math.max(core,w*1.8),hr=Math.min(cr*.28,(cr-b*1.5)*.5,(cr*.55-b*1.2)/2);if(hr>o.window/2)cut.push({k:'circle',cx:cr*.55*Math.cos(Math.PI/6),cy:cr*.55*Math.sin(Math.PI/6),r:hr});}
+  const tipKind=style==='spiky'?'spear':style==='plate'?pick(r,['plate','plate','spear','round']):pick(r,['round','plate','spear','fork']);
+  const arm=R*(tipKind==='plate'?between(r,.78,.84):between(r,.86,.93));
+  cap(0,0,arm*.55,0,w);cap(arm*.5,0,arm,0,w*between(r,.72,.9));
+  const start=Math.max(core,w*1.8)+w*1.5,stop=arm-w*3,bwMax=w*.9;
+  const n=Math.max(1,Math.min(Math.floor((stop-start)/(2*bwMax+o.window+.5))+1,Math.round((style==='fern'?2.2:style==='chunky'?.6:1.1)*detail+between(r,-.6,.6))));
+  const profile=pick(r,['tree','diamond','even','tree']);
+  const angle=(style==='fern'?between(r,50,60):60)*Math.PI/180;
+  for(let i=0;i<n;i++){
+    const t=n===1?(start+stop)/2:start+(stop-start)*(i+.15+.7*r()*.3)/(n-.6);
+    if(t>stop)continue;
+    const f=(t-start)/Math.max(1,stop-start);
+    const shape=profile==='tree'?1-f*.75:profile==='diamond'?1-Math.abs(f-.45)*1.3:.75;
+    let L=(arm-t)*shape*between(r,.55,.95)*(style==='spiky'?.6:1);
+    const ex=t+L*Math.cos(angle),ey=L*Math.sin(angle);
+    const reach=Math.hypot(ex,ey);if(reach>R-w)L*=(R-w)/reach;
+    if(L<w*2.2)continue;
+    const bw=Math.max(w*between(r,.62,.9),room*.8);const bx=t+L*Math.cos(angle),by=L*Math.sin(angle);
+    cap(t,0,bx,by,bw);
+    if(style==='plate'&&r()<.5)hex(t+L*.55*Math.cos(angle),L*.55*Math.sin(angle),bw*2.2+L*.12,true);
+    const twigs=detail>=3&&style!=='chunky'?Math.floor(between(r,0,detail-1.5)*(style==='fern'?1.5:1)):0;
+    for(let j=0;j<twigs;j++){const s=between(r,.3,.85),tx=t+L*s*Math.cos(angle),ty=L*s*Math.sin(angle),tl=L*(1-s)*between(r,.35,.7);
+      if(tl<w*2)continue;const dir=r()<.6?0:2*angle;cap(tx,ty,tx+tl*Math.cos(dir),ty+tl*Math.sin(dir),bw*.8);}
+    if(style==='spiky'&&r()<.6){const s=between(r,.5,.8);cap(t+L*s*Math.cos(angle),L*s*Math.sin(angle),t+L*s*Math.cos(angle)+L*.3,L*s*Math.sin(angle)*.7,bw*.75);}
+  }
+  if(style==='plate'||(style!=='chunky'&&r()<.3)){const t=between(r,.35,.6)*arm;hex(t,0,w*between(r,2,3.2),r()<.7);}
+  if(o.holes==='on'&&(style==='plate'||style==='chunky'||r()<.35)){const rho=between(r,.38,.6)*R,rw=Math.max(minR,w*.7);cap(rho,0,rho/2,rho*S3,rw,true);}
+  if(tipKind==='plate')hex(arm,0,w*between(r,1.8,2.8),r()<.6);
+  else if(tipKind==='spear'){const s=arm-w*between(r,2,4),l=w*between(r,2.4,4.5);cap(s,0,s-l*.5,l*S3,w*.75);cap(arm,0,Math.min(R-w,arm+w*2),0,w*.7);}
+  else if(tipKind==='fork'){const l=w*between(r,2.5,5);cap(arm,0,arm+l*.5,l*S3,w*.7);}
+  const rad=e=>e.k==='cap'?e.r:e.k==='hex'?e.a/S3:e.r;let sc=1;
+  for(const e of add){const pts=e.k==='cap'?[[e.ax,e.ay],[e.bx,e.by]]:[[e.cx,e.cy]];for(const [x,y] of pts){const dd=Math.hypot(x,y);if(dd>1e-6)sc=Math.min(sc,(R-.15-b*.15-rad(e))/dd);}}
+  sc=Math.max(.3,sc);
+  const mv=e=>{for(const q of ['ax','ay','bx','by','cx','cy'])if(q in e)e[q]*=sc;};add.forEach(mv);cut.forEach(mv);
+  for(const v of veins)for(const p of v.line){p[0]*=sc;p[1]*=sc;}for(const p of plates){p.cx*=sc;p.cy*=sc;}
+  const k=Math.max(.4,b*.45);
+  return {R,style,add,cut,veins,plates,k,tipKind,armR:w*.75};
+}
+
+function makeField(d,o){
+  const R=d.R,hang=o.hang==='on',hr=1.75,hd=hr+o.bridge*1.15,hy=-(R-hd-.05);
+  return (x,y)=>{
+    let px=-y,py=x;let a=Math.atan2(py,px),rad=Math.hypot(px,py);a=((a%(Math.PI/3))+Math.PI/3)%(Math.PI/3);if(a>Math.PI/6)a=Math.PI/3-a;px=rad*Math.cos(a);py=rad*Math.sin(a);
+    let f=1e9;for(const e of d.add)f=smin(f,SD[e.k](px,py,e),d.k);
+    for(const e of d.cut)f=Math.max(f,-SD[e.k](px,py,e));
+    if(hang){f=smin(f,sdCap(x,y,{ax:0,ay:-R*.45,bx:0,by:hy,r:Math.max(d.armR,o.bridge/2*1.12)}),d.k);f=smin(f,Math.hypot(x,y-hy)-hd,d.k);}
+    f=Math.max(f,Math.hypot(x,y)-(R-.03));
+    if(hang)f=Math.max(f,-(Math.hypot(x,y-hy)-hr));
+    return f;
+  };
+}
+
+function sample(fn,R,h){const n=Math.ceil((R+3)/h)*2+1,x0=-(n-1)/2*h,g=new Float64Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)g[j*n+i]=fn(x0+i*h,x0+j*h);return {g,n,x0,h};}
+function at(G,x,y){const fx=(x-G.x0)/G.h,fy=(y-G.x0)/G.h,i=Math.floor(fx),j=Math.floor(fy);if(i<0||j<0||i>=G.n-1||j>=G.n-1)return 1e3;const u=fx-i,v=fy-j,g=G.g,n=G.n;return g[j*n+i]*(1-u)*(1-v)+g[j*n+i+1]*u*(1-v)+g[j*n+n+i]*(1-u)*v+g[j*n+n+i+1]*u*v;}
+function contour(G,iso){
+  const {g,n,x0,h}=G,seg=new Map(),ek=(i,j,s)=>(j*n+i)*2+s;
+  const pt=(i,j,s)=>{const a=g[j*n+i]-iso,b=(s?g[(j+1)*n+i]:g[j*n+i+1])-iso,t=a/(a-b);return s?[x0+i*h,x0+(j+t)*h]:[x0+(i+t)*h,x0+j*h];};
+  const link=(p,q)=>{seg.set(p,q);};
+  for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){
+    const a=g[j*n+i]<iso,b=g[j*n+i+1]<iso,c=g[(j+1)*n+i+1]<iso,d=g[(j+1)*n+i]<iso,c4=a|b<<1|c<<2|d<<3;if(c4===0||c4===15)continue;
+    const T=ek(i,j,0),Rt=ek(i+1,j,1),B=ek(i,j+1,0),L=ek(i,j,1);
+    switch(c4){case 1:link(T,L);break;case 2:link(Rt,T);break;case 3:link(Rt,L);break;case 4:link(B,Rt);break;case 6:link(B,T);break;case 7:link(B,L);break;case 8:link(L,B);break;case 9:link(T,B);break;case 11:link(Rt,B);break;case 12:link(L,Rt);break;case 13:link(T,Rt);break;case 14:link(L,T);break;
+      case 5:case 10:{const mid=(g[j*n+i]+g[j*n+i+1]+g[(j+1)*n+i+1]+g[(j+1)*n+i])/4<iso;if(c4===5){if(mid){link(T,Rt);link(B,L);}else{link(T,L);link(B,Rt);}}else{if(mid){link(L,T);link(Rt,B);}else{link(Rt,T);link(L,B);}}break;}}
+  }
+  const loops=[];
+  for(const start of [...seg.keys()]){if(!seg.has(start))continue;const loop=[];let k=start;while(seg.has(k)){const nx=seg.get(k);seg.delete(k);const s=k%2,c=(k-s)/2;loop.push(pt(c%n,Math.floor(c/n),s));k=nx;}if(loop.length>3){loop.push(loop[0]);loops.push(loop);}}
+  return loops;
+}
+function area(p){let s=0;for(let i=1;i<p.length;i++)s+=p[i-1][0]*p[i][1]-p[i][0]*p[i-1][1];return s/2;}
+function simplify(p,tol){if(p.length<4)return p;const keep=new Uint8Array(p.length);keep[0]=keep[p.length-1]=1;const st=[[0,p.length-1]];
+  let far=0,fd=-1;for(let i=1;i<p.length-1;i++){const d=Math.hypot(p[i][0]-p[0][0],p[i][1]-p[0][1]);if(d>fd){fd=d;far=i;}}keep[far]=1;st.length=0;st.push([0,far],[far,p.length-1]);
+  while(st.length){const [a,b]=st.pop();let m=-1,md=tol;const ax=p[a][0],ay=p[a][1],dx=p[b][0]-ax,dy=p[b][1]-ay,L=Math.hypot(dx,dy)||1;for(let i=a+1;i<b;i++){const dd=Math.abs((p[i][0]-ax)*dy-(p[i][1]-ay)*dx)/L;if(dd>md){md=dd;m=i;}}if(m>0){keep[m]=1;st.push([a,m],[m,b]);}}
+  return p.filter((_,i)=>keep[i]);}
+function label(n,inside){const lab=new Int32Array(n*n).fill(-1),sizes=[];const st=[];for(let s=0;s<n*n;s++){if(lab[s]>=0||!inside(s))continue;const id=sizes.length;let c=0;lab[s]=id;st.push(s);while(st.length){const q=st.pop();c++;const i=q%n,j=(q-i)/n;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=n||b>=n)continue;const t=b*n+a;if(lab[t]<0&&inside(t)){lab[t]=id;st.push(t);}}}sizes.push(c);}return {lab,sizes};}
+
+function grow(o,index){
+  const R=o.size/2,h=Math.max(.15,Math.min(.3,o.size/420));let last;
+  for(let attempt=0;attempt<10;attempt++){
+    const d=design(o,index,attempt),G=sample(makeField(d,o),R,h),{g,n}=G;
+    let filled=0;
+    {const m=label(n,s=>g[s]<0);let big=0;for(let i=1;i<m.sizes.length;i++)if(m.sizes[i]>m.sizes[big])big=i;for(let s=0;s<n*n;s++)if(m.lab[s]>=0&&m.lab[s]!==big)g[s]=.05;}
+    const empty=label(n,s=>g[s]>=0);
+    for(let id=0;id<empty.sizes.length;id++){let edge=false,deep=0;const cells=[];for(let s=0;s<n*n;s++)if(empty.lab[s]===id){cells.push(s);const i=s%n,j=(s-i)/n;if(i===0||j===0||i===n-1||j===n-1)edge=true;deep=Math.max(deep,g[s]);}
+      if(!edge&&(deep<o.window/2||cells.length*h*h<o.window*o.window)){for(const s of cells)g[s]=-.05;filled++;}}
+    const solid=label(n,s=>g[s]<0),gates=[];
+    gates.push(['one piece',solid.sizes.filter(c=>c>2).length===1]);
+    const core=new Uint8Array(n*n),half=o.bridge/2*.92;for(let s=0;s<n*n;s++)core[s]=g[s]<=-half?1:0;
+    const reachC=Math.ceil(half/h)+1,cov=new Uint8Array(n*n),off=[];for(let dj=-reachC;dj<=reachC;dj++)for(let di=-reachC;di<=reachC;di++)if(Math.hypot(di,dj)*h<=half+h*.75)off.push([di,dj]);
+    for(let s=0;s<n*n;s++)if(core[s]){const i=s%n,j=(s-i)/n;for(const [di,dj] of off){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<n&&b<n)cov[b*n+a]=1;}}
+    const thin=label(n,s=>g[s]<-h*.6&&!cov[s]);const worst=Math.max(0,...thin.sizes)*h*h;
+    gates.push(['no thin bridges',worst<o.bridge*o.bridge*.35]);
+    const loops=contour(G,0).map(p=>simplify(p,.025)).filter(p=>Math.abs(area(p))>.3);
+    loops.sort((a,b)=>Math.abs(area(b))-Math.abs(area(a)));
+    gates.push(['fits its circle',loops.every(p=>p.every(q=>Math.hypot(q[0],q[1])<=R+.01))]);
+    const res={index,attempt,design:d,G,loops,gates,filled,style:d.style,windows:Math.max(0,loops.length-1)};
+    last=res;if(gates.every(x=>x[1]))return res;
+  }
+  return last;
+}
+
+function images(lines){
+  const out=[],seen=new Set();
+  for(const L of lines)for(let m=0;m<2;m++)for(let k=0;k<6;k++){const a=k*Math.PI/3;
+    const pts=L.map(([x,y])=>{const yy=m?-y:y,u=x*Math.cos(a)-yy*Math.sin(a),v=x*Math.sin(a)+yy*Math.cos(a);return [v,-u];});
+    const key=[pts[0],pts[pts.length-1]].map(p=>p.map(c=>c.toFixed(2)).join(',')).sort().join('|');if(seen.has(key))continue;seen.add(key);out.push(pts);}
+  return out;
+}
+function clip(G,line,limit){
+  const out=[];let run=null;
+  for(let s=1;s<line.length;s++){const [ax,ay]=line[s-1],[bx,by]=line[s],L=Math.hypot(bx-ax,by-ay),steps=Math.max(1,Math.ceil(L/.12));
+    let pv=at(G,ax,ay)+limit,px=ax,py=ay;if(s===1&&pv<0)run=[[ax,ay]];
+    for(let k=1;k<=steps;k++){const x=ax+(bx-ax)*k/steps,y=ay+(by-ay)*k/steps,v=at(G,x,y)+limit;
+      if((pv<0)!==(v<0)){const t=pv/(pv-v),q=[px+(x-px)*t,py+(y-py)*t];if(v<0)run=[q];else{run.push(q);out.push(run);run=null;}}
+      else if(v<0&&k===steps&&run)run.push([x,y]);
+      pv=v;px=x;py=y;}}
+  if(run&&run.length>1)out.push(run);
+  return out.filter(p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l>1.2;});
+}
+function penLines(f,o){
+  if(o.lines==='none')return [];
+  const G=f.G,d=f.design,R=d.R,inset=o.inset,out=[];
+  for(const p of contour(G,-inset))if(Math.abs(area(p))>inset*inset*1.5)out.push(simplify(p,.03));
+  const inner=[];
+  if(o.lines==='facets'||o.lines==='both'){
+    for(const v of d.veins){const [[ax,ay],[bx,by]]=v.line,L=Math.hypot(bx-ax,by-ay);if(L<1e-6)continue;
+      if(v.r>=inset+2.4)inner.push(v.line);
+      const gapT=Math.max(5,v.r*2.4),nx=-(by-ay)/L,ny=(bx-ax)/L,cnt=Math.floor(L/gapT);
+      for(let i=1;i<=cnt;i++){const t=(i-.5)*L/cnt,cx=ax+(bx-ax)*t/L,cy=ay+(by-ay)*t/L;if(Math.hypot(cx,cy)<v.r*2.5)continue;inner.push([[cx-nx*v.r*1.5,cy-ny*v.r*1.5],[cx+nx*v.r*1.5,cy+ny*v.r*1.5]]);}}
+    for(const p of d.plates){const c=[p.cx,p.cy],a=p.a/S3;for(let k=0;k<6;k++){const t=k*Math.PI/3;inner.push([c,[p.cx+a*Math.cos(t),p.cy+a*Math.sin(t)]]);}}
+  }
+  if(o.lines==='rings'||o.lines==='both'){
+    const rs=o.lines==='both'?[.3,.62]:[.22,.42,.62,.82];
+    for(const q of rs){const rho=q*R;inner.push([[rho,0],[rho/2,rho*S3]]);}
+  }
+  for(const L of images(inner))for(const piece of clip(G,L,inset-.05))out.push(piece);
+  return out.map(p=>p.map(q=>[+q[0].toFixed(3),+q[1].toFixed(3)]));
+}
+
+function build(input){
+  const o=normalize(input),[W,H]=o.page.split('x').map(Number),m=8,gap=5,D=o.size,gates=[];
+  const cols=Math.floor((W-2*m+gap)/(D+gap)),rows=Math.floor((H-2*m+gap)/(D+gap)),cap=Math.max(0,cols)*Math.max(0,rows);
+  gates.push(['fits the page',cap>0]);
+  const want=o.count==='fill'?cap:Math.min(cap,Number(o.count));
+  const flakes=[];
+  if(cap>0){
+    const usedCols=Math.min(cols,want),usedRows=Math.ceil(want/usedCols),bw=usedCols*D+(usedCols-1)*gap,bh=usedRows*D+(usedRows-1)*gap,ox=(W-bw)/2,oy=(H-bh)/2;
+    for(let i=0;i<want;i++){const f=grow(o,i),c=i%usedCols,rr=Math.floor(i/usedCols);f.x=ox+c*(D+gap)+D/2;f.y=oy+rr*(D+gap)+D/2;f.pen=o.mode==='cutonly'?[]:penLines(f,o);flakes.push(f);}
+  }
+  for(const f of flakes)for(const g of f.gates)if(!g[1])gates.push([`snowflake ${f.index+1}: ${g[0]}`,false]);
+  if(!gates.some(g=>!g[1]))gates.push(['every snowflake passes',true]);
+  return {o,W,H,flakes,gates};
+}
+const xml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt=v=>(+v.toFixed(2)).toString();
+function pathD(lines,dx,dy,close){return lines.map(p=>'M'+p.map(q=>fmt(q[0]+dx)+' '+fmt(q[1]+dy)).join('L')+(close?'Z':'')).join('');}
+function toSVG(r){
+  if(r.gates.some(g=>!g[1]))throw Error('Adjust the settings until every snowflake passes its checks.');
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${r.W}mm" height="${r.H}mm" viewBox="0 0 ${r.W} ${r.H}"><title>Snowflakes to cut and colour, seed ${r.o.seed}</title><metadata id="snowflake-settings">${xml(JSON.stringify({generator:'christmas-snowflakes',version:1,settings:r.o}))}</metadata>`;
+  const pen=r.flakes.map(f=>pathD(f.pen,f.x,f.y,false)+(r.o.mode==='draw'?pathD(f.loops,f.x,f.y,true):'')).join('');
+  if(pen)svg+=`<g id="Pen-draw" fill="none" stroke="#${r.o.ink}" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"><path d="${pen}"/></g>`;
+  if(r.o.mode!=='draw')svg+=`<g id="Cut-card" fill="none" stroke="#d33757" stroke-width="0.25">${r.flakes.map(f=>`<path d="${pathD(f.loops,f.x,f.y,true)}"/>`).join('')}</g>`;
+  return svg+'</svg>';
+}
+
+const CARDS={white:'#fbfbf8',cream:'#f4ecd8',ice:'#dfeef7',silver:'#d9dce0'};
+const PALETTES={frost:['#9cc9e8','#5d8fd1','#c7b8ea','#7ad0d4','#e9f3fb','#3f6bb0'],candy:['#e2475a','#f7d6dc','#ffffff','#9bd1a8','#f2a1ad','#c22f45'],rainbow:['#f06b6b','#f6b24c','#f5e260','#79c97c','#5fb2e8','#a786e0'],forest:['#2f7a4a','#8fc490','#d8b04a','#b33a3a','#f1e3b0','#4e9c74']};
+function colourCells(f,o){
+  const G=f.G,{g,n,x0,h}=G,wall=new Uint8Array(n*n),rad=Math.max(1,Math.round(.25/h));
+  for(const p of f.pen)for(let s=1;s<p.length;s++){const [ax,ay]=p[s-1],[bx,by]=p[s],L=Math.hypot(bx-ax,by-ay),st=Math.max(1,Math.ceil(L/(h*.5)));for(let k=0;k<=st;k++){const x=ax+(bx-ax)*k/st,y=ay+(by-ay)*k/st,i=Math.round((x-x0)/h),j=Math.round((y-x0)/h);for(let dj=-rad;dj<=rad;dj++)for(let di=-rad;di<=rad;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<n&&b<n)wall[b*n+a]=1;}}}
+  const {lab,sizes}=label(n,s=>g[s]<0&&!wall[s]),pal=PALETTES[o.palette],sx=new Float64Array(sizes.length),sy=new Float64Array(sizes.length);
+  for(let s=0;s<n*n;s++){const id=lab[s];if(id<0)continue;sx[id]+=s%n;sy[id]+=Math.floor(s/n);}
+  const col=sizes.map((c,id)=>{const x=x0+sx[id]/c*h,y=x0+sy[id]/c*h;let px=-y,py=x,a=Math.atan2(py,px);const rr=Math.hypot(px,py);a=((a%(Math.PI/3))+Math.PI/3)%(Math.PI/3);if(a>Math.PI/6)a=Math.PI/3-a;
+    const key=Math.round(rr/(f.design.R*.09))*7+Math.round(a/(Math.PI/36))*3+f.index*5+o.seed;return pal[((key%pal.length)+pal.length)%pal.length];});
+  return {lab,col};
+}
+function draw(r){
+  const cv=$('cv'),ctx=cv.getContext('2d'),o=r.o,scale=Math.min(800/r.W,900/r.H);
+  cv.width=Math.round(r.W*scale);cv.height=Math.round(r.H*scale);ctx.setTransform(scale,0,0,scale,0,0);
+  const sheet=o.view==='sheet';
+  ctx.fillStyle=sheet?'#eef0f2':'#203250';ctx.fillRect(0,0,r.W,r.H);
+  if(sheet){ctx.strokeStyle='#c9ced6';ctx.lineWidth=.2;for(let x=0;x<=r.W;x+=25.4){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,r.H);ctx.stroke();}for(let y=0;y<=r.H;y+=25.4){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(r.W,y);ctx.stroke();}}
+  else{const rs=rng(o.seed,5);ctx.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<r.W*r.H/400;i++){ctx.beginPath();ctx.arc(rs()*r.W,rs()*r.H,.25+rs()*.7,0,TAU);ctx.fill();}}
+  const trace=(p,dx,dy)=>{ctx.moveTo(p[0][0]+dx,p[0][1]+dy);for(const q of p.slice(1))ctx.lineTo(q[0]+dx,q[1]+dy);};
+  for(const f of r.flakes){
+    const fill=()=>{ctx.beginPath();for(const p of f.loops){trace(p,f.x,f.y);ctx.closePath();}};
+    if(!sheet){ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6*scale/4;ctx.shadowOffsetY=.8;fill();ctx.fillStyle=CARDS[o.card];ctx.fill('evenodd');ctx.restore();}
+    if(o.view==='coloured'&&f.pen.length){const {lab,col}=colourCells(f,o),{n,x0,h}=f.G;ctx.save();fill();ctx.clip('evenodd');
+      for(let j=0;j<n;j++){let i=0;while(i<n){const id=lab[j*n+i];if(id<0){i++;continue;}let e=i;while(e<n&&lab[j*n+e]===id)e++;ctx.fillStyle=col[id];ctx.fillRect(f.x+x0+(i-.5)*h,f.y+x0+(j-.5)*h,(e-i+.6)*h,h*1.7);i=e;}}ctx.restore();}
+    if(o.mode!=='cutonly'||sheet){ctx.strokeStyle='#'+o.ink;ctx.lineWidth=.35;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();for(const p of f.pen)trace(p,f.x,f.y);if(sheet&&o.mode==='draw')for(const p of f.loops){trace(p,f.x,f.y);ctx.closePath();}ctx.stroke();}
+    if(sheet&&o.mode!=='draw'){ctx.strokeStyle='#d33757';ctx.lineWidth=.3;fill();ctx.stroke();}
+    else if(!sheet){ctx.strokeStyle='rgba(60,70,90,.45)';ctx.lineWidth=.2;fill();ctx.stroke();}
+  }
+}
+let current;
+function update(){
+  current=build(read());draw(current);const r=current,o=r.o,bad=r.gates.filter(g=>!g[1]);
+  $('o-detail').textContent=o.detail;$('o-size').textContent=o.size;$('o-inset').textContent=o.inset;$('o-bridge').textContent=o.bridge;$('o-window').textContent=o.window;
+  const win=r.flakes.reduce((s,f)=>s+f.windows,0),styles=[...new Set(r.flakes.map(f=>f.style))].join(', ');
+  $('stats').textContent=`${r.flakes.length} snowflake${r.flakes.length===1?'':'s'} · ${o.size} mm wide · ${win} cut-out window${win===1?'':'s'} · styles: ${styles||'none'} · ${bad.length?'Check: '+bad.map(g=>g[0]).join(', '):'every snowflake passes its card checks'}`;
+  $('dimensions').textContent=`Seed ${o.seed}. Each snowflake on the sheet has its own seed (${o.seed}-1, ${o.seed}-2 ...), so the same settings always grow the same sheet. Thinnest bridge ${o.bridge} mm, smallest window ${o.window} mm${o.hang==='on'?', 3.5 mm ribbon hole':''}. Cutting at these limits needs a first test on your card.`;
+  $('previewcaption').textContent={coloured:'Cut out, lifted off the mat and coloured. The crayon colours are a preview idea; the export holds only pen lines and cuts.',blank:'Cut out and ready for colour: the pen lines split each arm into the same little cells.',sheet:'The cutting page as exported: pen lines in ink colour, pink cut contours, on a 1 inch mat grid.'}[o.view];
+  $('svg').disabled=!!bad.length;
+}
+function apply(input){const o=normalize(input);for(const [k,v] of Object.entries(o))$(k).value=v;update();}
+function download(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);}
+for(const k of Object.keys(DEFAULTS)){$(k).addEventListener('change',update);if($('o-'+k))$(k).addEventListener('input',()=>{$('o-'+k).textContent=$(k).value;});}
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{apply(PRESETS[b.dataset.preset]);$('message').textContent=b.textContent+' loaded.';}));
+$('reseed').addEventListener('click',()=>{$('seed').value=1+Math.floor(Math.random()*999998);update();$('message').textContent='Fresh snowflakes grown from seed '+$('seed').value+'.';});
+$('svg').addEventListener('click',()=>{try{download(toSVG(current),`snowflakes-${current.o.seed}-${current.o.size}mm-${current.o.page}.svg`,'image/svg+xml');$('message').textContent='Sheet SVG downloaded.';}catch(e){$('message').textContent=e.message;}});
+$('save').addEventListener('click',()=>download(JSON.stringify({generator:'christmas-snowflakes',version:1,settings:read()},null,2),`snowflakes-${read().seed}.json`,'application/json'));
+$('loadbtn').addEventListener('click',()=>$('loadfile').click());
+$('loadfile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{let data;const m=t.match(/<metadata[^>]*>(.*?)<\/metadata>/s);try{data=JSON.parse(m?m[1].replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'):t);}catch(err){$('message').textContent='That file holds no snowflake settings.';return;}if(data.generator!=='christmas-snowflakes'){$('message').textContent='That file is from another studio.';return;}apply(data.settings);$('message').textContent='Settings loaded from '+file.name+'.';});e.target.value='';});
+window.__studio={DEFAULTS,PRESETS,read,build,toSVG,apply,normalize,grow,penLines};
+apply(DEFAULTS);
+})(Math,Number,Object,Array,Float64Array,Int32Array,Uint8Array,Map,Set,JSON,String);
+</script></body></html>

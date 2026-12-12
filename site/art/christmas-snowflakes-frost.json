@@ -1,0 +1,31 @@
+{
+  "studio": "christmas-snowflakes-studio.html",
+  "id": "christmas-snowflakes-frost",
+  "title": "Frosty mix",
+  "preset": "frost",
+  "content": {},
+  "settings": {
+    "seed": "1225",
+    "detail": "3",
+    "size": "90",
+    "inset": "2",
+    "bridge": "2",
+    "window": "2.5",
+    "style": "mixed",
+    "holes": "on",
+    "page": "280x280",
+    "count": "fill",
+    "hang": "on",
+    "lines": "facets",
+    "ink": "2b3a55",
+    "mode": "cut",
+    "view": "coloured",
+    "card": "white",
+    "palette": "frost"
+  },
+  "sourceHash": "55b88135e60aedcb046ac85e930ddd757a6e6264bae2010ec2b3f26de2159f36",
+  "svg": "site/art/christmas-snowflakes-frost.svg",
+  "image": "site/art/christmas-snowflakes-frost.webp",
+  "page": "280x280",
+  "seed": 1225
+}

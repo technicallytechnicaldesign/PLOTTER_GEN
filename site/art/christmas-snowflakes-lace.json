@@ -1,0 +1,31 @@
+{
+  "studio": "christmas-snowflakes-studio.html",
+  "id": "christmas-snowflakes-lace",
+  "title": "Lacy",
+  "preset": "lace",
+  "content": {},
+  "settings": {
+    "seed": "4096",
+    "detail": "5",
+    "size": "110",
+    "inset": "2",
+    "bridge": "1.75",
+    "window": "2",
+    "style": "fern",
+    "holes": "on",
+    "page": "280x280",
+    "count": "fill",
+    "hang": "on",
+    "lines": "border",
+    "ink": "2b3a55",
+    "mode": "cut",
+    "view": "coloured",
+    "card": "ice",
+    "palette": "frost"
+  },
+  "sourceHash": "55b88135e60aedcb046ac85e930ddd757a6e6264bae2010ec2b3f26de2159f36",
+  "svg": "site/art/christmas-snowflakes-lace.svg",
+  "image": "site/art/christmas-snowflakes-lace.webp",
+  "page": "280x280",
+  "seed": 4096
+}
