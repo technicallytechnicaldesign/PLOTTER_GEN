@@ -82,18 +82,34 @@ aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-
 aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
 aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
 aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-aside fieldset.dock-folded > :not(legend) { display:none !important; }
+aside fieldset.dock-folded:not(.dock-peek) > :not(legend) { display:none !important; }
 aside fieldset.dock-folded { padding-bottom:0; }
+aside fieldset > legend[data-changed]::after { content:attr(data-changed); margin-left:auto; font:0.68rem var(--font-mono, monospace); font-style:normal; color:var(--muted); }
 html:not([data-dock-all]) aside .dock-off { display:none !important; }
 html[data-dock-all] aside .dock-off { opacity:0.45; }
-.dock-bar { display:flex; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
-.dock-bar span { margin-right:auto; font-style:italic; }
-.dock-bar button { font-size:0.76rem; padding:1px 8px; }
+aside .dock-hide { display:none !important; }
+aside fieldset { min-width:0; }
+aside input[type=range] { cursor:pointer; min-height:20px; }
+aside label { position:relative; }
+aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62em; width:5px; height:5px; border-radius:50%; background:var(--accent); }
+.dock-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar button { font-size:0.76rem; padding:2px 8px; }
+.dock-find { flex:1 1 120px; min-width:0; font:inherit; font-size:0.82rem; padding:4px 8px; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); }
+.dock-find:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+.dock-none { font-style:italic; font-size:0.82rem; color:var(--muted); margin:8px 0 0; }
+.dock-keys { flex-basis:100%; font-size:0.76rem; line-height:1.6; color:var(--ink-2, var(--ink)); background:var(--page); border:1px solid var(--grid); border-radius:var(--radius); padding:6px 10px; margin:2px 0 0; }
+.dock-keys kbd { font:0.72rem var(--font-mono, monospace); border:1px solid var(--grid); border-bottom-width:2px; border-radius:3px; padding:0 4px; background:var(--surface); }
+.dock-actions { position:sticky; bottom:-14px; z-index:2; display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:14px 0 -14px; padding:9px 0 11px; background:var(--surface); border-top:1px solid var(--grid); box-shadow:0 -6px 12px -10px var(--ring); }
+.dock-actions button { font-size:0.8rem; padding:4px 10px; }
+.dock-actions button:disabled { opacity:0.4; cursor:default; }
+.dock-actions button:disabled:hover { border-color:var(--grid); }
+.dock-actions .dock-go { margin-left:auto; background:var(--accent); color:var(--on-accent, #fff); border-color:var(--accent); }
+.dock-say { flex-basis:100%; min-height:1.2em; font-size:0.74rem; font-style:italic; color:var(--muted); margin:0; }
 .dock-frame { position:relative; }
 .dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
 .dock-size:hover { opacity:1; border-color:var(--accent); }
 @media (min-width:761px) {
-  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:thin; }
   html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
 }
 @media (max-width:760px) {
@@ -108,7 +124,11 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
   html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
   html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
   html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+  .dock-actions { bottom:0; flex-wrap:nowrap; gap:4px; padding:7px 0 8px; }
+  .dock-actions button { padding:5px 7px; font-size:0.76rem; white-space:nowrap; }
+  .dock-say { display:none; }
 }
+@media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -116,6 +136,8 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
   const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
   const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
   const phone = () => matchMedia("(max-width:760px)").matches;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+  const mod = mac ? "⌘" : "Ctrl";
   const run = () => {
     const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
     if (!aside || !main || aside.dataset.dock) return;
@@ -135,11 +157,115 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
     }
     const bar = document.createElement("div");
     bar.className = "dock-bar";
-    bar.innerHTML = '<span>Controls</span><button type="button" data-a="fold">Fold all</button><button type="button" data-a="open">Open all</button>';
-    bar.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; for (const f of sets) setFold(f, a === "fold"); persist(); });
+    bar.innerHTML = '<input type="search" class="dock-find" placeholder="Find a control" aria-label="Find a control" autocomplete="off" spellcheck="false"><button type="button" data-a="fold" title="Fold every group">Fold all</button><button type="button" data-a="open" title="Open every group">Open all</button><button type="button" data-a="keys" title="Keyboard shortcuts" aria-expanded="false">Keys</button>';
+    const findBox = bar.querySelector(".dock-find");
+    const keys = document.createElement("p");
+    keys.className = "dock-keys"; keys.hidden = true;
+    keys.innerHTML = `<kbd>/</kbd> find a control &nbsp; <kbd>Esc</kbd> clear it<br><kbd>${mod}</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>${mod}</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo<br><kbd>R</kbd> reroll &nbsp; <kbd>${mod}</kbd>+<kbd>S</kbd> export SVG<br>Double-click a slider to put it back.`;
+    bar.appendChild(keys);
+    bar.addEventListener("click", e => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === "keys") { keys.hidden = !keys.hidden; e.target.setAttribute("aria-expanded", String(!keys.hidden)); return; }
+      for (const f of sets) setFold(f, a === "fold"); persist();
+    });
     aside.prepend(bar);
     relevance(aside, sets, bar, st, save);
-
+    const none = document.createElement("p");
+    none.className = "dock-none"; none.hidden = true; none.textContent = "No control matches.";
+    bar.after(none);
+    const find = () => {
+      const q = findBox.value.trim().toLowerCase();
+      let any = false;
+      for (const f of sets) {
+        const lg = name(f).toLowerCase().includes(q), kids = [...f.children].filter(k => k.tagName !== "LEGEND");
+        let hit = 0;
+        for (const k of kids) { const show = !q || lg || k.textContent.toLowerCase().includes(q) || [...k.querySelectorAll("option")].some(o => o.textContent.toLowerCase().includes(q)); k.classList.toggle("dock-hide", !show); if (show) hit++; }
+        f.classList.toggle("dock-hide", !!q && !hit && !lg);
+        f.classList.toggle("dock-peek", !!q);
+        if (!q || hit || lg) any = true;
+      }
+      none.hidden = any;
+    };
+    findBox.addEventListener("input", find);
+    findBox.addEventListener("keydown", e => {
+      if (e.key === "Escape") { findBox.value = ""; find(); findBox.blur(); }
+      if (e.key === "Enter") { e.preventDefault(); const el = [...aside.querySelectorAll("input:not(.dock-find), select, textarea, button:not(.dock-bar button)")].find(x => x.offsetParent && !x.closest(".dock-actions")); if (el) el.focus(); }
+    });
+    const controls = () => [...aside.querySelectorAll("input, select, textarea")].filter(el => !el.closest(".dock-bar") && !["file", "button", "submit", "reset", "search"].includes(el.type));
+    const id = (el, i) => el.id || (el.name ? el.name + "=" + (el.type === "radio" ? el.value : "") : "#" + i);
+    const flag = el => el.type === "checkbox" || el.type === "radio";
+    const snap = () => { const o = {}; controls().forEach((el, i) => { o[id(el, i)] = flag(el) ? el.checked : el.value; }); return o; };
+    const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+    const fire = el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
+    let restoring = false;
+    const restore = s => {
+      restoring = true;
+      let n = 0;
+      for (let pass = 0; pass < 2; pass++) controls().forEach((el, i) => {
+        const k = id(el, i); if (!(k in s)) return;
+        if (flag(el)) { if (el.checked !== s[k]) { el.checked = s[k]; if (s[k] || el.type === "checkbox") fire(el); n++; } }
+        else if (el.value !== s[k]) { el.value = s[k]; if (el.value === s[k]) { fire(el); n++; } }
+      });
+      restoring = false;
+      return n;
+    };
+    const start = snap(), past = [start];
+    let at = 0;
+    const acts = document.createElement("div");
+    acts.className = "dock-actions";
+    const mk = (label, title, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.title = title; if (cls) b.className = cls; b.addEventListener("click", fn); acts.appendChild(b); return b; };
+    const say = document.createElement("p");
+    say.className = "dock-say"; say.setAttribute("role", "status"); say.setAttribute("aria-live", "polite");
+    let sayT = 0;
+    const tell = t => { say.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => { say.textContent = ""; }, 2600); };
+    const own = re => [...document.querySelectorAll("aside button, main button")].find(b => !b.closest(".dock-actions, .dock-bar") && !b.classList.contains("dock-size") && re.test(b.textContent.trim()));
+    const exportBtn = own(/^(export|download|save)\b.*svg|^export svg|^download svg/i) || own(/^(export|download)\b/i);
+    const reroll = own(/reroll|re-roll|new seed|another seed|shuffle|randomi[sz]e|surprise|^new \w+$/i);
+    const undoB = mk("↶ Undo", `Undo the last change (${mod}+Z)`, () => undo());
+    const redoB = mk("↷ Redo", `Redo (${mod}+Shift+Z)`, () => redo());
+    const startB = mk("Start over", "Put every control back to how the page opened", () => { if (restore(start)) { record(true); tell("Back to how the page opened."); } });
+    let rerollB = null, exportB = null;
+    if (reroll) rerollB = mk("⟳ " + (/shuffle/i.test(reroll.textContent) ? "Shuffle" : "Reroll"), `${reroll.textContent.trim()} (R)`, () => reroll.click());
+    if (exportBtn) exportB = mk("Export SVG", `${exportBtn.textContent.trim()} (${mod}+S)`, () => exportBtn.click(), "dock-go");
+    acts.appendChild(say);
+    aside.appendChild(acts);
+    const marks = () => {
+      const now = controls();
+      now.forEach((el, i) => { const k = id(el, i), lab = el.closest("label") || el.parentElement; if (!lab || lab === aside || lab.tagName === "FIELDSET") return; const on = k in start && (flag(el) ? el.checked !== start[k] : el.value !== start[k]); if (el.type !== "radio") lab.classList.toggle("dock-changed", on); });
+      for (const f of sets) { const n = [...f.querySelectorAll(".dock-changed")].length, lg = f.querySelector(":scope > legend"); if (n) lg.dataset.changed = n + " changed"; else delete lg.dataset.changed; }
+      undoB.disabled = at === 0; redoB.disabled = at >= past.length - 1; startB.disabled = same(snap(), start);
+      if (exportB) exportB.disabled = exportBtn.disabled;
+      if (rerollB) rerollB.disabled = reroll.disabled;
+    };
+    const record = force => {
+      if (restoring) return;
+      const s = snap();
+      if (!force && same(s, past[at])) { marks(); return; }
+      past.splice(at + 1); past.push(s);
+      if (past.length > 80) past.shift();
+      at = past.length - 1; marks();
+    };
+    const undo = () => { if (at === 0) { tell("Nothing to undo."); return; } at--; restore(past[at]); marks(); tell("Undone."); };
+    const redo = () => { if (at >= past.length - 1) { tell("Nothing to redo."); return; } at++; restore(past[at]); marks(); tell("Redone."); };
+    let t = 0;
+    const later = () => { clearTimeout(t); t = setTimeout(() => record(false), 260); };
+    for (const ev of ["input", "change", "click", "keyup"]) { aside.addEventListener(ev, later, true); main.addEventListener(ev, later, true); }
+    aside.addEventListener("dblclick", e => {
+      const el = e.target;
+      if (el.tagName !== "INPUT" || el.type !== "range") return;
+      const k = id(el, controls().indexOf(el));
+      if (k in start && el.value !== start[k]) { el.value = start[k]; fire(el); tell("Slider put back."); }
+    });
+    document.addEventListener("keydown", e => {
+      const tg = e.target, typing = (tg.isContentEditable || /^(TEXTAREA|SELECT)$/.test(tg.tagName) || (tg.tagName === "INPUT" && !["range", "checkbox", "radio", "button", "color"].includes(tg.type)));
+      const ctl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      if (ctl && k === "z" && !typing) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      else if (ctl && k === "y" && !typing) { e.preventDefault(); redo(); }
+      else if (ctl && k === "s" && exportBtn) { e.preventDefault(); if (!exportBtn.disabled) exportBtn.click(); }
+      else if (!ctl && !e.altKey && !typing && e.key === "/") { e.preventDefault(); findBox.focus(); findBox.select(); }
+      else if (!ctl && !e.altKey && !typing && k === "r" && reroll && !reroll.disabled) { reroll.click(); }
+    });
+    marks();
     const frame = main.firstElementChild;
     if (!frame) return;
     frame.classList.add("dock-frame");
@@ -158,7 +284,6 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
     apply();
     matchMedia("(max-width:760px)").addEventListener("change", apply);
   };
-
   const relevance = (aside, sets, bar, st, save) => {
     const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
     if (!rules.length) return;
@@ -190,7 +315,6 @@ html[data-dock-all] aside .dock-off { opacity:0.45; }
       btn.disabled = !n && !st.all;
     };
     btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
-
     let queued = false;
     const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
     for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
