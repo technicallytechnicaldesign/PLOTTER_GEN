@@ -126,7 +126,7 @@ function setView(next){view=next;try{localStorage.setItem('plg-pile-view',next)}
 $('views').onclick=e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)};
 function setMode(next,updateURL=true){
  mode=next;mood='';effort='';pens='';chips();filter='all';expanded=null;fieldSelected=null;recent=[];nextPlot=null;$('search').value='';
- document.body.dataset.mode=mode;$('wander').hidden=mode==='cutter'||!$('wander-box').firstChild;document.querySelector('.rail a[href="#wander"]').hidden=mode==='cutter';
+ document.body.dataset.mode=mode;$('wander').hidden=mode==='cutter'||!$('wander-box').firstChild;document.querySelector('.rail a[href="#wander"]').hidden=mode==='cutter';$('read-back').hidden=document.querySelector('.rail a[href="#read-back"]').hidden=mode==='cutter';
  const cutting=mode==='cutter',name=cutting?'CUTTER GEN':'PLOTTER GEN';
  wholeSheet=cutting;$('fit').textContent=wholeSheet?'Back to detail ↗':'Show whole sheet ↗';$('fit').setAttribute('aria-pressed',String(wholeSheet));
  $('hero-art').setAttribute('aria-label',cutting?'Animated lino weeding preview':'Animated real generator output');
