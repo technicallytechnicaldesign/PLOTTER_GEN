@@ -43,6 +43,7 @@
     "dish": "bowl",
     "dishpos": "left",
     "place": "beside",
+    "starshape": "sparkle",
     "rstyle": "bits",
     "rpen": "line",
     "answer": "none",
@@ -57,9 +58,10 @@
     "ccol": "b03030",
     "ccol2": "2a4f9a",
     "page": "190x250",
-    "ticks": "split"
+    "ticks": "split",
+    "cols": "23"
   },
-  "sourceHash": "63a8f145549fb6044dcc1a2cc8e3e2da919f92381e061e1199d9658e023d2910",
+  "sourceHash": "7eec52e0b85943c9a2b432fe157a429c6179bfbc6e841fc12c213bba2bc9fa63",
   "svg": "site/art/beacon-waves.svg",
   "image": "site/art/beacon-waves.webp",
   "page": "190x250",

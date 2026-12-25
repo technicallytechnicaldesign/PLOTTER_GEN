@@ -105,6 +105,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -306,7 +338,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 </head>
 <body>
@@ -1120,7 +1165,7 @@ function sheetMachine(C) {
     addText(Ly, "thin", text(`NO. ${17 + (o.seed % 83)}${String(o.seed).padStart(3, "0")}.        PATENTED OCT. 17, 18${70 + (o.seed % 29)}.`, PW / 2, mg + 16.5, 2.6, { align: "c" }));
     const fy = min(L.baseY + L.baseH + 10, D.y1 + 4), figX = L.baseX[0] + 4;
     addText(Ly, "line", text("FIG. 1.", clamp(figX, mg + 6, PW - mg - 30), fy, 3.6, { bold: true }));
-    const seen = new Set(), uniq = parts.filter(e => { const k = e.kind === "belt" ? "b" + e.id : e.sh; if (seen.has(k)) return false; seen.add(k); return true; }), nl = min(uniq.length, 3 + round(bu * 9)), lettered = uniq.sort(() => rnd() - 0.5).slice(0, nl), labs = [];
+    const seen = new Set(), uniq = parts.filter(e => { const k = e.kind === "belt" ? "b" + e.id : e.sh; if (seen.has(k)) return false; seen.add(k); return true; }), nl = min(uniq.length, 3 + round(bu * 9)), lettered = uniq.reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []).slice(0, nl), labs = [];
     lettered.forEach((e, i) => { const a = anchorOf(e, L); if (!a) return; let dx = a[0] - cen[0], dy = a[1] - cen[1], dl = hypot(dx, dy); if (dl < 1) { dx = 1; dy = -1; dl = 1.41; } const ux = dx / dl, uy = dy / dl, p = [a[0] + ux * a[2] * 0.7, a[1] + uy * a[2] * 0.7]; labs.push({ p, x: a[0] + ux * (a[2] + 7), y: a[1] + uy * (a[2] + 7), l: "ABCDEFGHKLMNPRST"[i] }); });
     relax(labs, 7, [D.x0 + 3, D.y0 + 3, D.x1 - 3, D.y1 + 6]);
     for (const b of labs) { const v = [b.x - b.p[0], b.y - b.p[1]], d = hypot(...v) || 1; if (d > 4.5) push("thin", [b.p, [b.x - v[0] / d * 3, b.y - v[1] / d * 3]]); addText(Ly, "line", text(b.l, b.x, b.y, 3.4, { align: "c", mid: true })); }
@@ -1189,7 +1234,7 @@ function sheetMachine(C) {
     for (const f of flags) if (FLAG_NOTE[f]) notes.push({ t: FLAG_NOTE[f] });
     notes.push({ t: `OUTPUT TURNS ${ratio.toFixed(2)}X ${fast ? "FASTER" : "SLOWER"} THAN INPUT.${L.drv === "wheel" ? " INPUT IS OUTPUT. SEE NOTE 7." : ""}` });
     if (pl > 0.85) notes.push({ t: "ALL GEAR TRAINS CHECKED TO MESH. THEY DO." });
-    const pool = NOTE_POOL.slice().sort(() => rnd() - 0.5), want = 2 + round(bu * 9);
+    const pool = NOTE_POOL.slice().reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []), want = 2 + round(bu * 9);
     while (notes.length < want && pool.length) notes.push({ t: pool.pop() });
     notes.splice(2, 0, notes.splice(1 + floor(rnd() * (notes.length - 1)), 1)[0]);
     let k = 1; for (const n of notes) { if (k === 7) k++; n.k = k++; }
@@ -1213,7 +1258,7 @@ function sheetMachine(C) {
     }
     info.notes = notesShown; info.notesWanted = notes.length;
 
-    const cands = parts.filter(e => e.kind !== "belt").sort(() => rnd() - 0.5), nc = min(cands.length, round(bu * 2.4));
+    const cands = parts.filter(e => e.kind !== "belt").reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []), nc = min(cands.length, round(bu * 2.4));
     for (let i = 0; i < nc; i++) { const a = anchorOf(cands[i], L), b = [a[0] - a[2] - 3, a[1] - a[2] - 3, a[0] + a[2] + 3, a[1] + a[2] + 3]; push("accent", cloud(b), true); const rl = revs[max(0, revs.length - 1 - i)].l; Ly.accent.push(...revTriangle(b[2] + 1, b[1] - 1, 6.5, rl)); }
     const ns = (bu > 0.5 ? 1 : 0) + (bu > 0.85 ? 1 : 0);
     for (let i = 0; i < ns; i++) for (let t = 0; t < 60; t++) {
@@ -1221,7 +1266,7 @@ function sheetMachine(C) {
       if (bx[0] < D.x0 || bx[2] > D.x1 || !freeBox(occ, bx)) continue; stamp(Ly, c, word, ang); occ.push(bx); break;
     }
     if (pl < 0.6) {
-      const nm = pl < 0.25 ? 2 : 1, cm = parts.filter(e => e.kind !== "belt").sort(() => rnd() - 0.5);
+      const nm = pl < 0.25 ? 2 : 1, cm = parts.filter(e => e.kind !== "belt").reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []);
       for (let i = 0; i < min(nm, cm.length); i++) {
         const a = anchorOf(cm[i], L), r0 = a[2] + 4, pts = []; for (let j = 0; j <= 52; j++) { const t = j / 48 * TAU + 0.6; pts.push([a[0] + r0 * (1 + 0.06 * sin(t * 3 + i)) * cos(t), a[1] + r0 * 0.85 * (1 + 0.05 * cos(t * 2)) * sin(t)]); }
         push("accent", pts); const word = pick(MARKUPS), lp = pol([a[0], a[1]], r0 + 2, -PI / 4 - i * 1.5);
@@ -1313,7 +1358,7 @@ function sheetExploded(C) {
 
   const revN = 1 + round(bu * 6), revs = REVS.slice(0, revN).map((d, i) => ({ l: "ABCDEFGHJK"[i], d, by: pick(["JD", "ENG", "??", "KM"]) }));
   const notes = [{ t: "EXPLODED FOR CLARITY. CLARITY NOT GUARANTEED." }, { t: PLATE_NOTE }, { t: "ASSEMBLE IN REVERSE ORDER OF DISASSEMBLY. DISASSEMBLY NOT DOCUMENTED." }];
-  const pool = NOTE_POOL.slice().sort(() => rnd() - 0.5), want = 2 + round(bu * 8);
+  const pool = NOTE_POOL.slice().reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []), want = 2 + round(bu * 8);
   while (notes.length < want && pool.length) notes.push({ t: pool.pop() });
   let k = 1; for (const n of notes) { if (k === 7) k++; n.k = k++; }
   const tf = { title: (cleanText(o.part) || "DIMSA-DOOSA") + " ASSY", purpose: pick(PURPOSE), dwg: `DD-17-${String(o.seed).padStart(3, "0")}-X`, rev: revs[revs.length - 1].l, scale: "NTS", sheet: "1 OF 1", drawn: cleanText(o.name) || "J. DOE", checked: bu > 0.5 ? "NOBODY" : "AB", approved: bu > 0.4 ? "IN PRINCIPLE" : "KM" };
@@ -1358,7 +1403,7 @@ function build(o) {
 function draw(r) {
   const cv = $("cv"), c = cv.getContext("2d"), wpx = min(760, (cv.parentElement.clientWidth || 784) - 24), s = wpx / r.W, col = { thin: "#454545", line: "#141414", accent: "#" + ACCENT[r.o.accent] };
   cv.width = round(wpx * (devicePixelRatio || 1)); cv.height = round(r.H * s * (devicePixelRatio || 1)); cv.style.width = wpx + "px"; cv.style.height = round(r.H * s) + "px";
-  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
+  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
   for (const key of PENS) { c.strokeStyle = col[key]; c.lineWidth = PEN[key]; for (const [q, cl] of r.layers[key]) { c.beginPath(); q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); c.stroke(); } }
   const i = r.info, what = r.o.sheet === "exploded" ? `${i.comps} parts exploded, ${i.balloons} balloons` : `${i.shafts} shafts, ${i.links} links, ${i.outputs} driven, driver ${i.driver}; output ${i.ratio.toFixed(2)}x input${i.flags.length ? "; broken on purpose: " + i.flags.filter(f => f !== "plate").join(", ") : ""}`;
   $("stats").innerHTML = `<b>${r.o.sheet}</b> · ${what} · ${r.ms.toFixed(0)} ms<br>`
@@ -1379,7 +1424,7 @@ const IDS = ["sheet", "name", "part", "seed", "driver", "parts", "outputs", "siz
 const read = () => Object.fromEntries(IDS.map(k => { const e = $(k); return [k, e.type === "range" ? +e.value : e.value]; }));
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
-function run(k) { sync(); if (last && k === "accent") { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 30); }
+function run(k) { sync(); if (last && k === "accent") { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 30); }
 
 const BASE = { sheet: "plate", name: "J. DOE", part: "DIMSA-DOOSA", seed: 17, driver: "auto", parts: 6, outputs: 2, size: 100, explode: 12, pitch: 26, lean: 18, plaus: 60, bureau: 50, accent: "red", page: "280x210", margin: 8, ticks: "split" };
 const P = o => ({ ...BASE, ...o });

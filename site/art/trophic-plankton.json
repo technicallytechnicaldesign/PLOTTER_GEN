@@ -27,9 +27,10 @@
     "pen": "2f9e44",
     "page": "190x250",
     "caption": "on",
-    "ticks": "split"
+    "ticks": "split",
+    "custom": ""
   },
-  "sourceHash": "279eb2a46ad21ad5b7f5db548b5fc1ebdfd601e9209157f752b49375c0c2d661",
+  "sourceHash": "84b5037b33268862b09ef09d4220ac4ebb026583b3ad169cf9418bba829124a8",
   "svg": "site/art/trophic-plankton.svg",
   "image": "site/art/trophic-plankton.webp",
   "page": "190x250",

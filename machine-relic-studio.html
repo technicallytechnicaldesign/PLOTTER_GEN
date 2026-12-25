@@ -105,6 +105,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -306,7 +338,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 <body>
 <header>
@@ -998,7 +1043,7 @@ const COLS = o => ({ line: "#141414", shade: "#3a3a3a", fluid: "#" + o.fluidcol,
 function draw(r) {
   const cv = $("cv"), c = cv.getContext("2d"), wpx = min(760, (cv.parentElement.clientWidth || 784) - 24), s = wpx / r.W, col = COLS(r.o), flash = r.o.view === "flash";
   cv.width = round(wpx * (devicePixelRatio || 1)); cv.height = round(r.H * s * (devicePixelRatio || 1)); cv.style.width = wpx + "px"; cv.style.height = round(r.H * s) + "px";
-  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
+  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
   for (const key of ["fluid", "metal", "wax", "shade", "line"]) {
     c.strokeStyle = c.fillStyle = col[key];
     for (const [q, cl, kind] of r.layers[key]) {
@@ -1033,7 +1078,7 @@ const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
 const VIEW_ONLY = new Set(["view", "fluidcol", "metalcol", "waxcol"]);
-function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 80); }
+function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 80); }
 
 const BASE = { look: "ink", behind: "cog", rays: "on", binary: "on", hsize: 185, size: 54, tall: 150, struts: "2", foot: "spike", fill: 85, bubbles: 14, relic: "cpu", rsize: 85, rtilt: -8, seed: 7, cables: 8, hoses: 40, wiggle: 60, spread: 100, ends: "mixed", seals: 2, strip: 100, letter: "ribbon", btext: "RELIC", rby: 0, weight: 2, detailines: "on", dark: "cross", hp: 0.75, shade: 20, tone: 25, sp: 0.8, angle: 35, detail: 1, fluidcol: "3fa34d", metalcol: "c9a227", waxcol: "b3261e", view: "pens", page: "190x250", margin: 10 };
 const P = o => ({ ...BASE, ...o });

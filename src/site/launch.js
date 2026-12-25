@@ -12,22 +12,25 @@ try{
  const specimen=collection.samples.find(s=>s.id===id),url='../'+collection.page;
  $('launch-title').textContent=specimen.title;$('standalone').href=url;$('standalone').hidden=false;
  const source=await fetch(url,{cache:'no-cache'});if(!source.ok)throw Error('The studio is unavailable.');
- const text=(await source.text()).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
+ const text=(await source.text()).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/<style id="studio-dock-css">[\s\S]*?<\/style>\s*/g,'').replace(/<script id="studio-dock">[\s\S]*?<\/script>\s*/g,'').replace(/<!--\s*studio-dock:(start|end)[^>]*-->\s*/g,'');
  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');
  if(hash!==specimen.sourceHash)throw Error('This studio has been updated since the specimen was made. Open the standalone studio to explore the new version, or return to the atlas after its previews are refreshed.');
  const frame=$('studio-frame');
- frame.onload=()=>{try{
+ frame.onload=async()=>{try{
    const doc=frame.contentDocument,win=frame.contentWindow;
    if(!win.__studio)throw Error('The studio did not expose its controls.');
+   if(specimen.preset)[...doc.querySelectorAll('[data-preset]')].find(b=>b.dataset.preset===specimen.preset)?.click();
+   const ready=()=>Object.entries(specimen.settings).every(([key,value])=>{const e=doc.getElementById(key);return !e||e.tagName!=='SELECT'||[...e.options].some(o=>o.value===String(value))});
+   for(let i=0;i<80&&!ready();i++)await new Promise(r=>setTimeout(r,100));
    const controls=[];
 
    for(const [key,value] of Object.entries(specimen.settings)){
     const input=doc.getElementById(key);if(!input||!['INPUT','SELECT'].includes(input.tagName))throw Error(`The ${key} control has changed.`);
     if(input.tagName==='SELECT'&&![...input.options].some(o=>o.value===String(value)))throw Error(`The ${key} options have changed.`);
     if(input.type==='range'&&((input.min!==''&&Number(value)<Number(input.min))||(input.max!==''&&Number(value)>Number(input.max))))throw Error(`The ${key} range has changed.`);
-    controls.push([input,String(value)]);
+    controls.push([input,input.type==='checkbox'?value===true||value==='true':String(value)]);
    }
-   for(const [input,value] of controls){input.value=value;if(input.value!==value&&Number(input.value)!==Number(value))throw Error(`Could not apply ${input.id}.`)}
+   for(const [input,value] of controls){if(input.type==='checkbox'){input.checked=value;continue}input.value=value;if(input.value!==value&&Number(input.value)!==Number(value))throw Error(`Could not apply ${input.id}.`)}
    for(const [input] of controls)input.dispatchEvent(new win.Event('input',{bubbles:true}));
    frame.hidden=false;$('launch-status').textContent='Saved starting point loaded. Change the controls to make it yours.';
  }catch(error){fail(error)}};

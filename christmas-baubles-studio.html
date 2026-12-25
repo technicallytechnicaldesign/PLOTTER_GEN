@@ -103,6 +103,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -304,7 +336,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 </head>
 <body>
@@ -563,7 +608,7 @@ function band(c, o, rnd, D, cv, a, b, kind) {
 const BAND_KINDS = ["zigzag", "wave", "dots", "diamonds", "stars", "trees"];
 function dBands(c, o, rnd, D, cv) {
   const L = [[[-0.24, 0.24]], [[-0.66, -0.46], [-0.17, 0.17], [0.46, 0.66]], [[-0.52, -0.2], [0.2, 0.52]], [[-0.72, -0.54], [-0.32, 0.06], [0.3, 0.56]]][floor(rnd() * 4)];
-  const kinds = BAND_KINDS.slice().sort(() => rnd() - 0.5);
+  const kinds = BAND_KINDS.slice().reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []);
   L.forEach(([a, b], i) => band(c, o, rnd, D, cv, a, b, kinds[i]));
 }
 
@@ -607,7 +652,7 @@ function dNordic(c, o, rnd, D, cv) {
   const proj = (lon, lat) => { const X = cos(lat) * sin(lon), Y = sin(lat), Z = cos(lat) * cos(lon); if (Z * ct - Y * st < 0.32) return null; return [S * X, S * (Y * ct + Z * st)]; };
   const map = sph ? (u, v) => { const lon = u * cs / S, lat = v * cs / S; if (abs(lat) > latMax) return null; return proj(lon, lat); } : (u, v) => [u * cs, yoff + v * cs];
   const motif = KNIT[["star", "star", "flake", "heart", "tree"][floor(rnd() * 5)]](n), small = KNIT[rnd() < 0.5 ? "heart" : "star"](1);
-  const bkeys = Object.keys(BORDERS).sort(() => rnd() - 0.5), bA = BORDERS[bkeys[0]], bB = BORDERS[bkeys[1]];
+  const bkeys = Object.keys(BORDERS).reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []), bA = BORDERS[bkeys[0]], bB = BORDERS[bkeys[1]];
   const U = ceil((sph ? PI / 2 * S : S + 2) / cs) + 1, Vm = sph ? floor(latMax * S / cs) : 0, V0 = sph ? -Vm : floor((c.ya - yoff) / cs) - 1, V1 = sph ? Vm : ceil((c.yb - yoff) / cs) + 1;
   const kindAt = v => { const a = abs(v); if (a <= n) return "star"; const k = a - n - 2; if (k < 0) return null; if (!sph) { const cyc = k % 9; return cyc < 3 ? ["A", cyc] : cyc >= 5 && cyc < 8 ? ["B", cyc - 5] : null; } if (k < 3) return ["A", k]; return k >= 6 && k % 3 === 0 ? "lice" : null; };
   const V = [[-0.34, -0.36], [0, 0.34], [0.34, -0.36]];
@@ -817,7 +862,7 @@ const SEQ = { mixed: ["round", "tree"], all: ["round", "tree", "drop"], round: [
 function build(o) {
   const t0 = performance.now(), [W, H] = o.page.split("x").map(Number), m = o.margin, gates = [], notes = [], rnd = mulberry(o.seed * 977 + 29);
   const seq = SEQ[o.mix], parts = [], sw = o.thick + SLOT_PLAY, decks = { tree: [], sph: [] };
-  const pick = kind => { const k = kind === "tree" ? "tree" : "sph"; if (o.design !== "mixed") return MAPD[k][o.design] || o.design; if (!decks[k].length) decks[k] = Object.keys(k === "tree" ? TREE_D : SPH_D).sort(() => rnd() - 0.5); return decks[k].pop(); };
+  const pick = kind => { const k = kind === "tree" ? "tree" : "sph"; if (o.design !== "mixed") return MAPD[k][o.design] || o.design; if (!decks[k].length) decks[k] = Object.keys(k === "tree" ? TREE_D : SPH_D).reduce((a, v, i) => { const j = Math.floor(rnd() * (i + 1)); a.push(a[j]); a[j] = v; return a; }, []); return decks[k].pop(); };
   let x = m, y = m, rowH = 0, full = false, nb = 0;
   for (let i = 0; !full && i < (o.count || 99); i++) {
     const kind = seq[i % seq.length], pcs = makeBauble(kind, pick(kind), o, rnd, sw);
@@ -918,7 +963,7 @@ function draw(r) {
       cx += w + gap * sc;
     });
   } else {
-    c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H);
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H);
     for (const key of ["shade", "colour", "line", "outline"]) { c.strokeStyle = key === "outline" ? "#1d3a8a" : key === "colour" && /^f/.test(r.o.inkcol) ? "#b9b2a0" : COL[key]; c.lineWidth = key === "shade" ? 0.25 : 0.4; c.beginPath(); for (const [q, cl] of r.layers[key]) path(q, cl); c.stroke(); }
     c.strokeStyle = "#d0271c"; c.lineWidth = 0.25; c.setLineDash([1.6, 1.1]); c.beginPath(); for (const [q, cl] of r.layers.cut) path(q, cl); c.stroke(); c.setLineDash([]);
   }
@@ -948,7 +993,7 @@ const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
 const VIEW_ONLY = new Set(["view", "night", "inkcol", "cardcol"]);
-function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
+function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
 
 const BASE = { mix: "mixed", size: 70, count: 0, seed: 24, topper: "star", design: "mixed", cutouts: "off", shine: "on", detail: 1, hole: 2, make: "flat", thick: 0.4, inkcol: "c9a227", cardcol: "mixed", outlines: "off", outlinein: 0.6, view: "tree", night: "on", page: "280x280", margin: 10 };
 const P = o => ({ ...BASE, ...o });

@@ -103,6 +103,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -304,7 +336,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 </head>
 <body>
@@ -635,7 +680,13 @@ function headAt(L, par, cx, cy, s, dir, style, pen, opt) {
   if (S >= 9) { const o1 = fu.earO.map(T); L[pen].push([o1, false]); const c = T(fu.earC); earMask = (x, y) => ((x - c[0]) / (0.075 * S)) ** 2 + ((y - c[1]) / (0.125 * S)) ** 2 < 1; }
   if (opt.gap > 0) {
     const bb = bboxOf(poly), ang = dir > 0 ? -PI / 4 : PI / 4, er2 = (re + 0.7) ** 2;
-    hatchLines(bb, opt.gap, ang, (x, y) => inPoly(poly, x, y) && (!rp || rp(x, y)) && (x - e[0]) ** 2 + (y - e[1]) ** 2 > er2 && !(earMask && earMask(x, y)), L.shade, 0.25, 0.5);
+    const depth = S * clamp(0.44 - 0.09 * opt.gap, 0.1, 0.4), g = max(0.55, min(opt.gap, S * 0.05)), base = profile(par, "neck", S), hs = fnv(par.join());
+    for (let k = 1; k * g < depth; k++) {
+      const q = 1 - k * g / (0.5 * S), hold = 0.5 - 0.5 * (k * g / depth), wob = ((hs >>> (k % 13)) & 7) / 7, run = [];
+      for (const [x, y] of base) { const X = 0.47 + (x - 0.47) * q, Y = 0.5 + (y - 0.5) * (y > 0.9 ? 1 : q); if (y > 0.98 ? x < 0.45 && X < 0.2 + 0.32 * hold + 0.05 * wob : x < 0.16 + 0.75 * hold + 0.09 * wob && (y > 0.3 || x < 0.12 + 0.5 * hold)) run.push(T([X, Y])); else run.push(null); }
+      let cur = []; const flush = () => { if (cur.length > 2) clipRuns(cur, (x, y) => inPoly(poly, x, y) && (!rp || rp(x, y)) && !(earMask && earMask(x, y)), L.shade, 0.25, 0.8); cur = []; };
+      for (const p of run) if (p) cur.push(p); else flush(); flush();
+    }
   }
 }
 function lineage(ctx) {
@@ -884,7 +935,7 @@ function draw(r) {
   const cv = $("cv"), maxW = min(760, max(200, cv.parentElement.clientWidth - 26)), k = min(maxW / r.W, max(1.2, (innerHeight - 90) / r.H));
   cv.width = round(r.W * k * devicePixelRatio); cv.height = round(r.H * k * devicePixelRatio); cv.style.width = round(r.W * k) + "px";
   const c = cv.getContext("2d"); c.setTransform(k * devicePixelRatio, 0, 0, k * devicePixelRatio, 0, 0); c.lineJoin = c.lineCap = "round";
-  c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H);
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H);
   const COL = { line: "#26200f", shade: "#6b6356", colour: "#" + r.o.inkcol };
   for (const key of ["shade", "colour", "line"]) { c.strokeStyle = COL[key]; c.lineWidth = key === "shade" ? 0.25 : 0.4; c.beginPath(); for (const [q, cl] of r.layers[key]) { q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); } c.stroke(); }
   const P = r.pens;
@@ -908,7 +959,7 @@ const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
 const VIEW_ONLY = new Set(["inkcol"]);
-function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
+function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
 
 const BASE = { view: "lineage", seed: 12, labels: "on", gens: 6, fork: 0.45, merge: 0.15, lanes: 6, drift: 0.35, nodes: "head", u: 0.6, method: "gradual", grain: "lattice", texth: 3, outline: "on", redact: "off", pitch: 0.8, facing: "right", page: "210x297", margin: 12, inkcol: "c8402f" };
 const P = o => ({ ...BASE, ...o });

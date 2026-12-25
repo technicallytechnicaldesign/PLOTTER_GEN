@@ -103,6 +103,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -304,7 +336,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 </head>
 <body>
@@ -323,6 +368,7 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     <p class="hint">The seed picks the body's proportions, the order the augments appear in, the serial numbers and which clone is marked. The groups below each belong to one sheet; the others are ignored.</p>
   </fieldset>
   <fieldset><legend>The body</legend>
+    <label>Build <select id="build"><option value="mixed">mixed: the seed decides</option><option value="average">average</option><option value="lanky">tall and thin</option><option value="broad">tall and broad</option><option value="round">short and round</option><option value="small">short and slight</option><option value="pear">wide hips, narrow shoulders</option><option value="muscular">muscular</option></select></label>
     <label>Flesh <select id="flesh"><option value="faint">faint: soft grey outline, sparse broken hatching</option><option value="full">full: pen outline and hatching</option><option value="ghost">ghost: a dotted outline only</option></select></label>
     <label>Network <output id="o-network"></output><input type="range" id="network" min="0" max="1" step="0.05" value="0.4"></label>
     <label data-when="network&gt;0">Kind of network <select id="netkind"><option value="circuit">circuit traces</option><option value="lace">hex lace</option><option value="veins">veins</option></select></label>
@@ -531,11 +577,11 @@ const PARENT = { pelvis: "torso", neck: "torso", head: "neck", neck2: "torso", h
 const REPLACE_ORDER = [["handR", "handL"], ["footR", "footL"], ["forearmR", "forearmL"], ["shinR", "shinL"], ["upperArmR", "upperArmL"], ["thighR", "thighL"], ["pelvis"], ["torso"], ["neck"], ["head"]];
 
 function makeBody(B) {
-  const s = B.s, pz = B.pose || {}, bld = pz.bld || 1, shw = pz.shw || 1, hs = pz.h || 1, rot = B.rot || 0, cr = cos(rot), sr = sin(rot), tilt = (pz.tilt || 0) * D2R, h = B.h || 0.5, W = B.twin ? 1.75 : 1;
-  const armA = pz.armA || [7, 7], bend = pz.bend || [3, 3], legA = pz.legA || [2.5, 2.5], armK = pz.armK || [1, 1], legK = pz.legK || [1, 1], Eo = pz.elong || 1, hk = pz.hunch || 0, HY = hk * 0.4, KX = (pz.headK || [1, 1])[0], KY = (pz.headK || [1, 1])[1], lb = pz.legBend || 0, tw = pz.tw || 1, bt = bld * tw, Yf = y => y <= 1.3 ? y : y <= 3.1 ? 1.3 + (y - 1.3) * Eo : y + (Eo - 1) * 1.8;
+  const s = B.s, pz = B.pose || {}, K = { ...{ waist: 1, hip: 1, arm: 1, leg: 1, neck: 1, soft: 0, muscle: 0 }, ...pz.K }, bld = pz.bld || 1, shw = pz.shw || 1, hs = pz.h || 1, rot = B.rot || 0, cr = cos(rot), sr = sin(rot), tilt = (pz.tilt || 0) * D2R, h = B.h || 0.5, W = B.twin ? 1.75 : 1;
+  const armA = pz.armA || [7, 7], bend = pz.bend || [3, 3], legA = pz.legA || [2.5, 2.5], armK = pz.armK || [1, 1], legK = pz.legK || [1, 1], Eo = pz.elong || 1, hk = pz.hunch || 0, HY = 0.13 + hk * 0.4, KX = (pz.headK || [1, 1])[0], KY = (pz.headK || [1, 1])[1], lb = pz.legBend || 0, tw = pz.tw || 1, bt = bld * tw, Yf = y => y <= 1.3 ? y : y <= 3.1 ? 1.3 + (y - 1.3) * Eo : y + (Eo - 1) * 1.8;
   const T = (x, y) => { const X = x * s, Y = Yf(y) * s * hs; return [B.x + X * cr - Y * sr, B.y + X * sr + Y * cr]; };
   const Ht = (x, y) => { const dy = y - 0.93, rx = x * cos(tilt) - dy * sin(tilt), ry = x * sin(tilt) + dy * cos(tilt); return [rx * KX, 0.93 + ry * KY + HY]; };
-  const R = r => r * s, Rb = r => r * s * bld, parts = [], by = {}, joints = [];
+  const R = r => r * s, Rb = r => r * s * bld, Ra = r => r * s * bld * K.arm, Rl = r => r * s * bld * K.leg, hipW = 1 + (K.hip - 1) * 0.75, parts = [], by = {}, joints = [];
   const mk = (name, prim, axisHu, extra = {}) => {
     if (B.only && !B.only.has(name)) return null;
     const b = prim.b, pad = 2.5, G = fld(prim.d, [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad], extra.h || h);
@@ -548,28 +594,30 @@ function makeBody(B) {
   for (const sd of [-1, 1]) {
     const k = sd < 0 ? 0 : 1;
     arm[sd] = armFK([sd * 0.86 * shw * W * pow(tw, 0.7), 1.6 - hk * 0.12], sd * armA[k], sd * bend[k], armK[k]);
-    const l1 = sd * legA[k] * D2R, hip = [sd * 0.35 * W, 3.5], kn = [hip[0] + 1.95 * legK[k] * sin(l1), hip[1] + 1.95 * legK[k] * cos(l1)], l2 = l1 * 0.4 + sd * lb * D2R, an = [kn[0] + 1.63 * legK[k] * sin(l2), kn[1] + 1.63 * legK[k] * cos(l2)];
+    const l1 = sd * legA[k] * D2R, hip = [sd * 0.35 * W * hipW, 3.5], kn = [hip[0] + 1.95 * legK[k] * sin(l1), hip[1] + 1.95 * legK[k] * cos(l1)], l2 = l1 * 0.4 + sd * lb * D2R, an = [kn[0] + 1.63 * legK[k] * sin(l2), kn[1] + 1.63 * legK[k] * cos(l2)];
     leg[sd] = { hip, kn, an };
   }
   const exA = pz.extraArm === 2 ? [1, -1] : pz.extraArm ? [pz.extraArm] : []; for (const sdE of exA) arm[sdE > 0 ? "S" : "T"] = armFK([sdE * 0.8 * shw * W * pow(tw, 0.7), 2.15], sdE * 32, -sdE * 8, 0.95);
   const mirror = a => a.slice().reverse().map(([x, y]) => [-x, y]);
-  const sx = pow(tw, 0.7), half = [[0.18, 1.27 - hk * 0.1], [0.5 * W * sx, 1.37 - hk * 0.12], [0.8 * shw * W * sx, 1.5 - hk * 0.12], [0.8 * shw * W * sx, 1.9], [0.74 * bt * W, 2.35], [0.62 * bt * W, 2.85], [0.635 * bt * W, 3.1]];
-  const torsoPoly = pPoly(crm([[0, 1.25], ...half, [0, 3.2], ...mirror(half)].map(p => T(p[0], p[1])), true, 0.6).slice(0, -1));
-  const dCaps = [-1, 1].filter(sd => !B.only || B.only.has("upperArm" + (sd < 0 ? "R" : "L"))).map(sd => pCap(T(...arm[sd].sh), Rb(0.19), T(...arm[sd].sh), Rb(0.19)));
+  const flank = y => { const pts = [[1.9, 0.78 * shw * pow(tw, 0.7)], [2.3, 0.69 * (0.45 * shw + 0.55 * pow(K.waist, 0.8))], [2.7, 0.57 * K.waist], [3.0, 0.6 * (0.5 * K.waist + 0.5 * K.hip) * (1 + 0.05 * K.soft)], [3.3, 0.665 * (1 + (K.hip - 1) * 0.9)], [3.6, 0.68 * (1 + (K.hip - 1) * 0.9)]]; let i = 0; while (i < pts.length - 2 && y > pts[i + 1][0]) i++; const [a, u] = pts[i], [b, v] = pts[i + 1], t = clamp((y - a) / (b - a), 0, 1); return (u + (v - u) * t) * (i || t ? bt : 1) * W; };
+  const sx = pow(tw, 0.7), half = [[0.2, 1.23 - hk * 0.1], [0.48 * W * sx, 1.35 - hk * 0.12], [0.8 * shw * W * sx, 1.5 - hk * 0.12], [0.8 * shw * W * sx, 1.9], [flank(2.3), 2.3], [flank(2.7), 2.7], [flank(3.0), 3.0], [flank(3.1) - 0.012, 3.1], [flank(3.1) * 0.86, 3.2], [flank(3.1) * 0.55, 3.27]];
+  const torsoPoly = pPoly(crm([[0, 1.25], ...half, [0, 3.3], ...mirror(half)].map(p => T(p[0], p[1])), true, 0.6).slice(0, -1));
+  const dCaps = [-1, 1].filter(sd => !B.only || B.only.has("upperArm" + (sd < 0 ? "R" : "L"))).map(sd => pCap(T(...arm[sd].sh), Ra(0.2), T(...arm[sd].sh), Ra(0.2)));
   mk("torso", pUnion([torsoPoly, ...dCaps], R(0.16)), [[0, 1.4], [0, 3.0]]);
-  const phalf = [[0.6 * bt * W, 2.95], [0.64 * bt * W, 3.12], [0.67 * bt * W, 3.3], [0.66 * bt * W, 3.58], [0.5 * bt * W, 3.76]];
+  const phalf = [[flank(3) * 0.55, 2.93], [flank(3) * 0.88, 2.99], [flank(3.09) - 0.012, 3.09], [flank(3.22), 3.22], [flank(3.38), 3.38], [flank(3.5) - 0.035, 3.54], [flank(3.5) * 0.84, 3.7], [0.4 * bt * W * K.hip, 3.8]];
   mk("pelvis", pPoly(crm([[0, 2.95], ...phalf, [0, 3.86], ...mirror(phalf)].map(p => T(p[0], p[1])), true, 0.6).slice(0, -1)), [[0, 3.05], [0, 3.75]]);
   for (const sd of [-1, 1]) {
     const nm = sd < 0 ? "R" : "L", { hip, kn, an } = leg[sd], mid = lerp2(kn, an, 0.28);
-    mk("thigh" + nm, pCap(T(...hip), Rb(0.29), T(...kn), Rb(0.16)), [hip, kn]);
-    mk("shin" + nm, pUnion([pCap(T(...kn), Rb(0.18), T(...mid), Rb(0.18)), pCap(T(...mid), Rb(0.18), T(...an), Rb(0.1))], R(0.05)), [kn, an]);
+    const lp = (a, b, f, off) => { const dx = b[0] - a[0], dy = b[1] - a[1], q = hypot(dx, dy) || 1; return T(a[0] + dx * f + dy / q * off * sd, a[1] + dy * f - dx / q * off * sd); };
+    mk("thigh" + nm, pUnion([pCap(T(...hip), Rl(0.315), T(...kn), Rl(0.18)), pCap(lp(hip, kn, 0.16, 0.03), Rl(0.315), lp(hip, kn, 0.55, 0.035), Rl(0.255)), pCap(lp(hip, kn, 0.12, -0.03), Rl(0.29), lp(hip, kn, 0.5, -0.025), Rl(0.235)), pCap(lp(hip, kn, 0.74, -0.045), Rl(0.17), lp(hip, kn, 0.9, -0.03), Rl(0.165))], R(0.08)), [hip, kn]);
+    mk("shin" + nm, pUnion([pCap(T(...kn), Rl(0.18), T(...an), R(0.108) * (0.75 + 0.25 * K.leg) * bld), pCap(lp(kn, an, 0.18, 0.045), Rl(0.18), lp(kn, an, 0.42, 0.035), Rl(0.165)), pCap(lp(kn, an, 0.24, -0.045), Rl(0.175), lp(kn, an, 0.5, -0.03), Rl(0.15))], R(0.08)), [kn, an]);
     const fy = an[1] + 0.1;
-    mk("foot" + nm, pUnion([pEll(T(an[0] + sd * 0.05, fy + 0.15), R(0.22), R(0.14)), pCap(T(an[0], an[1] - 0.05), R(0.1), T(an[0] + sd * 0.05, fy + 0.1), R(0.17))], R(0.05)), [[an[0], an[1] - 0.04], [an[0] + sd * 0.05, fy + 0.22]]);
+    mk("foot" + nm, pUnion([pCap(T(an[0], an[1] - 0.05), R(0.112), T(an[0] + sd * 0.02, fy + 0.03), R(0.13)), pCap(T(an[0] + sd * 0.03, fy + 0.06), R(0.12), T(an[0] + sd * 0.17, fy + 0.2), R(0.095)), pCap(T(an[0] - sd * 0.01, fy + 0.08), R(0.11), T(an[0] + sd * 0.02, fy + 0.23), R(0.08))], R(0.06)), [[an[0], an[1] - 0.04], [an[0] + sd * 0.05, fy + 0.22]]);
   }
-  const hp = [[0, 0], [0.22, 0.02], [0.355, 0.17], [0.375, 0.38], [0.35, 0.58], [0.3, 0.76], [0.2, 0.93], [0.08, 1.0]];
+  const hp = [[0, 0], [0.17, 0.018], [0.3, 0.1], [0.368, 0.25], [0.368, 0.42], [0.35, 0.58], [0.315, 0.74], [0.235, 0.89], [0.12, 0.985]];
   for (const hdd of B.twin ? [["", -0.55], ["2", 0.55]] : [["", 0]]) {
     const [suf, dx] = hdd, HX = (x, y) => { const p = Ht(x, y); return [p[0] + dx, p[1]]; };
-    mk("neck" + suf, pCap(T(dx, 0.86 + HY * 0.8), Rb(0.165), T(dx, 1.4), Rb(0.21)), [[dx, 0.9 + HY * 0.8], [dx, 1.38]], { hx: dx });
+    mk("neck" + suf, pCap(T(dx, 0.86 + HY * 0.8), Rb(0.19) * min(1.3, K.neck), T(dx, 1.4), Rb(0.25) * K.neck), [[dx, 0.9 + HY * 0.8], [dx, 1.38]], { hx: dx });
     if (!B.noHead) mk("head" + suf, pPoly(crm([...hp, [0, 1.012], ...mirror(hp.slice(1))].map(p => T(...HX(p[0], p[1]))), true, 0.5).slice(0, -1)), [HX(0, 0.14), HX(0, 0.9)], { hx: dx });
     joints.push({ key: "neck" + suf, pa: "torso", ch: "neck" + suf, p: T(dx, 1.36), r: R(0.15) });
   }
@@ -585,16 +633,17 @@ function makeBody(B) {
   };
   const armParts = (nm, sd, a, ext = {}) => {
     const hd = handFor(sd, a.wr, a.d3);
-    mk("upperArm" + nm, pCap(T(...a.sh), Rb(0.18), T(...a.el), Rb(0.14)), [a.sh, a.el], ext);
-    mk("forearm" + nm, pCap(T(...a.el), Rb(0.14), T(...a.wr), Rb(0.095)), [a.el, a.wr], ext);
+    const la = (p, q, f, off) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = hypot(dx, dy) || 1; return T(p[0] + dx * f + dy / l * off * sd, p[1] + dy * f - dx / l * off * sd); };
+    mk("upperArm" + nm, pUnion([pCap(T(...a.sh), Ra(0.18), T(...a.el), Ra(0.12)), pCap(la(a.sh, a.el, 0.08, 0.035), Ra(0.195), la(a.sh, a.el, 0.3, 0.02), Ra(0.16)), pCap(la(a.sh, a.el, 0.4, -0.025), Ra(0.155), la(a.sh, a.el, 0.68, -0.015), Ra(0.135))], R(0.06)), [a.sh, a.el], ext);
+    mk("forearm" + nm, pUnion([pCap(T(...a.el), Ra(0.122), T(...a.wr), R(0.082) * (0.7 + 0.3 * K.arm) * bld), pCap(la(a.el, a.wr, 0.14, 0.03), Ra(0.14), la(a.el, a.wr, 0.42, 0.018), Ra(0.12)), pCap(la(a.el, a.wr, 0.12, -0.025), Ra(0.125), la(a.el, a.wr, 0.55, -0.01), Ra(0.098))], R(0.05)), [a.el, a.wr], ext);
     mk("hand" + nm, hd.prim, [a.wr, [a.wr[0] + (B.fingers ? 0.3 : 0.5) * a.d3[0], a.wr[1] + (B.fingers ? 0.3 : 0.5) * a.d3[1]]], { h: hd.h, fingerLines: hd.lines, knuckle: hd.knuckle, fing: hd.fing, ...ext });
     joints.push({ key: "shoulder" + nm, pa: "torso", ch: "upperArm" + nm, p: T(...a.sh), r: R(0.17) }, { key: "elbow" + nm, pa: "upperArm" + nm, ch: "forearm" + nm, p: T(...a.el), r: R(0.13) }, { key: "wrist" + nm, pa: "forearm" + nm, ch: "hand" + nm, p: T(...a.wr), r: R(0.092) });
   };
   armParts("R", -1, arm[-1]); armParts("L", 1, arm[1]); for (const sdE of exA) armParts(sdE > 0 ? "S" : "T", sdE, arm[sdE > 0 ? "S" : "T"], { sd: sdE });
   parts.sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
   for (const sd of [-1, 1]) { const n = sd < 0 ? "R" : "L", l = leg[sd];
-    joints.push({ key: "hip" + n, pa: "pelvis", ch: "thigh" + n, p: T(...l.hip), r: R(0.22) }, { key: "knee" + n, pa: "thigh" + n, ch: "shin" + n, p: T(...l.kn), r: R(0.15) }, { key: "ankle" + n, pa: "shin" + n, ch: "foot" + n, p: T(...l.an), r: R(0.1) }); }
-  return { parts, by, joints, T, Ht, s, hs, rot, tilt, arm, leg, R, W, ox: B.x, oy: B.y };
+    joints.push({ key: "hip" + n, pa: "pelvis", ch: "thigh" + n, p: T(...l.hip), r: R(0.22) }, { key: "knee" + n, pa: "thigh" + n, ch: "shin" + n, p: T(...l.kn), r: R(0.17) }, { key: "ankle" + n, pa: "shin" + n, ch: "foot" + n, p: T(...l.an), r: R(0.12) }); }
+  return { K, flank, parts, by, joints, T, Ht, s, hs, rot, tilt, arm, leg, R, W, ox: B.x, oy: B.y };
 }
 
 function frameOf(P) {
@@ -658,8 +707,9 @@ function buildNet(body, vis, st, occX, keepAll) {
   const R = val * hypot(bb[2] - bb[0], bb[3] - bb[1]) * 0.7, srcD = (x, y) => { let d = INF; for (const q of src) d = min(d, hypot(x - q[0], y - q[1])); return d; };
   const inBody = (x, y) => { for (const P of vis) { if (x > P.bb[0] && x < P.bb[2] && y > P.bb[1] && y < P.bb[3] && sampleF(P.G, x, y) < -0.5) return true; } return false; };
   const faces = vis.filter(P => /^head/.test(P.name) && !P.noFace).map(P => P), inv = (x, y) => [(x - body.ox) / s, (y - body.oy) / (s * body.hs)];
-  const onFace = (x, y) => { for (const P of faces) { const u = inv(x, y); if (abs(u[0] - (P.hx || 0)) < 0.3 && u[1] > 0.33 && u[1] < 0.9) return true; } return false; };
-  net.keep = (x, y) => inBody(x, y) && keepAll(x, y) && !onFace(x, y) && !occX.some(f => f(x, y, false));
+  const onFace = (x, y) => { for (const P of faces) { const u = inv(x, y); if (abs(u[0] - (P.hx || 0)) < 0.3 && u[1] > 0.46 && u[1] < 1.05) return true; } return false; };
+  const metal = vis.filter(P => st.mach.has(P.name)), inMetal = (x, y) => metal.some(P => x > P.bb[0] && x < P.bb[2] && y > P.bb[1] && y < P.bb[3] && sampleF(P.G, x, y) < 0.35);
+  net.keep = (x, y) => inBody(x, y) && !inMetal(x, y) && keepAll(x, y) && !onFace(x, y) && !occX.some(f => f(x, y, false));
   const seed = st.seed || 1, kind = st.netkind || "circuit", add = (pts, closed) => net.paths.push([pts, closed]);
   if (kind === "circuit") {
 
@@ -712,7 +762,7 @@ function buildNet(body, vis, st, occX, keepAll) {
   }
 
   const idx = (x, y, store) => { const key = floor(x) * 100003 + floor(y); let a = net.pts.get(key); if (!a) net.pts.set(key, a = []); a.push([x, y]); };
-  for (const [pts] of net.paths) for (const p of dens(pts, 0.5, false)) { if (inBody(p[0], p[1]) && !onFace(p[0], p[1])) idx(p[0], p[1]); }
+  for (const [pts] of net.paths) for (const p of dens(pts, 0.5, false)) { if (inBody(p[0], p[1]) && !inMetal(p[0], p[1]) && !onFace(p[0], p[1])) idx(p[0], p[1]); }
   for (const [x, y, r] of net.pads) if (inBody(x, y)) for (const p of circle(x, y, r, 8)) idx(p[0], p[1]);
   return net;
 }
@@ -730,6 +780,31 @@ function emitNet(net, O, pen, w) {
 }
 
 function fleshLines(P, gap, okS, O, sparse, seed) {
+  const f0 = P.fr, st0 = max(1, round(gap * (sparse ? 0.75 : 0.95) / f0.step)), kk = P.bb[0] * 0.7 + P.bb[1] * 0.3;
+  for (let i = st0, k = 0; i < f0.N; i += st0, k++) {
+    const hw = (f0.ES[i] + f0.EL[i]) / 2; if (hw < 0.7) continue;
+    const t = i / f0.N, swell = 0.5 + 0.5 * sin(t * 7.5 + kk), frac = (P.name === "head" ? 0.3 : sparse ? 0.36 : 0.56) * (0.55 + 0.6 * swell) * (k % 2 ? 0.62 : 1) * (0.88 + 0.24 * hrand(seed, k, 9)), n = max(5, ceil(2 * hw * frac / 0.4)), run = [];
+    for (let j = 0; j <= n; j++) { const off = f0.ES[i] - 0.25 - 2 * hw * frac * j / n, mid = (f0.ES[i] - f0.EL[i]) / 2, u = (off - mid) / hw, b = 0.24 * hw * sqrt(max(0, 1 - u * u)); run.push([f0.X[i] + f0.NX[i] * off + abs(f0.NY[i]) * 0 - f0.NY[i] * b * (f0.NX[i] > 0 ? -1 : 1), f0.Y[i] + f0.NY[i] * off + f0.NX[i] * b * (f0.NX[i] > 0 ? 1 : -1)]); }
+    for (const r of runsOf(run, okS, 0.25, 0.7)) put(O.shade, r);
+  }
+}
+function landmarks(body, O, okL, s) {
+  const K = body.K, F = body.flank, soft = K.soft > 0.45;
+  if (soft) {
+    const T = body.T, emit = q => { for (const r of runsOf(crm(q.map(p => T(p[0], p[1])), false, 0.4), okL, 0.25, 0.8)) put(O.line, r); }, w = F(2.7), b = K.waist > 1.3;
+    for (const sd of [-1, 1]) { emit([[sd * 0.1, 1.47], [sd * 0.34, 1.47], [sd * 0.6, 1.54]]); emit([[sd * 0.1, 2.08], [sd * 0.24, 2.2], [sd * 0.46, 2.2], [sd * 0.64, 2.06], [sd * 0.7, 1.92]]);
+      emit(b ? [[sd * w * 0.93, 2.86], [sd * w * 0.74, 3.1], [sd * w * 0.4, 3.24], [sd * w * 0.12, 3.28]] : [[sd * w * 0.9, 2.98], [sd * w * 0.66, 3.2], [sd * w * 0.34, 3.36]]); if (b) emit([[sd * w * 0.98, 2.4], [sd * w * 0.82, 2.46], [sd * w * 0.68, 2.44]]);
+      if (s >= 14) { const k = body.leg[sd].kn; emit([[k[0] - 0.13, k[1] + 0.02], [k[0] - 0.04, k[1] + 0.12], [k[0] + 0.08, k[1] + 0.11], [k[0] + 0.14, k[1]]]); } }
+    emit([[0, 1.66], [0.012, 1.85], [0, 2.02]]); emit([[-0.045, 2.88], [0, 2.93], [0.045, 2.88]]); return;
+  }
+  const T = body.T, both = [[[0.1, 1.47], [0.36, 1.45], [0.66, 1.52]], [[0.05, 2.1], [0.27, 2.19], [0.5, 2.1], [0.62, 1.9]], [[0.07, 2.3], [0.24, 2.44], [0.38, 2.68]], [[0.5, 3.1], [0.36, 3.28], [0.2, 3.46]]];
+  const emit = q => { for (const r of runsOf(crm(q.map(p => T(p[0], p[1])), false, 0.4), okL, 0.25, 0.8)) put(O.line, r); };
+  for (const q of both) for (const sd of [-1, 1]) emit(q.map(([x, y]) => [x * sd, y]));
+  if (K.muscle > 0.5) for (const sd of [-1, 1]) { for (const y of [2.42, 2.62, 2.8]) emit([[sd * 0.03, y], [sd * 0.13, y + 0.025], [sd * 0.23, y - 0.01]]); emit([[sd * 0.27, 2.36], [sd * 0.29, 2.62], [sd * 0.25, 2.86]]); const h = body.leg[sd].hip, k = body.leg[sd].kn, L = t => h[0] + (k[0] - h[0]) * t; emit([[L(0.5) + sd * 0.12, h[1] + 0.95], [L(0.72) + sd * 0.1, h[1] + 1.4], [L(0.84) + sd * 0.03, h[1] + 1.62]]); emit([[L(0.62) - sd * 0.1, h[1] + 1.2], [L(0.8) - sd * 0.13, h[1] + 1.5], [L(0.88) - sd * 0.06, h[1] + 1.7]]); }
+  emit([[0, 1.62], [0.012, 1.85], [0, 2.06]]); emit([[0, 2.36], [-0.012, 2.6], [0, 2.8]]); emit([[-0.035, 2.93], [0, 2.965], [0.035, 2.93]]);
+  if (s >= 14) for (const sd of [-1, 1]) { const k = body.leg[sd].kn; emit([[k[0] - 0.13, k[1] - 0.12], [k[0] - 0.15, k[1] + 0.03], [k[0], k[1] + 0.13], [k[0] + 0.15, k[1] + 0.03], [k[0] + 0.13, k[1] - 0.12]]); }
+}
+function fleshLinesOld(P, gap, okS, O, sparse, seed) {
   const fr = P.fr, N = fr.N, U0 = P.name === "head" ? 0.6 : 0.36;
   for (let k = 0; k < 60; k++) {
     const d = gap * (0.5 + k + 0.07 * k * k); let any = false, run = [], seg = -1, segOn = true;
@@ -775,18 +850,21 @@ function skinTexture(P, st, O, okS, gap, isHead) {
   }
 }
 
+function faceShade(body, O, okS, gap, hx, hd) {
+  const H = (x, y) => { const p = body.Ht(x, y); return body.T(p[0] + hx, p[1]); }, edge = crm([[0.27, 0.06], [0.235, 0.2], [0.245, 0.34], [0.285, 0.44], [0.29, 0.56], [0.215, 0.66], [0.165, 0.76], [0.15, 0.86], [0.06, 0.945], [0.03, 1.0]], false, 0.004), at = y => { let b = edge[0]; for (const e of edge) if (abs(e[1] - y) < abs(b[1] - y)) b = e; return b[0]; };
+  const st = max(0.7, gap * 0.85) / hd; let k = 0;
+  for (let y = 0.09; y < 1; y += st, k++) { const a = at(y) + (k % 2 ? 0.045 : 0) + 0.02 * sin(k * 2.4), q = []; for (let i = 0; i <= 14; i++) { const t = i / 14; q.push(H(a + (0.42 - a) * t, y + 0.03 * sin(PI * t * 0.9) - 0.02 * t)); } for (const r of runsOf(crm(q, false, 0.3), okS, 0.25, 0.7)) put(O.shade, r); }
+}
 function eyeInk(body, H, O, okL, c, sc = 1, hd = 20, pen = null) {
-  const { R, rot, tilt } = body, ang = rot + tilt, L = pen || O.line, rx = R(0.06) * sc, ry = R(0.034) * sc;
-  const loc = (x, y) => [c[0] + x * cos(ang) - y * sin(ang), c[1] + x * sin(ang) + y * cos(ang)];
-  const up = Array.from({ length: 15 }, (_, k) => { const t = k / 14; return loc(-rx + 2 * rx * t, -ry * pow(sin(PI * t), 0.9)); }), lo = Array.from({ length: 15 }, (_, k) => { const t = 1 - k / 14; return loc(-rx + 2 * rx * t, ry * 0.75 * pow(sin(PI * t), 0.9)); });
-  const alm = [...up, ...lo.slice(1)];
-  if (hd < 14) { for (const r of runsOf(up, okL, 0.2, 0.2)) put(L, r); return; }
-  for (const r of runsOf(alm, okL, 0.2, 0.2, true)) put(L, r);
-  if (hd < 34) return;
-  const ic = loc(0, -ry * 0.1), ir = ry * 0.85;
-  for (const r of runsOf(circle(ic[0], ic[1], ir, 16), (x, y) => okL(x, y) && inPoly(alm, x, y), 0.15, 0.15)) put(L, r);
-  if (hd >= 50) put(L, circle(ic[0], ic[1], max(0.18, ir * 0.38), 8), true);
-  if (hd >= 50) { const lid = Array.from({ length: 11 }, (_, k) => { const t = 0.1 + 0.8 * k / 10; return loc(-rx + 2 * rx * t, -ry * 1.5 * pow(sin(PI * t), 0.9)); }); for (const r of runsOf(lid, okL, 0.2, 0.2)) put(L, r); }
+  const ang = body.rot + body.tilt, L = pen || O.line, S = O.shade, rx = body.R(0.076) * sc, ry = body.R(0.034) * sc, sd = sc === 1 && c[2] ? c[2] : 1;
+  const loc = (x, y) => { x *= sd; return [c[0] + x * cos(ang) - y * sin(ang), c[1] + x * sin(ang) + y * cos(ang)]; }, emit = (p, P, ok = okL) => { for (const r of runsOf(crm(p.map(q => loc(q[0] * rx, q[1] * ry)), false, 0.2), ok, 0.12, 0.2)) put(P, r); };
+  const up = [[-1, 0.42], [-0.72, -0.35], [-0.2, -0.95], [0.35, -0.82], [0.8, -0.2], [1.08, 0.3]], lo = [[1.0, 0.28], [0.55, 0.72], [0, 0.86], [-0.55, 0.72], [-1, 0.42]];
+  emit(up, L); if (hd * sc < 13) return;
+  emit(lo, S); if (hd * sc >= 30) emit(up.map(([x, y]) => [x * 1.02, y - 0.24]).slice(1), L);
+  const alm = crm([...up, ...lo.slice(1)].map(q => loc(q[0] * rx, q[1] * ry)), false, 0.2), ic = loc(0.02 * rx, -0.12 * ry), ir = ry * 0.86, inside = (x, y) => okL(x, y) && inPoly(alm, x, y);
+  for (const r of runsOf(circle(ic[0], ic[1], ir, 20), inside, 0.1, 0.15)) put(L, r);
+  for (let r0 = ir * 0.46; r0 > 0.08; r0 -= 0.26) for (const r of runsOf(circle(ic[0], ic[1], r0, 10), inside, 0.1, 0.1)) put(L, r);
+  if (hd * sc >= 24) emit([[-0.78, -1.0], [-0.2, -1.75], [0.45, -1.6], [1.02, -0.75]], S);
 }
 function earInk(body, mach, O, okL, hx, pen) {
   const H = (x, y) => { const p = body.Ht(x, y); return [p[0] + (hx || 0), p[1]]; };
@@ -795,15 +873,74 @@ function earInk(body, mach, O, okL, hx, pen) {
 function faceInk(body, mach, O, okL, hd, hx, pen) {
   const { T, R } = body, H = (x, y) => { const p = body.Ht(x, y); return [p[0] + (hx || 0), p[1]]; }, L = pen || O.line;
   const emit = (pts, Ly) => { for (const r of runsOf(pts, okL, 0.25, 0.2)) put(Ly, r); };
+  const at = p => T(...H(p[0], p[1])), stroke = (p, P = L) => emit(crm(p.map(at), false, 0.2), P), S = O.shade, big = hd >= 34;
   if (!mach) {
-    for (const sd of [-1, 1]) eyeInk(body, H, O, okL, T(...H(sd * 0.135, 0.47)), 1, hd, L);
-    if (hd < 11) emit([T(...H(-0.07, 0.8)), T(...H(0.07, 0.8))], L); else emit(crm([T(...H(-0.1, 0.8)), T(...H(0, 0.822)), T(...H(0.1, 0.8))], false, 0.3), L);
-  } else {
-    for (const sd of [-1, 1]) { const p = T(...H(sd * 0.135, 0.47)); emit(circle(p[0], p[1], R(0.06), 14), O.line); emit(circle(p[0], p[1], R(0.036), 10), O.line); emit(circle(p[0], p[1], max(0.25, R(0.014)), 6), O.line); }
-    for (const y of hd < 11 ? [0.8] : [0.77, 0.8, 0.83]) emit([T(...H(-0.09, y)), T(...H(0.09, y))], O.line);
+    for (const sd of [-1, 1]) { const e = at([sd * 0.152, 0.475]); eyeInk(body, H, O, okL, [e[0], e[1], sd], 1, hd, L); }
+    if (hd < 13) { for (const sd of [-1, 1]) stroke([[sd * 0.07, 0.405], [sd * 0.15, 0.375], [sd * 0.23, 0.405]]); stroke([[0.035, 0.46], [0.05, 0.6], [0.065, 0.655], [0, 0.675]]); stroke([[-0.1, 0.79], [0, 0.785], [0.1, 0.79]]); return; }
+    for (const sd of [-1, 1]) {
+      stroke([[sd * 0.058, 0.41], [sd * 0.12, 0.372], [sd * 0.19, 0.362], [sd * 0.258, 0.402]]); if (big) stroke([[sd * 0.062, 0.395], [sd * 0.12, 0.357], [sd * 0.19, 0.349], [sd * 0.258, 0.402]]);
+      const n = big ? 13 : 0; for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = 0.066 + 0.17 * t, y = 0.402 - 0.047 * sin(PI * min(1, t * 0.8 + 0.12)); stroke([[sd * x, y + 0.006], [sd * (x + 0.012), y - 0.009]]); }
+      stroke([[sd * 0.052, 0.655], [sd * 0.078, 0.635], [sd * 0.083, 0.663], [sd * 0.06, 0.682]], S); stroke([[sd * 0.058, 0.682], [sd * 0.038, 0.676], [sd * 0.018, 0.69]]);
+    }
+    stroke([[-0.018, 0.69], [0, 0.7], [0.018, 0.69]], S); stroke([[0.05, 0.42], [0.034, 0.48], [0.036, 0.55], [0.05, 0.615]], S);
+    const n = max(3, round(0.2 * hd / 0.95)); for (let k = 0; k < n; k++) { const y = 0.43 + 0.19 * (k + 0.5) / n; stroke([[0.04 + 0.01 * (k % 2), y], [0.066 + 0.012 * k / n, y + 0.014]], S); }
+    if (big) { stroke([[-0.012, 0.717], [-0.015, 0.745]], S); stroke([[0.012, 0.717], [0.015, 0.745]], S); }
+    stroke([[-0.118, 0.797], [-0.06, 0.788], [-0.02, 0.787], [0, 0.794], [0.02, 0.787], [0.06, 0.788], [0.118, 0.797]]);
+    stroke([[-0.1, 0.788], [-0.035, 0.758], [0, 0.768], [0.035, 0.758], [0.1, 0.788]], S); stroke([[-0.078, 0.818], [-0.035, 0.838], [0.035, 0.838], [0.078, 0.818]], S);
+    for (let k = 0; k < (big ? 3 : 1); k++) stroke([[-0.04 + 0.012 * k, 0.857 + 0.95 * k / hd], [0, 0.862 + 0.95 * k / hd], [0.052 - 0.01 * k, 0.857 + 0.95 * k / hd]], S);
+    return;
   }
+  if (hd < 13) { for (const sd of [-1, 1]) { const p = at([sd * 0.15, 0.47]); emit(circle(p[0], p[1], R(0.05), 10), O.line); } stroke([[-0.1, 0.8], [0.1, 0.8]]); return; }
+  for (const sd of [-1, 1]) {
+    const p = at([sd * 0.15, 0.47]); for (const q of [0.078, 0.056, 0.024]) emit(circle(p[0], p[1], R(q), 20), O.line);
+    stroke([[sd * 0.05, 0.4], [sd * 0.13, 0.365], [sd * 0.26, 0.4]]); stroke([[sd * 0.28, 0.6], [sd * 0.17, 0.7], [sd * 0.15, 0.88]]);
+  }
+  emit([[-0.035, 0.5], [0.035, 0.5], [0.062, 0.67], [-0.062, 0.67], [-0.035, 0.5]].map(at), O.line);
+  emit([[-0.1, 0.765], [0.1, 0.765], [0.085, 0.845], [-0.085, 0.845], [-0.1, 0.765]].map(at), O.line);
+  for (let x = -0.06; x < 0.061; x += 0.03) emit([at([x, 0.765]), at([x * 0.88, 0.845])], O.line);
 }
 
+
+function builtLimb(P, body, O, okL, okS, s, ins, masks) {
+  const fr = P.fr, N = fr.N, fore = /^(forearm|shin)/.test(P.name), at = (t, u) => { const i = clamp(round(t * (N - 1)), 0, N - 1), hw = (fr.ES[i] + fr.EL[i]) / 2 - ins, m = (fr.ES[i] - fr.EL[i]) / 2; return [fr.X[i] + fr.NX[i] * (m + u * hw), fr.Y[i] + fr.NY[i] * (m + u * hw)]; };
+  const run = (q, pen, ok = okL, m = 0.35) => { for (const r of runsOf(q, ok, 0.25, m)) put(pen, r); };
+  const band = (t, bow = 0.012, a = -1, b = 1) => Array.from({ length: 15 }, (_, k) => { const u = a + (b - a) * k / 14; return at(t + bow * (1 - u * u), u); });
+  const wa = fore ? 0.3 : 0.32, wb = fore ? 0.68 : 0.68, uw = 0.5, win = [];
+  for (let k = 0; k <= 16; k++) win.push(at(wa + (wb - wa) * k / 16, -uw)); for (let k = 0; k <= 16; k++) win.push(at(wb - (wb - wa) * k / 16, uw));
+  const winC = crm(win.filter((_, i) => i % 4 === 0), true, 0.3);
+  run(winC, O.line); masks.push((x, y) => inPoly(winC, x, y));
+  const inW = (x, y) => okL(x, y) && inPoly(winC, x, y), c0 = wa + (wb - wa) * 0.1, c1 = wa + (wb - wa) * 0.6, c2 = wb - (wb - wa) * 0.1, off = -0.06;
+  for (const sg of [-1, 1]) { run([0, 0.25, 0.5, 0.75, 1].map(k => at(c0 + (c1 - c0) * k, off + sg * 0.17)), O.line, inW); run([0, 0.5, 1].map(k => at(c1 + (c2 - c1) * k, off + sg * 0.07)), O.line, inW); }
+  for (const t of [c0, c1, c1 - (c1 - c0) * 0.12]) run([at(t, off - 0.17), at(t, off + 0.17)], O.line, inW);
+  for (let k = 1; k < 5; k++) run([at(c0 + (c1 - c0) * 0.05, off + 0.17 - k * 0.05), at(c1 - (c1 - c0) * 0.16, off + 0.17 - k * 0.05)], O.shade, inW, 0.8);
+  for (const [u, d] of [[0.27, 0.07], [0.36, 0.05]]) run(Array.from({ length: 13 }, (_, k) => at(wa + (wb - wa) * k / 12, u + d * sin(PI * k / 12 * 2 + u * 9))), O.colour, inW);
+  for (const [t, dt] of [[0.17, 0.045], [fore ? 0.77 : 0.8, 0.045]]) {
+    const A = band(t), B = band(t + dt); run(A, O.line); run(B, O.line);
+    masks.push((x, y) => { for (let k = 0; k < 14; k += 2) if (distSeg(x, y, A[k], A[k + 2]) < 0.8 || distSeg(x, y, B[k], B[k + 2]) < 0.8) return true; return false; });
+    const rv = clamp(0.012 * s, 0.25, 0.5); if (s >= 20) for (const u of [-0.6, -0.2, 0.2, 0.6]) { const p = at(t + dt / 2 + 0.012 * (1 - u * u), u); if (okL(p[0], p[1])) put(O.line, circle(p[0], p[1], rv, 8), true); }
+  }
+}
+function jointHousing(j, O, okL, s, small) {
+  const r = j.r * (small ? 0.72 : 0.92), C = (q, pen, n = 28) => { for (const v of runsOf(circle(j.p[0], j.p[1], q, n), okL, 0.25, 0.3)) put(pen, v); };
+  C(r, O.line); if (small) { if (r > 1.1) C(r * 0.4, O.colour, 12); return; }
+  C(r * 0.8, O.line); C(r * 0.42, O.colour, 20); C(r * 0.16, O.line, 10);
+  if (r > 2.2) for (let k = 0; k < 6; k++) { const a = TAU * k / 6 + 0.26, p = [j.p[0] + r * 0.61 * cos(a), j.p[1] + r * 0.61 * sin(a)]; if (okL(p[0], p[1])) put(O.line, circle(p[0], p[1], max(0.25, r * 0.07), 8), true); }
+}
+function builtTrunk(P, body, O, okL, s, masks, serial) {
+  const T = body.T, K = body.K, run = (q, pen, m = 0.4) => { for (const r of runsOf(q, okL, 0.25, m)) put(pen, r); }, curve = (p, pen) => run(crm(p.map(q => T(q[0], q[1])), false, 0.4), pen);
+  const G = (x, y) => sampleF(P.G, x, y) < -0.6, inside = q => q.filter(p => G(p[0], p[1]));
+  if (P.name === "torso") {
+    for (const sd of [-1, 1]) curve([[sd * 0.09, 1.62], [sd * 0.36, 1.6], [sd * 0.6, 1.72], [sd * 0.6, 2.0], [sd * 0.44, 2.2], [sd * 0.14, 2.2], [sd * 0.09, 2.08], [sd * 0.09, 1.62]], O.line);
+    const c = T(0, 2.36), r = body.R(0.13); masks.push((x, y) => hypot(x - c[0], y - c[1]) < r + 0.6);
+    for (const [q, pen] of [[1, O.line], [0.78, O.line], [0.4, O.colour]]) run(circle(c[0], c[1], r * q, 26), pen);
+    for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) curve([[sd * 0.3, 1.76 + k * 0.075], [sd * 0.5, 1.79 + k * 0.075]], O.shade);
+    if (serial && txtW(serial, 2.2) < 0.4 * s) { const p = T(-0.35, 2.09); txt(serial, p[0], p[1], 2.2, O.colour, { a: "c" }); masks.push((x, y) => abs(x - p[0]) < 0.24 * s && abs(y - p[1]) < 2); }
+    const n = clamp(round(0.5 * s / 1.7), 3, 8); for (let k = 0; k < n; k++) { const y = 2.6 + 0.44 * k / (n - 1), q = []; for (let i = 0; i <= 40; i++) { const u = -1 + i / 20; q.push(T(u * body.flank(y) * 1.05, y + 0.045 * (1 - u * u))); } run(inside(q), O.line); }
+    masks.push((x, y) => y > T(0, 2.56)[1]);
+  } else {
+    curve([[-0.26, 3.3], [0, 3.62], [0.26, 3.3]], O.line);
+  }
+}
 function renderBody(body, st, out, occX = []) {
   const vis = body.parts.filter(P => !st.only || st.only.has(P.name)), isM = n => st.mach.has(n), keepAll = st.keep || (() => true);
   const O = st.col ? { line: out.colour, shade: out.colour, colour: out.colour } : out, s = body.s, hd = s, mode = st.flesh || "full", gap0 = st.gap;
@@ -823,15 +960,16 @@ function renderBody(body, st, out, occX = []) {
     const hx = P.hx || 0, isHead = /^head/.test(P.name);
     if (!mach) {
       if (mode === "hollow") { const ins = clamp(0.03 * s, 0.6, 1.3); for (const l of contours(P.G, -ins)) if (abs(loopArea(l)) > 1) { const q = smooth(l, 2); for (const r of runsOf(q, okL, 0.3, 0.5, true)) put(O.shade, r); } if (isHead) earInk(body, false, O, okL, hx, O.line); return; }
-      if (mode !== "ghost" && !st.noShade) { fleshLines(P, gap, okS, O, sparse, st.seed || 1); skinTexture(P, st, O, okS, gap, isHead); }
+      if (mode !== "ghost" && !st.noShade) { const face = isHead && !P.noFace; if (face) faceShade(body, O, okS, gap, hx, hd); else fleshLines(P, gap, okS, O, sparse, st.seed || 1); if (!face) skinTexture(P, st, O, okS, gap, isHead); }
       if (isHead) { const fp = mode === "ghost" ? O.shade : O.line; earInk(body, false, O, okL, hx, mode === "ghost" ? O.shade : outPen); if (st.face !== false && !P.noFace) faceInk(body, false, O, okL, hd, hx, fp); }
       return;
     }
 
     const ins = clamp(0.034 * s, 0.5, 1.4), masks = [], mine = body.joints.filter(j => j.ch === P.name);
-    if (fr.hwMax > 3 * ins) for (const l of contours(P.G, -ins)) if (abs(loopArea(l)) > 1.5) { const q = smooth(l, 2); for (const r of runsOf(q, okL, 0.3, 0.5, true)) put(O.line, r); }
+    const limbM = /^(upperArm|forearm|thigh|shin)/.test(P.name), built = s >= 20 && limbM && fr.hwMax > 2.6, trunkM = s >= 20 && /^(torso|pelvis)$/.test(P.name);
+    if (s >= 14 && fr.hwMax > 3 * ins) for (const l of contours(P.G, -ins)) if (abs(loopArea(l)) > 1.5) { const q = smooth(l, 2); for (const r of runsOf(q, okL, 0.3, 0.5, true)) put(O.line, r); }
     let serialBox = null;
-    if (st.serial && !/^(hand|foot|pelvis|neck)/.test(P.name)) {
+    if (st.serial && !built && !trunkM && !/^(head|hand|foot|pelvis|neck)/.test(P.name)) {
       const txtS = serialOf(st.seed || 1, ORDER.indexOf(P.name)), i0 = floor(fr.N / 2), cx = fr.X[i0], cy = fr.Y[i0], g = fr.segs[0], a0 = atan2(g.dy, g.dx), tries = [a0 > PI / 2 ? a0 - PI : a0 < -PI / 2 ? a0 + PI : a0, 0];
       for (const ang of tries) { const bx = textBox(txtS, cx, cy, 2.2, ang); let ok = true; for (let k = 0; k < 4 && ok; k++) for (let q = 0; q <= 4; q++) { const p = lerp2(bx[k], bx[(k + 1) % 4], q / 4); if (sampleF(P.G, p[0], p[1]) > -ins - 0.5) ok = false; } if (ok) { serialBox = { s: txtS, cx, cy, ang }; break; } }
       if (serialBox) { txt(serialBox.s, cx, cy, 2.2, out.colour, { a: "c", ang: serialBox.ang }); const c = cos(-serialBox.ang), sn = sin(-serialBox.ang), w = txtW(serialBox.s, 2.2) / 2 + 1, hh = 2.1; masks.push((x, y) => { const dx = x - cx, dy = y - cy; return abs(dx * c - dy * sn) < w && abs(dx * sn + dy * c) < hh; }); }
@@ -841,7 +979,9 @@ function renderBody(body, st, out, occX = []) {
       const Hh = (x, y) => { const p = body.Ht(x, y); return [p[0] + hx, p[1]]; };
       seams.push({ pts: crm([[-0.33, 0.4], [-0.19, 0.31], [0, 0.275], [0.19, 0.31], [0.33, 0.4]].map(p => body.T(...Hh(...p))), false, 0.3), closed: false });
       earInk(body, true, O, okL, hx); if (st.face !== false && !P.noFace) faceInk(body, true, O, okL, hd, hx);
-    } else {
+    } else if (built) builtLimb(P, body, O, okL, okS, s, ins, masks);
+    else if (trunkM) builtTrunk(P, body, O, okL, s, masks, st.serial ? serialOf(st.seed || 1, 0) : "");
+    else if (s >= 14 || !limbM) {
       const tt = P.name.startsWith("hand") ? [0.2] : fr.tot < 14 ? [0.5] : fr.tot < 34 ? (serialBox ? [0.25, 0.75] : [0.33, 0.67]) : (serialBox ? [0.18, 0.82] : [0.25, 0.5, 0.75]);
       for (const t of tt) {
         const i2 = round(t * (fr.N - 1)), c = [fr.X[i2], fr.Y[i2]], n = [fr.NX[i2], fr.NY[i2]], tg = [n[1], -n[0]], ea = fr.ES[i2] - ins * 1.6, eb = fr.EL[i2] - ins * 1.6;
@@ -861,10 +1001,7 @@ function renderBody(body, st, out, occX = []) {
       }
     }
     for (const [p] of P.knuckle || []) if (okL(p[0], p[1])) put(O.line, circle(p[0], p[1], clamp(0.016 * s, 0.22, 0.45), 6), true);
-    for (const j of mine) { const r = j.r * 0.8; if (r < 0.9) continue; masks.push((x, y) => hypot(x - j.p[0], y - j.p[1]) < j.r + 0.35);
-      for (const q of runsOf(circle(j.p[0], j.p[1], r, 24), okL, 0.25, 0.3)) put(O.colour, q);
-      for (const q of runsOf([[j.p[0] - r, j.p[1]], [j.p[0] + r, j.p[1]]], okL, 0.25, 0.3)) put(O.colour, q);
-      for (const q of runsOf([[j.p[0], j.p[1] - r], [j.p[0], j.p[1] + r]], okL, 0.25, 0.3)) put(O.colour, q); }
+    for (const j of mine) { if (j.r * 0.8 < 0.9) continue; masks.push((x, y) => hypot(x - j.p[0], y - j.p[1]) < j.r + 0.35); jointHousing(j, O, (x, y) => keepAll(x, y) && !occX.some(f => f(x, y, false)) && !front.some(Q => Q.par !== P.name && sampleF(Q.G, x, y) < 0), s, s < 20); }
     const U0M = 0.04, g2 = gap0 * 1.15 * clamp(fr.hwMax / 12, 1, 1.8) * 1.4142, B = P.bb;
     for (let C = B[0] + B[1]; C <= B[2] + B[3]; C += g2) {
       let run = [];
@@ -877,11 +1014,31 @@ function renderBody(body, st, out, occX = []) {
       flush();
     }
   });
+  if (st.face !== false && s >= 9 && body.rot === 0 && body.by.torso && body.by.head && body.leg && !st.mach.has("torso") && vis.includes(body.by.torso)) { const top = vis.filter(P => /^(torso|pelvis|thigh|shin)/.test(P.name)), over = vis.filter(P => !/^(torso|pelvis|thigh|shin)/.test(P.name)); landmarks(body, { line: mode === "ghost" || mode === "faint" ? O.shade : O.line }, (x, y) => keepAll(x, y) && top.some(P => !isM(P.name) && sampleF(P.G, x, y) < -0.35) && !over.some(P => sampleF(P.G, x, y) < 0.2) && !occX.some(f => f(x, y, true)), s); }
   emitNet(net, O, st.netpen === "line" ? O.line : O.colour);
 }
 
 const cellOf = hd => clamp(hd / 34, 0.26, 0.55);
-const poseOf = seed => { const r = mulberry(seed * 131 + 7); return { h: 0.975 + 0.05 * r(), shw: 0.95 + 0.1 * r(), bld: 0.95 + 0.1 * r(), armA: [7, 7], bend: [3, 3], legA: [2.5, 2.5], tilt: 0 }; };
+
+const BUILDS = {
+  average: {},
+  lanky: { legK: 1.12, elong: 1.05, shw: 0.93, waist: 0.84, hip: 0.86, arm: 0.84, leg: 0.8, neck: 0.88, armK: 1.07 },
+  broad: { legK: 1.06, elong: 1.03, shw: 1.15, waist: 1.12, hip: 1.02, arm: 1.22, leg: 1.1, neck: 1.25, armK: 1.03, muscle: 0.6 },
+  round: { legK: 0.84, elong: 0.98, shw: 1.04, waist: 1.62, hip: 1.3, arm: 1.2, leg: 1.18, neck: 1.2, armK: 0.95, soft: 1 },
+  small: { legK: 0.88, elong: 0.95, shw: 0.88, waist: 0.92, hip: 0.96, arm: 0.88, leg: 0.92, neck: 0.88, armK: 0.92, head: 0.93 },
+  pear: { legK: 0.94, elong: 0.98, shw: 0.88, waist: 1.02, hip: 1.32, arm: 0.98, leg: 1.28, neck: 0.92, armK: 0.95, soft: 0.6 },
+  muscular: { legK: 0.98, elong: 1, shw: 1.2, waist: 1.02, hip: 1, arm: 1.42, leg: 1.2, neck: 1.45, armK: 1, muscle: 1 },
+};
+const BONE = { legK: 1, elong: 1, shw: 1, waist: 1, hip: 1, arm: 1, leg: 1, neck: 1, armK: 1, soft: 0, muscle: 0, head: 1 };
+const buildOf = (seed, kind) => {
+  if (BUILDS[kind]) return { ...BONE, ...BUILDS[kind] };
+  const r = mulberry(seed * 389 + 41), ks = Object.keys(BUILDS), a = { ...BONE, ...BUILDS[ks[floor(r() * ks.length)]] }, b = { ...BONE, ...BUILDS[ks[floor(r() * ks.length)]] }, t = 0.35 * r();
+  return Object.fromEntries(Object.keys(BONE).map(k => [k, a[k] + (b[k] - a[k]) * t]));
+};
+const tallOf = p => (3.9 + 3.62 * max(...(p.legK || [1, 1])) + ((p.elong || 1) - 1) * 1.8) * (p.h || 1);
+const wideOf = p => 2 * (0.86 * p.shw + 0.25 + 1.36 * (p.armK || [1])[0] * sin(p.armA[1] * D2R) + 0.2 * ((p.K || BONE).arm) );
+const poseOf = (seed, kind = "mixed") => { const r = mulberry(seed * 131 + 7), K = buildOf(seed, kind), open = 5 * max(0, K.waist - 1.1) + 4 * max(0, K.hip - 1) + 3 * max(0, K.arm - 1);
+  return { h: 0.975 + 0.05 * r(), shw: (0.95 + 0.1 * r()) * K.shw, bld: 0.95 + 0.1 * r(), armA: [10 + open, 13 + open], bend: [2, 11], legA: [1.6, 5.5], tilt: r() < 0.5 ? -3.5 : 3.5, K, headK: [K.head, K.head], legK: [K.legK, K.legK], armK: [K.armK, K.armK], elong: K.elong }; };
 const shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const outlineBox = body => { let b = [INF, INF, -INF, -INF]; for (const P of body.parts) for (const l of P.loops) b = bbU(b, bbOf(l)); return b; };
 const label = (c, s, x, y, h = 2.6, o = {}) => txt(s, x, y, h, c.L.line, o);
@@ -889,10 +1046,10 @@ const skinOf = (o, extra = {}) => ({ flesh: o.flesh, net: o.network, netkind: o.
 
 function theseusSheet(c) {
   const { W, H, m, o, L, rnd } = c, on = o.labels === "on", seq = REPLACE_ORDER.flatMap(g => shuffle(g, rnd)), total = seq.length, strip = o.strip === "on", n = o.stages;
-  const pose = poseOf(o.seed), gap = o.pitch;
+  const pose = poseOf(o.seed, o.build), gap = o.pitch, HU = tallOf(pose) + 0.2, WU = wideOf(pose) + 0.2;
   const hdrH = on ? 10 : 0, capH = on ? 9 : 0, wcol = (W - 2 * m) / n;
-  const sHd = strip ? min(wcol * 0.9 / 2.5, 0.3 * (H - 2 * m) / 7.75) : 0, sBlock = strip ? sHd * 7.75 + 15 : 0;
-  const lHd = min((H - 2 * m - hdrH - capH - sBlock - 6) / 7.75, (W - 2 * m) * 0.55 / 2.5);
+  const sHd = strip ? min(wcol * 0.94 / WU, 0.3 * (H - 2 * m) / HU) : 0, sBlock = strip ? sHd * HU + 15 : 0;
+  const lHd = min((H - 2 * m - hdrH - capH - sBlock - 6) / HU, (W - 2 * m) * 0.62 / WU);
   if (on) {
     label(c, "BODY NO. " + (1000 + o.seed * 7), m, m + 2.2, 2.6); label(c, "REPLACEMENT RECORD", W - m, m + 2.2, 2.6, { a: "r" });
     put(L.line, [[m, m + 5.6], [W - m, m + 5.6]]);
@@ -904,15 +1061,15 @@ function theseusSheet(c) {
   };
   const yBig = m + hdrH + 2, bigF = o.replaced, big = draw(lHd, W / 2, yBig, bigF, true), nrep = round(bigF * total);
   if (on) label(c, `PARTS REPLACED ${nrep} OF ${total}`, W / 2, H - m - 1.4, 2.8, { a: "c" });
-  c.gates.push(["the large figure fits inside the margin", (() => { const b = outlineBox(big); return b[0] >= m - 0.01 && b[2] <= W - m + 0.01 && b[1] >= m - 0.01 && b[3] <= H - m + 0.01; })(), `${(lHd * 7.5).toFixed(0)} mm tall`]);
+  c.gates.push(["the large figure fits inside the margin", (() => { const b = outlineBox(big); return b[0] >= m - 0.01 && b[2] <= W - m + 0.01 && b[1] >= m - 0.01 && b[3] <= H - m + 0.01; })(), `${(lHd * (HU - 0.2)).toFixed(0)} mm tall`]);
   if (strip) {
-    const ys = H - m - capH - 12 - sHd * 7.75 + 1, boxes = [], centres = [];
+    const ys = H - m - capH - 12 - sHd * HU + 1, boxes = [], centres = [];
     for (let i = 0; i < n; i++) {
       const f = n > 1 ? i / (n - 1) : 0, cx = m + wcol * (i + 0.5), b = draw(sHd, cx, ys, f, false);
       boxes.push(outlineBox(b)); centres.push(cx);
-      label(c, round(f * 100) + "%", cx, ys + sHd * 7.75 + 4.2, 2.4, { a: "c" });
+      label(c, round(f * 100) + "%", cx, ys + sHd * HU + 4.2, 2.4, { a: "c" });
     }
-    const yb = ys + sHd * 7.75 + 9.2, x0 = centres[0], x1 = centres[n - 1], xm = x0 + (x1 - x0) * bigF;
+    const yb = ys + sHd * HU + 9.2, x0 = centres[0], x1 = centres[n - 1], xm = x0 + (x1 - x0) * bigF;
     put(L.line, [[x0, yb], [x1, yb]]); for (const x of centres) put(L.line, [[x, yb - 0.8], [x, yb + 0.8]]);
     put(L.colour, [[xm, yb + 0.5], [xm - 1.6, yb + 3.6], [xm + 1.6, yb + 3.6], [xm, yb + 0.5]], true);
     let gmin = INF; for (let i = 0; i + 1 < n; i++) gmin = min(gmin, boxes[i + 1][0] - boxes[i][2]);
@@ -1004,10 +1161,10 @@ function silCount(d, gen, gens, rr) {
 }
 
 function figure(c, X) {
-  const { o, L } = c, g = X.g, heads = X.heads, hd = X.hd, base = poseOf(o.seed), pj = g.pj || ZERO_J, ink = newInk(), A = mkA("f", [0, 0]), shapes = [];
-  const lk = max(g.kneel ? g.legK[0] * 0.62 : g.legK[0], g.kneel ? g.legK[1] * 0.62 : g.legK[1]);
-  let hs = base.h * (1 + pj.h) * g.hK; const bottomHu = 3.9 + 3.58 * lk + (g.elong - 1) * 1.8; if (bottomHu * hs > 9.0) hs = 9.0 / bottomHu;
-  const pose = { h: hs, shw: base.shw * (1 + pj.shw) * (g.bulk > 1 ? 1.08 : 1), bld: base.bld * (1 + pj.bld) * g.bulk, armA: [7 + pj.a[0] + g.splay * 22, 7 + pj.a[1] + g.splay * 22], bend: [3 + pj.b[0], 3 + pj.b[1]], legA: [2.5 + pj.l[0] + g.splay * 9 + (g.kneel ? 12 : 0), 2.5 + pj.l[1] + g.splay * 9 + (g.kneel ? 12 : 0)], tilt: pj.tilt, armK: g.armK, legK: g.kneel ? g.legK.map(k => k * 0.62) : g.legK, extraArm: g.twin ? 0 : g.extraArm, tw: g.twin ? min(g.tw, 1) : g.tw, elong: g.elong, hunch: g.hunch, headK: g.headK, legBend: g.legBend };
+  const { o, L } = c, g = X.g, heads = X.heads, hd = X.hd, base = poseOf(o.seed, o.build), pj = g.pj || ZERO_J, ink = newInk(), A = mkA("f", [0, 0]), shapes = [];
+  const legs = g.legK.map(k => k * base.K.legK * (g.kneel ? 0.62 : 1)), EL = g.elong * base.elong, lk = max(...legs);
+  let hs = base.h * (1 + pj.h) * g.hK; const bottomHu = 3.9 + 3.58 * lk + (EL - 1) * 1.8; if (bottomHu * hs > 9.0) hs = 9.0 / bottomHu;
+  const pose = { h: hs, shw: base.shw * (1 + pj.shw) * (g.bulk > 1 ? 1.08 : 1), bld: base.bld * (1 + pj.bld) * g.bulk, armA: [7 + pj.a[0] + g.splay * 22, 7 + pj.a[1] + g.splay * 22], bend: [3 + pj.b[0], 3 + pj.b[1]], legA: [2.5 + pj.l[0] + g.splay * 9 + (g.kneel ? 12 : 0), 2.5 + pj.l[1] + g.splay * 9 + (g.kneel ? 12 : 0)], tilt: pj.tilt, K: base.K, armK: g.armK.map(k => k * base.K.armK), legK: legs, extraArm: g.twin ? 0 : g.extraArm, tw: g.twin ? min(g.tw, 1) : g.tw, elong: EL, hunch: g.hunch, headK: g.headK, legBend: g.legBend };
   const only = heads ? new Set(["head", "neck", "head2", "neck2"]) : new Set(ORDER.filter(n => !g.missing.has(n)));
   const U = 3 * cellOf(hd) * 1.05, topY = round((heads ? X.cut - 1.3 * hd : X.base - bottomHu * hd * hs) / U) * U, bx = round(X.cx / U) * U;
   const body = makeBody({ s: hd, x: bx, y: topY, h: cellOf(hd) * 1.05, pose, fingers: hd >= 20, only, twin: g.twin, noHead: !!g.headMode || (g.sensorHead && !heads) }), T = body.T, Ht = body.Ht, R = body.R, TT = (x, y) => T(...Ht(x, y)), floorY = heads ? topY + 1.3 * hd : topY + bottomHu * hd * hs;
@@ -1258,8 +1415,11 @@ function cableA(A, pts, w) {
   const path = crm(pts, false, 0.5), n = path.length, L = [], R2 = [], nz = i => { const p = path[max(0, i - 1)], q = path[min(n - 1, i + 1)], d = hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / d, (q[0] - p[0]) / d]; };
   for (let i = 0; i < n; i++) { const t = nz(i); L.push([path[i][0] + t[0] * w, path[i][1] + t[1] * w]); R2.push([path[i][0] - t[0] * w, path[i][1] - t[1] * w]); }
   put(A.ink.line, L); put(A.ink.line, R2);
-  let acc = 0; const every = max(11, w * 9);
-  for (let i = 1; i < n; i++) { acc += hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); if (acc > every && i < n - 3) { acc = 0; const t = nz(i), e = w + 0.9; put(A.ink.line, [[path[i][0] + t[0] * e, path[i][1] + t[1] * e], [path[i][0] - t[0] * e, path[i][1] - t[1] * e]]); } }
+  let acc = 0, len = 0; for (let i = 1; i < n; i++) len += hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  const every = max(1.5, w * 0.85), cuff = min(len * 0.12, w * 2.6); let run = 0;
+  const rib = (i, e, b, pen) => { const t = nz(i), d = [t[1], -t[0]]; put(pen, [-1, -0.6, 0, 0.6, 1].map(u => [path[i][0] + t[0] * e * u + d[0] * b * (1 - u * u), path[i][1] + t[1] * e * u + d[1] * b * (1 - u * u)])); };
+  if (w >= 0.9) for (let i = 1; i < n - 1; i++) { const q = hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); acc += q; run += q; if (acc < every) continue; acc = 0; const end = run < cuff || run > len - cuff; if (!end) rib(i, w * 0.96, w * 0.38, A.ink.shade); }
+  if (w >= 0.9) for (const f of [cuff, len - cuff]) { let c = 0, i = 1; for (; i < n - 1 && c < f; i++) c += hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); rib(min(i, n - 2), w + 0.55, w * 0.38, A.ink.line); }
   const seg = path.filter((_, i) => i % 2 === 0); A.occ.push((x, y) => { for (let i = 0; i + 1 < seg.length; i++) if (distSeg(x, y, seg[i], seg[i + 1]) < w + 0.4) return true; return false; });
   return path[floor(n / 2)];
 }
@@ -1302,10 +1462,10 @@ function panelA(A, cx, cy, w, h) {
 const wave = (x0, y0, x1, y1, amp = 1.2, n = 6) => { const pts = []; for (let k = 0; k <= 24; k++) { const t = k / 24, nx = -(y1 - y0), ny = x1 - x0, d = hypot(nx, ny) || 1; pts.push([x0 + (x1 - x0) * t + nx / d * amp * sin(t * n * PI), y0 + (y1 - y0) * t + ny / d * amp * sin(t * n * PI)]); } return pts; };
 
 function figArm(c, R, act, mode) {
-  const { o, L } = c, exp = mode === "exp", pose = { ...poseOf(o.seed), armA: [0, 0], bend: [0, 0] };
+  const { o, L } = c, exp = mode === "exp", pose = { ...poseOf(o.seed, o.build), armA: [0, 0], bend: [0, 0], shw: 1, armK: [1, 1], elong: 1 };
   const s = min((R[2] - R[0]) / 2.0, (R[3] - R[1]) / (exp ? 1.2 : 0.62)), hs = pose.h, bld = pose.bld, ex = R[0] + 0.13 * s, ey = (R[1] + R[3]) / 2, Lf = 1.1 * s * hs;
   const body = makeBody({ s, x: ex - 2.96 * s * hs, y: ey + 0.86 * pose.shw * s, rot: -PI / 2, h: cellOf(s), pose, fingers: true, only: new Set(["forearmL", "handL"]) });
-  const hw0 = 0.14 * s * bld, hw1 = 0.095 * s * bld, hwAt = x => hw0 + (hw1 - hw0) * clamp((x - ex) / Lf, 0, 1), wx = ex + Lf, as = {}, tg = {};
+  const hw0 = 0.155 * s * bld * pose.K.arm, hw1 = 0.09 * s * bld * (0.7 + 0.3 * pose.K.arm), hwAt = x => hw0 + (hw1 - hw0) * clamp((x - ex) / Lf, 0, 1), wx = ex + Lf, as = {}, tg = {};
   if (act.has("pistons")) { const A = mkA("pistons", [0, 0]), w = max(1.3, 0.2 * hwAt(ex + 0.3 * Lf)), cs = [];
     for (const sg of [-1, 1]) cs.push(pistonA(A, [ex + 0.12 * Lf, ey + sg * 0.52 * hwAt(ex + 0.3 * Lf)], [ex + 0.64 * Lf, ey + sg * 0.52 * hwAt(ex + 0.5 * Lf)], w)); A.cen = cs[0]; A.ex = [0, -1]; A.exd = 0.3 * s; A.side = "T"; as.pistons = A; }
   if (act.has("port")) { const A = mkA("port", [ex + 0.8 * Lf, ey - 0.4 * hwAt(ex + 0.8 * Lf)]); portA(A, A.cen[0], A.cen[1], 0.1 * s, 0.062 * s); A.ex = [0, -1]; A.exd = 0.46 * s; A.side = "T"; as.port = A; }
@@ -1327,7 +1487,7 @@ function figArm(c, R, act, mode) {
 }
 
 function figHead(c, R, act, mode) {
-  const { o, L } = c, exp = mode === "exp", pose = poseOf(o.seed);
+  const { o, L } = c, exp = mode === "exp", pose = { ...poseOf(o.seed, o.build), elong: 1 };
   const s = min((R[2] - R[0]) / (exp ? 3.4 : 1.95), (R[3] - R[1]) / (exp ? 3.0 : 2.25)), cx = (R[0] + R[2]) / 2, top = (R[1] + R[3]) / 2 - (exp ? 1.3 : 1.05) * s;
   const body = makeBody({ s, x: cx, y: top, h: cellOf(s), pose, fingers: false, only: new Set(["torso", "neck", "head"]) }), T = body.T, Ht = body.Ht, Rr = body.R, ycut = T(0, 2.1)[1], as = {}, tg = {};
   const eyeP = T(...Ht(0.135, 0.47));
@@ -1338,8 +1498,8 @@ function figHead(c, R, act, mode) {
     for (const p of pp.filter((_, i) => i % 2 === 0)) screw(A, cen[0] + (p[0] - cen[0]) * 0.9, cen[1] + (p[1] - cen[1]) * 0.9, max(0.35, Rr(0.017)));
     hatchIn((x, y) => inPoly(poly, x, y) && (x - cen[0]) + (y - cen[1]) > 0.6, bbOf(poly), 0.7, A.ink.shade); polyOcc(A, poly); A.cen = cen; A.ex = [0.15, -1]; A.exd = 0.78 * s; as.plate = A;
   }
-  if (act.has("port")) { const A = mkA("port", T(0.0, 1.17)); portA(A, A.cen[0], A.cen[1], Rr(0.18), Rr(0.1)); for (const y of [1.04, 1.3]) { const hw = y < 1.2 ? 0.168 : 0.19; put(A.ink.line, crm([T(-hw, y), T(0, y + 0.03), T(hw, y)], false, 0.4)); } A.ex = [-1, 0.2]; A.exd = 0.95 * s; A.side = "L"; as.port = A; }
-  if (act.has("cable")) { const A = mkA("cable", [0, 0]); A.cen = cableA(A, [[0.1, 1.17], [0.28, 1.3], [0.5, 1.38], [0.64, 1.52], [0.68, 1.75], [0.56, 1.98]].map(p => T(...p)), max(0.8, Rr(0.024))); put(A.ink.colour, circle(...T(0.56, 1.98), Rr(0.04), 14), true); A.ex = [1, 0.5]; A.exd = 0.78 * s; as.cable = A; }
+  if (act.has("port")) { const A = mkA("port", T(0.0, 1.27)); portA(A, A.cen[0], A.cen[1], Rr(0.18), Rr(0.1)); for (const y of [1.36]) { const hw = 0.235; put(A.ink.line, crm([T(-hw, y), T(0, y + 0.03), T(hw, y)], false, 0.4)); } A.ex = [-1, 0.2]; A.exd = 0.95 * s; A.side = "L"; as.port = A; }
+  if (act.has("cable")) { const A = mkA("cable", [0, 0]); A.cen = cableA(A, [[0.1, 1.27], [0.28, 1.35], [0.5, 1.4], [0.64, 1.52], [0.68, 1.75], [0.56, 1.98]].map(p => T(...p)), max(0.8, Rr(0.024))); put(A.ink.colour, circle(...T(0.56, 1.98), Rr(0.04), 14), true); A.ex = [1, 0.5]; A.exd = 0.78 * s; as.cable = A; }
   const occ = exp ? [] : Object.values(as).flatMap(a => a.occ);
   renderBody(body, { mach: new Set(), keep: (x, y) => y <= ycut, gap: o.pitch, face: true, noShade: exp, seed: o.seed, ...skinOf(o, exp ? { net: 0 } : { sources: Object.values(as).map(a => a.cen) }) }, L, occ);
   const xs = T(0.9, 0)[0] - cx; put(L.line, wave(cx - xs, ycut, cx + xs, ycut, 0.9, 9));
@@ -1348,12 +1508,12 @@ function figHead(c, R, act, mode) {
     else { const B = shiftA(A, A.ex[0] * A.exd, A.ex[1] * A.exd); pushA(L, B); for (const [a, b] of dashed(A.cen, B.cen)) put(L.line, [a, b]); as[k] = B; }
     tg[k] = { p: as[k].cen, arrow: false, side: as[k].side };
   }
-  tg.head = { p: T(...Ht(-0.36, 0.38)), arrow: true }; tg.neck = { p: T(-0.19, 1.12), arrow: true };
+  tg.head = { p: T(...Ht(-0.36, 0.38)), arrow: true }; tg.neck = { p: T(-0.21, 1.2), arrow: true };
   return { targets: tg, box: [cx - 0.9 * s, top, cx + 0.9 * s, ycut] };
 }
 
 function figSpine(c, R, act, mode) {
-  const { o, L } = c, exp = mode === "exp", pose = poseOf(o.seed), n = 12 + round(o.aug * 6), as = {}, tg = {};
+  const { o, L } = c, exp = mode === "exp", pose = { ...poseOf(o.seed, o.build), elong: 1 }, n = 12 + round(o.aug * 6), as = {}, tg = {};
   const s = exp ? min((R[3] - R[1]) / 4.9, (R[2] - R[0]) / 2.1) : min((R[2] - R[0]) / 1.95, (R[3] - R[1]) / 4.25), cx = (R[0] + R[2]) / 2, top = exp ? R[1] + 0.55 * s : (R[1] + R[3]) / 2 - 2.05 * s;
   let body = null, T = (x, y) => [cx + x * s, top + y * s * (exp ? 1 : pose.h)], ycut = 0;
   if (!exp) { body = makeBody({ s, x: cx, y: top, h: cellOf(s), pose, fingers: false, only: new Set(["torso", "pelvis", "neck", "head"]) }); T = body.T; ycut = T(0, 3.95)[1]; }
@@ -1394,11 +1554,11 @@ function figSpine(c, R, act, mode) {
 }
 
 function figWhole(c, R, act, mode) {
-  const { o, L } = c, pose = poseOf(o.seed), s = min((R[2] - R[0]) / 2.75, (R[3] - R[1]) / 7.75), cx = (R[0] + R[2]) / 2, top = (R[1] + R[3]) / 2 - 3.85 * s, as = {}, tg = {};
+  const { o, L } = c, pose = poseOf(o.seed, o.build), tall = tallOf(pose) + 0.12, s = min((R[2] - R[0]) / (wideOf(pose) + 0.2), (R[3] - R[1]) / tall), cx = (R[0] + R[2]) / 2, top = (R[1] + R[3]) / 2 - tall / 2 * s, as = {}, tg = {};
   const body = makeBody({ s, x: cx, y: top, h: cellOf(s), pose, fingers: s >= 20 }), T = body.T, Ht = body.Ht, Rr = body.R, arm = body.arm, leg = body.leg;
   const site = (key, A, o2) => { as[key] = A; };
   if (act.has("lens")) { const e = T(...Ht(0.135, 0.47)), A = mkA("lens", e); lensA(A, e[0], e[1], Rr(0.085), T(0.345, 0.47)[0]); as.lens = A; }
-  if (act.has("neck")) { const A = mkA("neck", T(0, 1.2)); portA(A, A.cen[0], A.cen[1], Rr(0.2), Rr(0.1)); as.neck = A; }
+  if (act.has("neck")) { const A = mkA("neck", T(0, 1.27)); portA(A, A.cen[0], A.cen[1], Rr(0.2), Rr(0.1)); as.neck = A; }
   if (act.has("chest")) { const p = T(-0.28, 2.05), A = mkA("chest", p); panelA(A, p[0], p[1], Rr(0.4), Rr(0.5)); as.chest = A; }
   if (act.has("elbow")) { const p = T(...arm[-1].el), A = mkA("elbow", p); servoA(A, p[0], p[1], Rr(0.15)); as.elbow = A; }
   if (act.has("wrist")) { const p = T(arm[1].wr[0], arm[1].wr[1] - 0.32), A = mkA("wrist", p); portA(A, p[0], p[1], Rr(0.13), Rr(0.18), 0); as.wrist = A; }
@@ -1531,7 +1691,7 @@ function draw(r) {
   const cv = $("cv"), maxW = min(760, max(200, cv.parentElement.clientWidth - 26)), k = min(maxW / r.W, max(1.2, (innerHeight - 90) / r.H));
   cv.width = round(r.W * k * devicePixelRatio); cv.height = round(r.H * k * devicePixelRatio); cv.style.width = round(r.W * k) + "px";
   const c = cv.getContext("2d"); c.setTransform(k * devicePixelRatio, 0, 0, k * devicePixelRatio, 0, 0); c.lineJoin = c.lineCap = "round";
-  c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H);
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H);
   const COL = { line: "#26200f", shade: "#6b6356", colour: "#" + r.o.inkcol };
   for (const key of ["shade", "colour", "line"]) { c.strokeStyle = COL[key]; c.lineWidth = key === "shade" ? 0.25 : 0.4; c.beginPath(); for (const [q, cl] of r.layers[key]) { q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); } c.stroke(); }
   const lenm = Lr => Lr.reduce((a, [q, cl]) => a + plen(q, cl), 0) / 1000;
@@ -1550,17 +1710,17 @@ function toSVG(r, only = null, ticks = false) {
     + penLayers(r).filter(Lr => !only || Lr.name === only).map(group).join("\n") + "\n</svg>";
 }
 
-const IDS = ["view", "seed", "flesh", "network", "netkind", "netpen", "texture", "subject", "aug", "figs", "replaced", "strip", "stages", "layout", "gens", "who", "rows", "cols", "vessel", "drift", "mark", "labels", "pitch", "inkcol", "page", "margin"];
+const IDS = ["view", "seed", "build", "flesh", "network", "netkind", "netpen", "texture", "subject", "aug", "figs", "replaced", "strip", "stages", "layout", "gens", "who", "rows", "cols", "vessel", "drift", "mark", "labels", "pitch", "inkcol", "page", "margin"];
 const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +$(k).value : $(k).value]));
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
 const VIEW_ONLY = new Set(["inkcol"]);
-function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
+function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
 
-const BASE = { view: "patent", seed: 17, flesh: "faint", network: 0.4, netkind: "circuit", netpen: "colour", texture: 0.3, subject: "arm", aug: 0.6, figs: "one", replaced: 0.5, strip: "on", stages: 7, layout: "grid", gens: 4, who: "bodies", rows: 3, cols: 5, vessel: "tube", drift: 0.35, mark: "original", labels: "on", pitch: 0.8, inkcol: "c8402f", page: "210x297", margin: 12 };
+const BASE = { view: "patent", seed: 17, build: "mixed", flesh: "faint", network: 0.4, netkind: "circuit", netpen: "colour", texture: 0.3, subject: "arm", aug: 0.6, figs: "one", replaced: 0.5, strip: "on", stages: 7, layout: "grid", gens: 4, who: "bodies", rows: 3, cols: 5, vessel: "tube", drift: 0.35, mark: "original", labels: "on", pitch: 0.8, inkcol: "c8402f", page: "210x297", margin: 12 };
 const P = o => ({ ...BASE, ...o });
 const PRESETS = {
-  arm: P({ view: "patent", subject: "arm", figs: "two", seed: 17 }),
+  arm: P({ view: "patent", subject: "arm", figs: "one", seed: 17, page: "297x210" }),
   ocular: P({ view: "patent", subject: "head", figs: "one", seed: 41, aug: 0.8 }),
   spine: P({ view: "patent", subject: "spine", figs: "one", seed: 23, aug: 0.7 }),
   halfway: P({ view: "theseus", replaced: 0.5, strip: "on", stages: 7, seed: 9 }),

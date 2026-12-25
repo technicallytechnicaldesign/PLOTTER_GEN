@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="250mm" height="190mm" viewBox="0 0 250 190">
 <title>PLG kiwi studio</title>
-<desc id="plg-settings">{"scene":"lone","pose":"stand","levels":5,"shrink":8,"cols":4,"rows":"brick","gap":6,"big":70,"small":12,"count":90,"egg":"xray","whimsy":25,"wing":"off","fruit":0,"seed":3,"density":60,"flen":3,"shag":55,"shade":50,"ferns":0,"koru":2,"moon":"none","cross":"on","stars":0,"ground":"dashes","cpen":"feathers","ccol":"7a4a1e","weight":2,"page":"250x190","margin":10,"ticks":"split"}</desc>
+<desc id="plg-settings">{"starshape":"sparkle","scene":"lone","pose":"stand","levels":5,"shrink":8,"cols":4,"rows":"brick","gap":6,"big":70,"small":12,"count":90,"egg":"xray","whimsy":25,"wing":"off","fruit":0,"seed":3,"density":60,"flen":3,"shag":55,"shade":50,"ferns":0,"koru":2,"moon":"none","cross":"on","stars":0,"ground":"dashes","cpen":"feathers","ccol":"7a4a1e","weight":2,"page":"250x190","margin":10,"ticks":"split"}</desc>
 <g id="pen-shade" stroke="#333333" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12.000,170.173 L25.488,170.173" fill="none"/>
 <path d="M29.731,170.173 L46.778,170.173" fill="none"/>

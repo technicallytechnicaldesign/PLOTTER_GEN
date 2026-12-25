@@ -32,9 +32,10 @@
     "treasure": "off",
     "water": "off",
     "page": "190x250",
+    "lines": "plain",
     "ticks": "split"
   },
-  "sourceHash": "6fc6e8f1305d9bab28e1975b7e03242c4fbaae4ae5b622d093412f670219afdb",
+  "sourceHash": "9352a247c36aa9ac0c350ff02620678063bbca59342f3da0167aec5c63ef92ea",
   "svg": "site/art/underground-ring.svg",
   "image": "site/art/underground-ring.webp",
   "page": "190x250",

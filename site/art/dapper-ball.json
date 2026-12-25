@@ -18,6 +18,7 @@
     "margin": "10",
     "facing": "mixed",
     "poles": "none",
+    "room": "fill",
     "moon": "crescent",
     "hats": "mixed",
     "neck": "mixed",
@@ -27,7 +28,7 @@
     "page": "190x250",
     "ticks": "split"
   },
-  "sourceHash": "58118746814387f5ddf0387d01989acddaedb0038ed7e0be7473a8834b09fd39",
+  "sourceHash": "5355408e7ba62e58fc062948706ac8f92233639db220206a63983d4656ca0c15",
   "svg": "site/art/dapper-ball.svg",
   "image": "site/art/dapper-ball.webp",
   "page": "190x250",

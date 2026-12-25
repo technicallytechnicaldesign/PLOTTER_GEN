@@ -34,9 +34,12 @@
     "ccol": "2a4f9a",
     "weight": "2",
     "page": "190x250",
-    "ticks": "split"
+    "ticks": "split",
+    "title": "LOUNGE",
+    "drawn": "PLG",
+    "rfi": ""
   },
-  "sourceHash": "0cf89a7d76ad2e4676b06fc5fcab281027de0288dedfcc097d1f766cc639ff02",
+  "sourceHash": "5930d112a797c4bb465a6b30cf4133352949f3adbdeb72253646232c33886334",
   "svg": "site/art/lounge-fits.svg",
   "image": "site/art/lounge-fits.webp",
   "page": "190x250",

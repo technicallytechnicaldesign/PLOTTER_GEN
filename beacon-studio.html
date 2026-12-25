@@ -105,6 +105,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -306,7 +338,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 <body>
 <header>
@@ -344,6 +389,7 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     <label data-when="layout=dish">Dish size (%) <output id="o-dsize"></output><input type="range" id="dsize" min="50" max="140" step="1" value="100"></label>
     <label data-when="layout=dish;answer=none">Beam elevation (deg) <output id="o-elev"></output><input type="range" id="elev" min="20" max="90" step="1" value="62"></label>
     <label data-when="layout=dish">Message <select id="place"><option value="beside">beside the beam</option><option value="beam">in the beam</option><option value="off">not drawn</option></select></label>
+    <label>Star shape <select id="starshape"><option value="sparkle">four-point sparkles</option><option value="dot">small dots</option></select></label>
     <label data-when="layout=dish">Stars <output id="o-stars"></output><input type="range" id="stars" min="0" max="80" step="1" value="30"></label>
   </fieldset>
   <fieldset data-when="scene=seti"><legend>Rings</legend>
@@ -440,7 +486,8 @@ function clipSegs(segs, P, keepIn) { const out = []; for (const [a, b] of segs) 
 const bboxOf = pts => { let x0 = INF, y0 = INF, x1 = -INF, y1 = -INF; for (const [x, y] of pts) { x0 = min(x0, x); y0 = min(y0, y); x1 = max(x1, x); y1 = max(y1, y); } return [x0, y0, x1, y1]; };
 const rectPoly = b => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
 const grow = (b, d) => [b[0] - d, b[1] - d, b[2] + d, b[3] + d];
-const astroid = (x, y, s) => Array.from({ length: 33 }, (_, i) => { const t = i / 32 * TAU; return [x + s * cos(t) ** 3, y + s * sin(t) ** 3]; });
+let STARS = "sparkle";
+const astroid = (x, y, s) => STARS === "dot" ? (r => Array.from({ length: 9 }, (_, i) => [x + r * cos(i / 8 * TAU), y + r * sin(i / 8 * TAU)]))(s > 2.6 ? 0.55 : s > 1.8 ? 0.4 : 0.25) : Array.from({ length: 33 }, (_, i) => { const t = i / 32 * TAU; return [x + s * cos(t) ** 3, y + s * sin(t) ** 3]; });
 function hatch(P, sp, ang) {
   const b = bboxOf(P), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, Lh = hypot(b[2] - b[0], b[3] - b[1]) / 2 + 1, a = ang * D2R, dx = cos(a), dy = sin(a), nx = -dy, ny = dx, out = [];
   for (let c = -Lh; c <= Lh; c += sp) { const px = cx + nx * c, py = cy + ny * c; out.push([[px - dx * Lh, py - dy * Lh], [px + dx * Lh, py + dy * Lh]]); }
@@ -1173,6 +1220,7 @@ function buildLoran(o, rnd, U, push, notes) {
 }
 
 function build(o) {
+  STARS = o.starshape;
   const t0 = performance.now(), [PW, PH] = o.page.split("x").map(Number), mg = o.margin, rnd = mulberry(o.seed * 7919 + (o.scene === "loran" ? 3 : 1));
   const U = [mg, mg, PW - mg, PH - mg], Ly = { shade: [], colour: [], colour2: [], line: [] }, notes = [];
   const push = (pen, q, cl = false) => { if (q && q.length > 1) Ly[pen].push([q, cl]); };
@@ -1194,7 +1242,7 @@ function build(o) {
 function draw(r) {
   const cv = $("cv"), c = cv.getContext("2d"), wpx = min(760, (cv.parentElement.clientWidth || 784) - 24), s = wpx / r.W, col = { line: "#141414", shade: "#3a3a3a", colour: "#" + r.o.ccol, colour2: "#" + r.o.ccol2 };
   cv.width = round(wpx * (devicePixelRatio || 1)); cv.height = round(r.H * s * (devicePixelRatio || 1)); cv.style.width = wpx + "px"; cv.style.height = round(r.H * s) + "px";
-  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
+  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
   for (const key of PENS) {
     c.strokeStyle = col[key]; c.lineWidth = PEN[key];
     for (const [q, cl] of r.layers[key]) { c.beginPath(); q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); c.stroke(); }
@@ -1213,12 +1261,12 @@ function toSVG(r, only = null, ticks = false) {
     + penLayers(r).filter(L => !only || L.name === only).map(group).join("\n") + "\n</svg>";
 }
 
-const IDS = ["scene", "seed", "content", "words", "cols", "cell", "pix", "fill", "pitch", "gapp", "unlit", "colours", "layout", "psize", "dish", "dishpos", "dsize", "elev", "place", "stars", "rings", "ringgap", "ramp", "spread", "rstyle", "bitlen", "fade", "rpen", "answer", "swarm", "plates", "win",
+const IDS = ["starshape", "scene", "seed", "content", "words", "cols", "cell", "pix", "fill", "pitch", "gapp", "unlit", "colours", "layout", "psize", "dish", "dishpos", "dsize", "elev", "place", "stars", "rings", "ringgap", "ramp", "spread", "rstyle", "bitlen", "fade", "rpen", "answer", "swarm", "plates", "win",
   "stations", "where", "lanes", "every", "lanepen", "waves", "title", "land", "lside", "rough", "landfill", "shallows", "contours", "soundings", "rose", "track", "fixes", "ccol", "ccol2", "page", "margin", "ticks"];
 const read = () => Object.fromEntries(IDS.map(k => { const e = $(k); return [k, e.type === "range" ? +e.value : e.value]; }));
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
-function run(k) { sync(); if (last && (k === "ccol" || k === "ccol2")) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 30); }
+function run(k) { sync(); if (last && (k === "ccol" || k === "ccol2")) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 30); }
 
 const BASE = { scene: "seti", seed: 7, content: "full", words: "", cols: "23", cell: 2.6, pix: "square", fill: "hatch", pitch: 0.6, gapp: 18, unlit: "none", colours: "sections", layout: "dish", psize: 62, dish: "bowl", dishpos: "left", dsize: 100, elev: 62, place: "beside", stars: 30,
   rings: 18, ringgap: 7, ramp: 30, spread: 28, rstyle: "bits", bitlen: 1.2, fade: 40, rpen: "line", answer: "none", swarm: 13, plates: 140, win: 30,

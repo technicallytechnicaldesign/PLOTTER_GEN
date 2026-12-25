@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="250mm" height="190mm" viewBox="0 0 250 190">
 <title>PLG toss studio</title>
-<desc id="plg-settings">{"object":"cap","throws":5,"frames":3,"height":90,"turns":1,"pitch":26,"size":100,"land":"lands","seed":23,"detail":"full","trail":"dashed","shadow":"on","ground":"dashes","whimsy":30,"sparkles":8,"weight":2,"pview":"pens","page":"250x190","margin":10,"ticks":"split"}</desc>
+<desc id="plg-settings">{"starshape":"sparkle","object":"cap","throws":5,"frames":3,"height":90,"turns":1,"pitch":26,"size":100,"land":"lands","seed":23,"detail":"full","trail":"dashed","shadow":"on","ground":"dashes","whimsy":30,"sparkles":8,"weight":2,"pview":"pens","page":"250x190","margin":10,"ticks":"split"}</desc>
 <g id="pen-shade" stroke="#333333" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round">
 <path d="M14.000,170.000 L34.148,170.000" fill="none"/>
 <path d="M52.164,170.000 L65.287,170.000" fill="none"/>

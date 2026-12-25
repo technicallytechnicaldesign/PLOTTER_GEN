@@ -105,6 +105,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -306,7 +338,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 <body>
 <header>
@@ -336,6 +381,7 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     <label>Shadows <select id="shadow"><option value="on">on the ground</option><option value="off">none</option></select></label>
     <label>Ground <select id="ground"><option value="dashes">broken line</option><option value="line">one line</option><option value="none">none</option></select></label>
     <label>Whimsy <output id="o-whimsy"></output><input type="range" id="whimsy" min="0" max="100" step="1" value="30"></label>
+    <label>Star shape <select id="starshape"><option value="sparkle">four-point sparkles</option><option value="dot">small dots</option></select></label>
     <label>Sparkles <output id="o-sparkles"></output><input type="range" id="sparkles" min="0" max="14" step="1" value="5"></label>
     <label>Outline <select id="weight"><option value="2">two passes (bold)</option><option value="1">one pass</option></select></label>
     <label>Preview <select id="pview"><option value="pens">pens on paper</option><option value="flash">hatching shown solid</option></select></label>
@@ -408,7 +454,8 @@ const roundRect = (b, g, rad) => { const x0 = b[0] - g, y0 = b[1] - g, x1 = b[2]
   return out; };
 const bboxOf = pts => { let x0 = INF, y0 = INF, x1 = -INF, y1 = -INF; for (const [x, y] of pts) { x0 = min(x0, x); y0 = min(y0, y); x1 = max(x1, x); y1 = max(y1, y); } return [x0, y0, x1, y1]; };
 const rectPoly = b => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
-const astroid = (x, y, s) => Array.from({ length: 33 }, (_, i) => { const t = i / 32 * TAU; return [x + s * cos(t) ** 3, y + s * sin(t) ** 3]; });
+let STARS = "sparkle";
+const astroid = (x, y, s) => STARS === "dot" ? (r => Array.from({ length: 9 }, (_, i) => [x + r * cos(i / 8 * TAU), y + r * sin(i / 8 * TAU)]))(s > 2.6 ? 0.55 : s > 1.8 ? 0.4 : 0.25) : Array.from({ length: 33 }, (_, i) => { const t = i / 32 * TAU; return [x + s * cos(t) ** 3, y + s * sin(t) ** 3]; });
 const star5 = (s, rot = -PI / 2) => Array.from({ length: 11 }, (_, i) => { const a = rot + i * PI / 5, r = i % 2 ? s * 0.42 : s; return [r * cos(a), r * sin(a)]; });
 const heartPts = s => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * TAU; return [s * 16 * sin(t) ** 3 / 17, -s * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) / 17 + s * 0.05]; });
 const dropPts = s => Array.from({ length: 41 }, (_, i) => { const t = i / 40 * TAU; return [s * 0.95 * sin(t) * sin(t / 2) ** 1.5, -s * 1.15 * cos(t)]; });
@@ -546,6 +593,7 @@ function cutBehind(Ly, polys, counts) {
   }
 }
 function build(o) {
+  STARS = o.starshape;
   const t0 = performance.now(), [PW, PH] = o.page.split("x").map(Number), mg = o.margin, Ly = { line: [], shade: [] };
   const rnd = mulberry(o.seed * 6007 + 11), notes = [];
   const U = { x0: mg, y0: mg, x1: PW - mg, y1: PH - mg }, uw = U.x1 - U.x0, uh = U.y1 - U.y0;
@@ -648,7 +696,7 @@ function build(o) {
 function draw(r) {
   const cv = $("cv"), c = cv.getContext("2d"), wpx = min(760, (cv.parentElement.clientWidth || 784) - 24), s = wpx / r.W, flash = r.o.pview === "flash", col = { line: "#141414", shade: "#3a3a3a" };
   cv.width = round(wpx * (devicePixelRatio || 1)); cv.height = round(r.H * s * (devicePixelRatio || 1)); cv.style.width = wpx + "px"; cv.style.height = round(r.H * s) + "px";
-  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
+  c.setTransform(cv.width / r.W, 0, 0, cv.height / r.H, 0, 0); c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineCap = c.lineJoin = "round";
   for (const key of ["shade", "line"]) {
     c.strokeStyle = col[key];
     for (const [q, cl, kind] of r.layers[key]) {
@@ -671,11 +719,11 @@ function toSVG(r, only = null, ticks = false) {
     + penLayers(r).filter(L => !only || L.name === only).map(group).join("\n") + "\n</svg>";
 }
 
-const IDS = ["object", "throws", "frames", "height", "turns", "pitch", "size", "land", "seed", "detail", "trail", "shadow", "ground", "whimsy", "sparkles", "weight", "pview", "page", "margin", "ticks"];
+const IDS = ["starshape", "object", "throws", "frames", "height", "turns", "pitch", "size", "land", "seed", "detail", "trail", "shadow", "ground", "whimsy", "sparkles", "weight", "pview", "page", "margin", "ticks"];
 const read = () => Object.fromEntries(IDS.map(k => { const e = $(k); const v = e.type === "range" ? +e.value : e.value; return [k, k === "weight" ? +v : v]; }));
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
-function run(k) { sync(); if (last && k === "pview") { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 30); }
+function run(k) { sync(); if (last && k === "pview") { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 30); }
 
 const BASE = { object: "coin", throws: 1, frames: 7, height: 85, turns: 2.5, pitch: 26, size: 100, land: "lands", seed: 4, detail: "ghost", trail: "dashed", shadow: "on", ground: "dashes", whimsy: 30, sparkles: 5, weight: 2, pview: "pens", page: "250x190", margin: 10, ticks: "split" };
 const P = o => ({ ...BASE, ...o });

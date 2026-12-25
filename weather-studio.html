@@ -103,6 +103,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -304,13 +336,26 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 </head>
 <body>
 <header>
   <h1>Weather studio</h1>
-  <p class="sub">Weather drawn two ways. The sky view is a landscape of hill ridges under clouds of five real kinds, with rain, snow, hail, lightning, wind, fog, sun and rainbow. The chart view is a 1970s forecast map with isobars, fronts, wind barbs and a coastline. Export a millimetre SVG with up to three pen layers for Design Space.</p>
+  <p class="sub">Weather drawn two ways. The sky view is a landscape of hill ridges under clouds of five real kinds, with rain, snow, hail, lightning, wind, fog, sun and rainbow. The chart view is a 1970s forecast map with isobars, fronts, wind barbs and a coastline. Export a millimetre SVG with up to four pen layers for Design Space.</p>
 </header>
 <div class="wrap">
 <aside>
@@ -340,7 +385,7 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   <fieldset data-when="view=sky"><legend>Ground</legend>
     <label>Ridges <output id="o-ridges"></output><input type="range" id="ridges" min="2" max="4" step="1" value="3"></label>
     <label>Ridge shading <select id="groundhatch"><option value="contour">contour lines</option><option value="hatch">slanted hatching</option><option value="none">none</option></select></label>
-    <label>Details on the near ridge <select id="details"><option value="all">fence, tree and windmill</option><option value="none">none</option><option value="fence">fence</option><option value="tree">lone tree</option><option value="windmill">windmill</option></select></label>
+    <label>Details on the near ridge <select id="details"><option value="all">fence, trees and windmill</option><option value="none">none</option><option value="fence">fence</option><option value="tree">trees</option><option value="windmill">windmill</option></select></label>
   </fieldset>
   <fieldset data-when="view=chart"><legend>Pressure field</legend>
     <label>Highs <output id="o-highs"></output><input type="range" id="highs" min="1" max="3" step="1" value="2"></label>
@@ -364,10 +409,11 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   <fieldset><legend>Paper and pens</legend>
     <label>Page <select id="page"><option value="250x190">250 x 190 landscape</option><option value="190x250">190 x 250 (A4 / Letter safe)</option><option value="280x280">280 x 280 (12 x 12 mat)</option></select></label>
     <label>Margin (mm) <output id="o-margin"></output><input type="range" id="margin" min="4" max="30" step="1" value="10"></label>
+    <label data-when="view=sky">Line <select id="lines"><option value="plain">plain: one weight</option><option value="drawn">drawn: swells, breaks, wraps the form</option></select></label>
     <label>Corner ticks <select id="ticks"><option value="split">in split files only</option><option value="on">in every file</option><option value="off">never</option></select></label>
     <div class="row"><button class="go" id="export">Export SVG (all layers)</button><button id="split">Export each pen separately</button></div>
     <div class="row"><button id="loadbtn">Load settings from an SVG</button><input type="file" id="loadsvg" accept=".svg,image/svg+xml" hidden></div>
-    <p class="hint">Split export saves one SVG per pen (key, shade, colour), numbered in plotting order. Every file carries the same four corner ticks so Design Space sizes them identically: place each file at the same spot on the mat, swap pens between runs, and leave the paper on the mat.</p>
+    <p class="hint">Split export saves one SVG per pen (heavy, key, shade, colour), numbered in plotting order. The drawn line uses three black pens: 0.6 heavy, 0.4 key and 0.3 shade. Every file carries the same four corner ticks so Design Space sizes them identically: place each file at the same spot on the mat, swap pens between runs, and leave the paper on the mat.</p>
   </fieldset>
 </aside>
 <main>
@@ -513,11 +559,98 @@ function countCrossings(paths) {
 }
 
 const $ = id => document.getElementById(id);
-const IDS = ["seed", "view", "weather", "cloudkind", "wind", "cover", "precip", "pkind", "raincol", "bolts", "streams", "fog", "orb", "bow", "bows", "ridges", "groundhatch", "details", "highs", "lows", "depth", "isostep", "pnoise", "labels", "fronts", "barbs", "barbgap", "coast", "seahatch", "pitch", "frame", "page", "margin"];
+const IDS = ["lines", "seed", "view", "weather", "cloudkind", "wind", "cover", "precip", "pkind", "raincol", "bolts", "streams", "fog", "orb", "bow", "bows", "ridges", "groundhatch", "details", "highs", "lows", "depth", "isostep", "pnoise", "labels", "fronts", "barbs", "barbgap", "coast", "seahatch", "pitch", "frame", "page", "margin"];
 const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +$(k).value : $(k).value]));
 let last = null;
 
+const LINE = (() => {
+  const PENS = { heavy: 0.6, key: 0.4, shade: 0.3 }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = t => t * t * (3 - 2 * t);
+  const hash = (a, b = 0) => { let n = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const noise = (t, seed) => { const i = Math.floor(t), f = sm(t - i); return hash(i, seed) * (1 - f) + hash(i + 1, seed) * f; };
+  const unit = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
+  const light = (x, y, z = 0.5) => unit([x, y, z]);
+
+  function walk(p, closed, step) {
+    const src = closed ? [...p, p[0]] : p, q = [src[0].slice(0, 2)]; let left = step;
+    for (let i = 1; i < src.length; i++) {
+      const [ax, ay] = src[i - 1], [bx, by] = src[i], L = Math.hypot(bx - ax, by - ay); let at = left;
+      while (at <= L) { q.push([ax + (bx - ax) * at / L, ay + (by - ay) * at / L]); at += step; }
+      left = at - L;
+    }
+    if (closed) { if (q.length > 3 && Math.hypot(q.at(-1)[0] - q[0][0], q.at(-1)[1] - q[0][1]) < step * 0.5) q.pop(); } else q.push(src.at(-1).slice(0, 2));
+    const n = q.length, nrm = q.map((_, i) => { const a = closed ? q[(i + n - 2) % n] : q[Math.max(0, i - 2)], b = closed ? q[(i + 2) % n] : q[Math.min(n - 1, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
+    return { q, nrm };
+  }
+  const area = p => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return s / 2; };
+
+  function contour(p, closed, o = {}) {
+    const { weight = () => 0.5, seed = 1, breaks = 0.1, wobble = 0.16, swell = 0.42, heavyAt = 0.68, keyAt = 0.4, minRun = 2.2, ring = closed } = o;
+    if (p.length < 2) return [];
+    const step = 0.4, { q, nrm } = walk(p, closed, step), n = q.length, out = []; if (n < 3) return [{ pen: "key", p: q, closed: false }];
+    const flip = ring && area(p) < 0 ? -1 : 1, raw = q.map(([x, y], i) => clamp(weight(x, y, nrm[i][0] * flip, nrm[i][1] * flip, i / (n - 1)), 0, 1) + wobble * (noise(closed ? 40 + 3 * Math.cos(6.2832 * i / n) * n * step / 40 + 3 * Math.sin(6.2832 * i / n) * n * step / 55 : i * step / 7, seed) * 2 - 1));
+    const idx = i => closed ? (i + n) % n : clamp(i, 0, n - 1), w = raw.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += raw[idx(i + k)]; return s / 7; });
+    const cls = w.map(v => v < breaks ? 0 : v < keyAt ? 1 : v < heavyAt ? 2 : 3);
+    const cut = () => { const r = []; let s = 0; if (closed) { while (s < n && cls[s] === cls[(s + n - 1) % n]) s++; if (s === n) return [[0, n, cls[0]]]; } for (let k = 0; k < n;) { const c = cls[idx(s + k)]; let e = k; while (e < n && cls[idx(s + e)] === c) e++; r.push([s + k, e - k, c]); k = e; } return r; };
+    for (let pass = 0; pass < 4; pass++) {
+      const r = cut(); if (r.length < 2) break; let hit = false;
+      r.forEach(([s, len], i) => { if (hit || len * step >= minRun) return; const a = r[i - 1] || (closed && r.at(-1)), b = r[i + 1] || (closed && r[0]), to = !a ? b : !b ? a : a[1] >= b[1] ? a : b; for (let k = 0; k < len; k++) cls[idx(s + k)] = to[2]; hit = true; });
+      if (!hit) break; pass--; if (r.length < 3) break;
+    }
+    const names = [null, "shade", "key", "heavy"], rs = cut();
+    if (rs.length === 1 && closed) { if (rs[0][2]) out.push({ pen: names[rs[0][2]], p: q, closed: true }); }
+    else for (const [s, len, c] of rs) { if (!c) continue; const a = cls[idx(s - 1)] && cls[idx(s - 1)] < c ? 1 : 0, b = cls[idx(s + len)] ? 1 : 0, r = []; for (let k = -a; k < len + b; k++) { const v = q[idx(s + k)]; if (r.at(-1) !== v) r.push(v); } if (r.length > 1) out.push({ pen: names[c], p: r, closed: false }); }
+    if (swell > 0) for (const [s, len, c] of rs) {
+      if (c !== 3 || len * step < 4) continue; const whole = closed && len === n, r = [];
+      for (let k = 0; k < len; k++) { const i = idx(s + k), e = whole ? 1 : sm(clamp(Math.min(k, len - 1 - k) * step / Math.min(6, len * step / 2), 0, 1)), d = swell * e * clamp(0.45 + (w[i] - heavyAt) * 3, 0.35, 1), sd = o.side || -flip; r.push([q[i][0] + nrm[i][0] * sd * d, q[i][1] + nrm[i][1] * sd * d]); }
+      out.push({ pen: "heavy", p: r, closed: whole });
+    }
+    return out;
+  }
+  const away = (L, bias = 0.5, k = 0.55) => (x, y, nx, ny) => { const l = Math.hypot(L[0], L[1]) || 1; return bias - k * (nx * L[0] + ny * L[1]) / l; };
+
+  const tilt = (ang, up = 0.55) => unit([Math.cos(ang), Math.sin(ang), up]);
+  const ball = (cx, cy, rx, ry, rot = 0, o = {}) => {
+    const c = Math.cos(rot), s = Math.sin(rot), a = o.axis || tilt(-1.1);
+    return { box: [cx - Math.max(rx, ry), cy - Math.max(rx, ry), cx + Math.max(rx, ry), cy + Math.max(rx, ry)], at(x, y) { const dx = x - cx, dy = y - cy, u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry, d = u * u + v * v; if (d >= 1) return null; const nu = u / rx, nv = v / ry; return { n: unit([(nu * c - nv * s), (nu * s + nv * c), Math.sqrt(1 - d) / Math.min(rx, ry)]), a, id: o.id || 0 }; } };
+  };
+  const tube = (c, hw, o = {}) => {
+    const W = i => typeof hw === "number" ? hw : hw[i], m = Math.max(...c.map((_, i) => W(i))), xs = c.map(p => p[0]), ys = c.map(p => p[1]), up = o.up || 0.5;
+    return { box: [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m], at(x, y) {
+      let bd = 1e9, bi = 0, bt = 0; for (let i = 0; i + 1 < c.length; i++) { const ex = c[i + 1][0] - c[i][0], ey = c[i + 1][1] - c[i][1], t = clamp(((x - c[i][0]) * ex + (y - c[i][1]) * ey) / (ex * ex + ey * ey || 1), 0, 1), d = Math.hypot(x - c[i][0] - ex * t, y - c[i][1] - ey * t); if (d < bd) { bd = d; bi = i; bt = t; } }
+      const h = W(bi) * (1 - bt) + W(bi + 1) * bt; if (bd >= h) return null;
+      const [tx, ty] = unit([c[bi + 1][0] - c[bi][0], c[bi + 1][1] - c[bi][1]]), sd = (x - c[bi][0]) * -ty + (y - c[bi][1]) * tx, u = clamp(sd / h, -1, 1); return { n: [-ty * u, tx * u, Math.sqrt(1 - u * u)], a: unit([tx, ty, up]), id: o.id || 0 }; } };
+  };
+  const stack = forms => ({ box: [0, 1, 2, 3].map(k => Math[k < 2 ? "min" : "max"](...forms.map(f => f.box[k]))), at(x, y) { for (let i = 0; i < forms.length; i++) { const b = forms[i].box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; const h = forms[i].at(x, y); if (h) return { ...h, id: i + 1 }; } return null; } });
+  const shadeOf = (n, L) => clamp(0.5 - 0.62 * (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) + 0.14, 0, 1);
+
+  function hatch(form, o = {}) {
+    const { pitch = 0.8, L = light(-0.6, -0.7), seed = 1, cut = 0.36, keep = () => true, open = 1.4, minLen = 1.6, maxLen = 60, step = 0.35, ragged = 0.16, tone } = o, [x0, y0, x1, y1] = o.box || form.box;
+    const S = pitch * (1 + open), G = new Map(), K = (i, j) => i * 8192 + j, out = [], pts = [];
+    const probe = (x, y) => { const h = form.at(x, y); if (!h || !keep(x, y)) return null; const dark = tone ? tone(x, y, h) : shadeOf(h.n, L); let d = h.d; if (!d) { const [a, b, c] = h.n, [p, q, r] = h.a; d = [b * r - c * q, c * p - a * r]; } const l = Math.hypot(d[0], d[1]); return l < 1e-3 ? null : { dx: d[0] / l, dy: d[1] / l, dark, id: h.id || 0 }; };
+    const sep = dark => pitch * (1 + open * (1 - clamp((dark - cut) / (0.92 - cut), 0, 1)));
+    const clear = (x, y, r, own, k) => { const ci = Math.floor(x / S), cj = Math.floor(y / S); for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const q of G.get(K(i, j)) || []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < r * r) return false; if (own) for (let i = 0; i < own.length; i++) if (Math.abs(i - k) * step > 3 * r && (own[i][0] - x) ** 2 + (own[i][1] - y) ** 2 < r * r) return false; return true; };
+    const trace = (sx, sy) => {
+      const h0 = probe(sx, sy); if (!h0 || h0.dark < cut || !clear(sx, sy, sep(h0.dark) * 0.98)) return null;
+      const lim = cut + ragged * hash(Math.round(sx * 50), Math.round(sy * 50) + seed); if (h0.dark < lim) return null; const half = [[], []];
+      for (const dir of [1, -1]) { let x = sx, y = sy, px = h0.dx * dir, py = h0.dy * dir; const H = half[dir > 0 ? 0 : 1];
+        const far = maxLen / 2 / step * (0.45 + 0.55 * hash(Math.round(sx * 70) + dir, Math.round(sy * 70)));
+        for (let k = 0; k < far; k++) {
+          const h = probe(x + px * step / 2, y + py * step / 2); if (!h || h.id !== h0.id) break; const sg = h.dx * px + h.dy * py < 0 ? -1 : 1; if (Math.abs(h.dx * px + h.dy * py) < 0.7) break;
+          px = h.dx * sg; py = h.dy * sg; const nx = x + px * step, ny = y + py * step, e = probe(nx, ny); if (!e || e.id !== h0.id || e.dark < lim || !clear(nx, ny, Math.max(pitch * 1.02, sep(e.dark) * 0.78), H, H.length)) break; H.push([nx, ny]); x = nx; y = ny;
+        } }
+      const p = [...half[1].reverse(), [sx, sy], ...half[0]]; return (p.length - 1) * step >= minLen ? p : null;
+    };
+    const lay = p => { out.push(p); for (const q of p) { const k = K(Math.floor(q[0] / S), Math.floor(q[1] / S)); (G.get(k) || G.set(k, []).get(k)).push(q); } pts.push(p); };
+    const grow = () => { while (pts.length) { const p = pts.shift(); for (let i = 1 + Math.floor(5 * hash(Math.round(p[0][0] * 90), Math.round(p[0][1] * 90))); i < p.length - 1; i += 5) { const h = probe(p[i][0], p[i][1]); if (!h) continue; const s = sep(h.dark) * 1.01; for (const d of [1, -1]) { const q = trace(p[i][0] - h.dy * s * d, p[i][1] + h.dx * s * d); if (q) lay(q); } } } };
+    const g = S * 0.8, seeds = []; for (let y = y0 + g / 2; y < y1; y += g) for (let x = x0 + g / 2; x < x1; x += g) seeds.push([x, y]);
+    seeds.map((s, i) => [hash(i, seed + 77), s]).sort((a, b) => a[0] - b[0]).forEach(([, s]) => { const p = trace(s[0], s[1]); if (p) { lay(p); grow(); } });
+    return out;
+  }
+  const penFor = dark => dark > 0.78 ? "heavy" : dark > 0.5 ? "key" : "shade";
+  return { PENS, light, away, contour, ball, tube, stack, shadeOf, hatch, tilt, penFor, noise, hash };
+})();
 function sky(o, R, B, rnd, nz) {
+  const LN = o.lines === "drawn";
   const { x0, x1, y0, y1 } = B, Wd = x1 - x0, S = y1 - y0, sc = Wd / 230, pitch = o.pitch, wind = o.wind, dir = wind >= 0 ? 1 : -1, nr = o.ridges, weather = o.weather;
   const yh = y0 + 0.66 * S, skyH = yh - y0;
   const info = { kinds: { cu: 0, st: 0, ci: 0, cb: 0, ac: 0 }, rain: 0, flakes: 0, hail: 0, bolts: 0, sun: "none", bow: false, details: [] };
@@ -546,6 +679,12 @@ function sky(o, R, B, rnd, nz) {
     audit.push({ paths: tmp, cd, sd, own }); return tmp;
   }
 
+  const sunL = () => LINE.light(sx < (x0 + x1) / 2 ? -0.8 : 0.8, -0.75, 0.45);
+  function ink(p, closed, w, cd, sd, own, extra, minLen) {
+    const all = [], seed = Math.round(p[0][0] * 31 + p[0][1] * 17);
+    for (const s of LINE.contour(p, closed, { seed, ...w })) for (const t of put([], s.p, s.closed, cd, sd, own, extra, Math.max(minLen || 0, 0.9))) { R[s.pen].push(t); all.push(t); }
+    return all;
+  }
   const bowOn = o.bow === "on" || (o.bow === "auto" && weather === "rainbow");
 
   const orbKind = o.orb !== "auto" ? o.orb : (bowOn ? "none" : ({ fair: "rings", fog: "rings", rainbow: "rays" }[weather] || "none"));
@@ -598,13 +737,80 @@ function sky(o, R, B, rnd, nz) {
       });
     }
   }
+
+  function billow(c, cx, w, tall) {
+    const id = Math.abs(cx * 7.31 + c.yb * 3.17) % 97, hs = k => { const v = Math.sin(id * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }; let kk = 0; const R = (a, b) => a + (b - a) * hs(++kk);
+    const yb = c.yb, L = [], lit = sx < cx ? -1 : 1, H = tall ? yb - c.by0 - w * 0.12 : Math.min(yb - c.by0, w * 0.56), yt = yb - H;
+    const add = (x, y, r) => { const n = Math.max(6, Math.round(R(7, 10))), cut = []; let s = 0; for (let i = 0; i < n; i++) { s += R(0.6, 1.4); cut.push(s); } const a0 = R(0, 6.28); L.push({ x, y, r, a0, cut: cut.map(v => v / s) }); };
+    const rho = (b, a) => { let u = ((a - b.a0) / (2 * Math.PI)) % 1; if (u < 0) u += 1; let i = 0; while (i < b.cut.length - 1 && u > b.cut[i]) i++; const lo = i ? b.cut[i - 1] : 0, t = (u - lo) / (b.cut[i] - lo); return b.r * (0.9 + 0.13 * Math.sin(Math.PI * clamp(t, 0, 1)) * Math.min(1.25, (b.cut[i] - lo) * b.cut.length)); };
+    const inL = (b, x, y, m) => { const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy); return d < b.r * 0.88 - m || (d < b.r * 1.08 && d < rho(b, Math.atan2(dy, dx)) - m); };
+    const peak = R(-0.22, 0.22), rows = tall ? 8 : 4;
+    const half = f => tall ? w * (0.66 - 0.24 * f + 0.05 * Math.sin(f * 8 + id)) : 0.5 * w * Math.pow(Math.max(0, 1 - Math.pow(f, 1.6)), 0.62);
+    for (let j = 0; j < rows; j++) {
+      const f = tall ? 0.9 - 0.86 * j / (rows - 1) : [0.86, 0.56, 0.3, 0.06][j], hw = half(f), r0 = tall ? w * (0.17 + 0.05 * hs(70 + j)) : w * [0.13, 0.15, 0.135, 0.085][j], n = Math.max(1, Math.round((2 * hw) / (r0 * 1.35))), off = tall ? w * 0.07 * Math.sin(f * 4.5 + id) * (0.4 + f) : peak * w * f;
+      if (tall) { const r = hw * R(0.58, 0.84); add(cx + off + (j % 2 ? 1 : -1) * R(0.06, 0.3) * (hw - r * 0.5), Math.max(yb - f * H, yt + r), r); }
+      const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => hs(200 + j * 20 + a) - hs(200 + j * 20 + b));
+      for (const i of order) { const t = n === 1 ? 0 : -1 + 2 * i / (n - 1), r = r0 * (tall ? R(0.72, 1.35) : R(0.78, 1.22)), x = cx + off + t * Math.max(0, hw - r * 0.8) + R(-0.12, 0.12) * r; add(x, Math.max(yb - f * H - (1 - t * t) * r * 0.35 + R(-0.25, 0.25) * r * (tall ? 1.5 : 1), yt + r), r); }
+    }
+    let anvil = null;
+    if (tall) {
+      const far = dir > 0 ? Math.min(c.bx1, x1 - 3) : Math.max(c.bx0, x0 + 3), near = clamp(cx - dir * w * 0.95, x0 + 3, x1 - 3), ya = yt + w * 0.13, th = w * 0.46, un = x => clamp((x - cx) / ((x - cx) * dir > 0 ? far - cx : near - cx), 0, 1);
+      const top = x => ya + w * 0.05 * un(x) ** 2 + 0.5 * (nz.n2(x * 0.09 + id, 2.2) - 0.5), bot = x => top(x) + th * Math.pow(1 - un(x), 1.15) * (1 - 0.25 * un(x)) + 0.05 * w * Math.pow(Math.max(0, 1 - un(x) ** 6), 0.5);
+      anvil = { a: Math.min(near, far), b: Math.max(near, far), top, bot, ins: (x, y, m) => x > Math.min(near, far) + m && x < Math.max(near, far) - m && y > top(x) + m && y < bot(x) - m };
+    }
+    const near0 = L.filter(b => b.y + b.r > yb - w * 0.06), EL = near0.reduce((p, b) => b.x - b.r < p.x - p.r ? b : p), ER = near0.reduce((p, b) => b.x + b.r > p.x + p.r ? b : p); for (const b of new Set([EL, ER])) b.y = yb - w * 0.03 - b.r * 0.86;
+    const low = L.filter(b => b.y + b.r > yb - w * 0.05 || b === EL || b === ER), fl = Math.min(...low.map(b => b.x)), fr = Math.max(...low.map(b => b.x)), core = (x, y) => { const f = (yb - y) / H; return f > 0 && f < 0.8 && Math.abs(x - cx - (tall ? w * 0.07 * Math.sin(f * 4.5 + id) * (0.4 + f) : peak * w * f)) < half(f) * (tall ? 0.55 : 0.68); }, floor = (x, y, m) => (y > yb - w * 0.12 + m && x > fl + m && x < fr - m) || core(x, y);
+    const bl = Math.min(...low.map(b => b.x - b.r)), br = Math.max(...low.map(b => b.x + b.r)), sag = [0]; while (sag[sag.length - 1] < 1) sag.push(sag[sag.length - 1] + R(0.09, 0.24)); const deep = sag.map(() => R(0.35, 1)), tot = sag[sag.length - 1];
+    const base = x => { const u = clamp((x - bl) / (br - bl), 0, 1), v = u * tot; let i = 0; while (i < sag.length - 2 && v > sag[i + 1]) i++; const t = (v - sag[i]) / (sag[i + 1] - sag[i]); const flat = yb - w * (0.032 * (1 - deep[i] * Math.sin(Math.PI * clamp(t, 0, 1))) + 0.012 * Math.pow(Math.abs(2 * u - 1), 2)), e = x < EL.x ? EL : x > ER.x ? ER : null; return e ? Math.min(flat, e.y + Math.sqrt(Math.max(0, 1.21 * e.r * e.r - (x - e.x) ** 2))) : Math.min(flat, EL.y + 1.1 * EL.r + (x - EL.x) * 0.15, ER.y + 1.1 * ER.r + (ER.x - x) * 0.15); };
+    const inAny = (x, y, m) => y <= base(x) - m && (floor(x, y, m) || (anvil && anvil.ins(x, y, m)) || L.some(b => inL(b, x, y, m)));
+    c.ins = inAny; c.draw = []; c.bx0 = Math.min(anvil ? anvil.a : 1e9, ...L.map(b => b.x - b.r * 1.08)); c.bx1 = Math.max(anvil ? anvil.b : -1e9, ...L.map(b => b.x + b.r * 1.08)); c.by0 = Math.min(...L.map(b => b.y - b.r * 1.08)); c.by1 = yb; c.h = yb - c.by0;
+    const hidden = (i, x, y) => { for (let q = i + 1; q < L.length; q++) if (inL(L[q], x, y, 0)) return true; return false; };
+    const back = (i, x, y) => { if (floor(x, y, 0) || anvil && anvil.ins(x, y, 0)) return true; for (let q = 0; q < i; q++) if (inL(L[q], x, y, 0)) return true; return false; };
+    const sh = Math.atan2(0.55, -lit * 0.84), gap = Math.max(pitch * 1.15, 0.95);
+    L.forEach((b, i) => {
+      const n = Math.ceil(2 * Math.PI * b.r / 0.3), ring = []; for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n, q = rho(b, a); ring.push([b.x + q * Math.cos(a), b.y + q * Math.sin(a)]); }
+      const from = -Math.PI / 2 + lit * R(0.9, 1.5), to = -Math.PI / 2 - lit * R(1.1, 1.9), lo = Math.min(from, to), hi = Math.max(from, to);
+      c.draw.push({ l: "key", p: ring, closed: true, minLen: 0.4, extra: (x, y) => y < base(x) - 0.05 && !hidden(i, x, y) && !back(i, x, y) });
+      c.draw.push({ l: "shade", p: ring, closed: true, minLen: 1.2, extra: (x, y) => { let a = Math.atan2(y - b.y, x - b.x); if (a > Math.PI / 2) a -= 2 * Math.PI; return a > lo && a < hi && y < base(x) - 0.05 && !hidden(i, x, y) && back(i, x, y); } });
+      const m = Math.min(9, Math.floor(b.r * 0.62 / gap));
+      for (let k = 0; k < m; k++) {
+        const rr = b.r * 0.86 - k * gap, sp = (1.25 - 0.85 * k / m) * (k % 2 ? 0.8 : 1) * R(0.88, 1.08), c0 = sh + R(-0.08, 0.08), q = Math.max(6, Math.ceil(2 * sp * rr / 0.4)); if (rr < 1) break;
+        c.draw.push({ l: "shade", p: Array.from({ length: q + 1 }, (_, z) => { const a = c0 - sp + 2 * sp * z / q; return [b.x + rr * Math.cos(a), b.y + rr * Math.sin(a)]; }), closed: false, minLen: 2.4, extra: (x, y) => y < base(x) - gap * 0.8 && !hidden(i, x, y) });
+      }
+    });
+    if (anvil) {
+      const inTower = (x, y) => L.some(b => inL(b, x, y, 0)), line = g => { const p = []; for (let x = anvil.a; x <= anvil.b; x += 0.5) p.push([x, g(x)]); return p; };
+      for (const g of [anvil.top, anvil.bot]) c.draw.push({ anvil: true, l: "key", p: line(g), closed: false, minLen: 1.2, extra: (x, y) => !inTower(x, y) });
+      const m = Math.max(3, Math.round(w * 0.3 / (gap * 1.25))); for (let k = 1; k < m; k++) c.draw.push({ anvil: true, l: "shade", p: line(x => anvil.top(x) + (anvil.bot(x) - anvil.top(x)) * k / m), closed: false, minLen: 2, extra: (x, y) => !inTower(x, y) && anvil.bot(x) - anvil.top(x) > gap * m * 0.3 * (1 + (k % 3)) && nz.n2(x * 0.045 + k * 7.7, id) > 0.3 });
+    }
+    let a = null, z = null; for (let x = c.bx0; x <= c.bx1; x += 0.08) if (inAny(x, base(x) - 0.06, 0)) { if (a === null) a = x; z = x; }
+    if (a === null) { a = cx - w * 0.3; z = cx + w * 0.3; }
+    c.draw.push({ l: "key", p: Array.from({ length: Math.ceil((z - a) / 0.35) + 1 }, (_, i) => { const x = Math.min(z, a + i * 0.35); return [x, base(x)]; }), closed: false, extra: () => true });
+    if (LN) {
+      const Ls = LINE.light(lit * 0.8, -0.75, 0.45), H2 = yb - yt, form = LINE.stack(L.map((b, i) => ({ i, b })).reverse().map(({ i, b }) => ({
+        box: [b.x - b.r * 1.08, b.y - b.r * 1.08, b.x + b.r * 1.08, b.y + b.r * 1.08],
+        at(x, y) { if (!inL(b, x, y, 0.35) || y > base(x) - 0.5) return null; const ux = 0.7 * (x - b.x) / b.r + 0.42 * (x - cx) / (w * 0.6), uy = 0.7 * (y - b.y) / b.r + 0.42 * (y - (yb - H2 * 0.5)) / (H2 * 0.55), d = Math.min(0.97, ux * ux + uy * uy); return { n: [ux, uy, Math.sqrt(1 - d)], a: LINE.tilt(-1.15 + lit * 0.35 + 0.5 * (hs(300 + i) - 0.5), 0.62) }; } })));
+      const strokes = LINE.hatch(form, { box: [c.bx0, c.by0, c.bx1, yb], L: Ls, pitch: Math.max(pitch * 1.1, 0.9), cut: 0.5, open: 1.3, ragged: 0.22, seed: Math.round(id * 100) }), away = LINE.away(Ls);
+      c.draw = c.draw.filter(d => d.anvil).map(d => ({ ...d, w: { weight: () => d.l === "key" ? 0.6 : 0.3, side: 1 } }));
+      for (const p of strokes) c.draw.push({ l: "shade", p, closed: false, minLen: 1 });
+      L.forEach((b, i) => {
+        const n = Math.ceil(2 * Math.PI * b.r / 0.3), ring = []; for (let k = 0; k < n; k++) { const t = 2 * Math.PI * k / n, q = rho(b, t); ring.push([b.x + q * Math.cos(t), b.y + q * Math.sin(t)]); }
+        c.draw.push({ l: "key", p: ring, closed: true, minLen: Math.min(4, b.r * 0.6), w: { weight: (x, y, nx, ny) => away(x, y, nx, ny) + 0.14, breaks: 0.04, minRun: 4 }, extra: (x, y) => y < base(x) - 0.05 && !hidden(i, x, y) && !back(i, x, y) });
+        c.draw.push({ l: "key", p: ring, closed: true, minLen: Math.min(5, b.r * 0.8), w: { minRun: 4, weight: (x, y, nx, ny) => ny > 0.25 ? 0 : 0.62 - 0.42 * Math.abs(nx + lit * 0.35), breaks: 0.34, heavyAt: 9, keyAt: 0.56 }, extra: (x, y) => y < base(x) - 0.05 && !hidden(i, x, y) && back(i, x, y) });
+      });
+      c.draw.push({ l: "key", p: Array.from({ length: Math.ceil((z - a) / 0.35) + 1 }, (_, i) => { const x = Math.min(z, a + i * 0.35); return [x, base(x)]; }), closed: false, w: { weight: x => 0.66 - 0.3 * lit * (x - cx) / w, side: 1, breaks: 0.36, wobble: 0.3 }, extra: () => true });
+    }
+    c.baseAt = x => base(clamp(x, a, z));
+    c.sp0 = a + 0.12 * (z - a); c.sp1 = z - 0.12 * (z - a);
+    return c;
+  }
   function cumulus(cx, yb, w, depth) {
     const ells = [], Hh = w * (0.5 + 0.15 * rnd()), prof = t => Hh * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.2)), 0.7), nb = 4 + Math.floor(rnd() * 3);
     for (let i = 0; i < nb; i++) { const t = -0.75 + 1.5 * i / (nb - 1) + (rnd() - 0.5) * 0.1, r = w * (0.09 + 0.1 * rnd()); ells.push([cx + t * w / 2, yb - r * 0.6, r * 1.3, r]); }
     for (let i = 0; i < 8; i++) { const t = (rnd() * 2 - 1) * 0.85, ht = prof(t) * (0.7 + 0.3 * rnd()), r = clamp(ht * 0.5 * (0.7 + 0.6 * rnd()), w * 0.06, w * 0.24); ells.push([cx + t * w / 2, Math.min(yb - ht + r, yb - 0.1 * r), r, r]); }
     for (let t = -0.8; t <= 0.81; t += 0.4) { const r = Math.max(w * 0.05, prof(t) * 0.42); ells.push([cx + t * w / 2, yb - prof(t) * 0.42, r, r]); }
     for (let i = 0; i < 16; i++) { const t = (rnd() * 2 - 1) * 0.9, ht = prof(t) * (0.9 + 0.1 * rnd()), r = w * (0.025 + 0.07 * Math.pow(rnd(), 1.5)); ells.push([cx + t * w / 2, yb - ht + r * 0.75, r, r]); }
-    const c = blob("cu", ells, yb, depth, true); underHatch(c, c.h * 0.3); contourShade(c, Math.min(0.15 * w, 12)); return c;
+    const c = blob("cu", ells, yb, depth, true); underHatch(c, c.h * 0.3); contourShade(c, Math.min(0.15 * w, 12)); return billow(c, cx, w, false);
   }
   function cumulonimbus(cx0, yb, w, depth) {
     const Hc = Math.min(w * 2.1, yb - y0 - 3 - w * 0.42), ells = [], L = 5, cell = Hc / L, lo = dir > 0 ? x0 + 3 + 0.65 * w : x0 + 3 + 1.6 * w, hi = dir > 0 ? x1 - 3 - 1.6 * w : x1 - 3 - 0.65 * w;
@@ -629,7 +835,7 @@ function sky(o, R, B, rnd, nz) {
     for (let j = 0; j <= 7; j++) { const t = j / 7, ry = 0.05 * Wa * (1 - 0.5 * t) + 1.0; ells.push([cx + dir * t * Wa * 0.55, yt + ry * 0.9 + t * ry * 0.6, Wa * 0.15 * (1 - 0.45 * t) + w * 0.22, ry]); }
     for (let q = 0; q < 6; q++) { const t = 0.15 + 0.8 * q / 5, rr = 1.2 + 1.4 * rnd(); ells.push([cx + dir * t * Wa * 0.55 * (0.9 + 0.2 * rnd()), yt + 0.1 * Wa * (1 - 0.5 * t) + t * 1.5 + rr * 0.6, rr, rr]); }
     ells.push([cx - dir * w * 0.3, yt + 1.6, w * 0.3, 1.6]);
-    const c = blob("cb", ells, yb, depth, true); underHatch(c, Hc * 0.22); contourShade(c, Math.min(0.11 * w, 9)); return c;
+    const c = blob("cb", ells, yb, depth, true); underHatch(c, Hc * 0.22); contourShade(c, Math.min(0.11 * w, 9)); return billow(c, cx, w, true);
   }
   function stratus(xa, xb, yc, th, depth) {
     const L = xb - xa, wl = 10 + rnd() * 14, A = 0.5 + rnd() * 0.7, ph = rnd() * 6.28, sd0 = rnd() * 50;
@@ -658,6 +864,13 @@ function sky(o, R, B, rnd, nz) {
     }
     return c;
   }
+  function wrapPuffs(c, yb, cut) {
+    const Ls = sunL(), form = LINE.stack(c.ells.map((e, i) => LINE.ball(e[0], e[1], e[2], e[3], 0, { axis: LINE.tilt(-1.1 + 0.3 * (i % 3 - 1), 0.6) })));
+    const wide = c.bx1 - c.bx0, sag = yb < 1e8 ? Math.min(1.2, c.h * 0.2) : 0, xa = c.sp0 - 0.12 * (c.sp1 - c.sp0) / 0.76, xb = c.sp1 + 0.12 * (c.sp1 - c.sp0) / 0.76;
+    const under = x => yb - sag * Math.sin(Math.PI * clamp((x - xa) / Math.max(1, xb - xa), 0, 1)) * (0.25 + 0.75 * LINE.noise(x / 2.6, Math.round(c.bx0 * 10)));
+    c.draw = c.draw.filter(d => d.l === "key").map(d => d.p.length === 2 ? { ...d, minLen: 1.6, p: Array.from({ length: Math.ceil(wide / 0.4) + 1 }, (_, i) => { const x = Math.min(c.bx1, c.bx0 + i * 0.4); return [x, under(x)]; }), w: { weight: () => 0.55, breaks: -1, swell: 0, heavyAt: 9, wobble: 0.3 } } : ({ ...d, minLen: wide < 11 ? 0.9 : 1.6, extra: (x, y) => d.extra(x, y) && (!sag || y < under(x) + 0.05), w: wide < 11 ? { weight: LINE.away(Ls, 0.52, 0.4), swell: 0, minRun: 1.2, breaks: -1, heavyAt: c.bx1 - c.bx0 < 7 ? 9 : 0.8 } : { weight: LINE.away(Ls, 0.56, 0.48), swell: 0.3, minRun: 3, breaks: -1 } }));
+    for (const p of LINE.hatch(form, { L: Ls, pitch: Math.max(pitch, 0.8), cut, keep: (x, y) => (!sag || y < under(x) - 0.4) && c.ins(x, y, 0.35), minLen: 1.2, open: 1, seed: Math.round(c.bx0 * 10) })) c.draw.push({ l: "shade", p, closed: false, minLen: 0.9 });
+  }
   function altocumulus(spanFrac, depth0) {
     const list = [], rows = 8, span = Wd * spanFrac, xs = x0 + (Wd - span) * rnd(), slope = (rnd() - 0.5) * 0.12, id = rnd() * 50;
     for (let i = 0; i < rows; i++) {
@@ -669,7 +882,7 @@ function sky(o, R, B, rnd, nz) {
         const rx0 = width * 0.5 * (0.7 + 0.6 * rnd()) * (1 + 0.5 * Math.abs(wind)), ry0 = rx0 * flat * (0.7 + 0.6 * rnd());
         const ells = [[x, py - ry0 * 0.9, rx0, ry0], [x - dir * rx0 * 0.7, py - ry0 * 0.55, rx0 * 0.6, ry0 * 0.75], [x + dir * rx0 * 0.95, py - ry0 * 0.45, rx0 * 0.7, ry0 * 0.6]];
         if (rnd() < 0.35) ells.push([x + (rnd() - 0.5) * rx0, py - ry0 * 1.5, rx0 * 0.45, ry0 * 0.6]);
-        const c = blob("ac", ells, py, depth0 + 0.16 * s, true); underHatch(c, c.h * 0.4); list.push(c);
+        const c = blob("ac", ells, py, depth0 + 0.16 * s + 1e-5 * list.length, true); underHatch(c, c.h * 0.4); if (LN) wrapPuffs(c, py, 0.62); list.push(c);
         x += width * (0.9 + (rnd() < 0.25 ? 1.8 * rnd() : 0.5 * rnd()));
       }
     }
@@ -702,43 +915,102 @@ function sky(o, R, B, rnd, nz) {
   const wantD = o.details === "all" ? ["fence", "tree", "windmill"] : o.details === "none" ? [] : [o.details];
   const zones = [0, 1, 2]; for (let i = zones.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [zones[i], zones[j]] = [zones[j], zones[i]]; }
   const zoneX = i => x0 + Wd * (0.08 + 0.29 * zones[i] + 0.12 * rnd());
+  const sr = mulberry32(o.seed * 7349 + 11), Lsc = LINE.light(sx < (x0 + x1) / 2 ? -0.8 : 0.8, -0.75, 0.45), snowy = weather === "snow", wet = /rain|shower|thunder/.test(weather);
+  const bbx = ps => [Math.min(...ps.map(p => p[0])), Math.max(...ps.map(p => p[0])), Math.min(...ps.map(p => p[1])), Math.max(...ps.map(p => p[1]))];
+  const block = (poly, depth) => { const [bx0, bx1, by0, by1] = bbx(poly); solids.push({ depth, bx0, bx1, by0, by1, ins: (x, y) => pip(poly, x, y) }); };
+  const D = (l, p, closed, sd, e = {}) => detailDraw.push({ l, p, closed, sd, minLen: 0.4, ...e, w: LN && l === "key" ? e.w || { weight: LINE.away(Lsc, 0.5, 0.42), breaks: -1, swell: 0 } : null });
+  const smooth = (p, n = 2) => chaikin(p, false, n), at2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const tubeOf = (c, hw) => { const L = [], Q = []; c.forEach((p, i) => { const a = c[Math.max(0, i - 1)], b = c[Math.min(c.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; L.push([p[0] + nx * hw[i], p[1] + ny * hw[i]]); Q.push([p[0] - nx * hw[i], p[1] - ny * hw[i]]); }); return [L, Q]; };
+  const mark = (x, y, a, s, b = 0.75) => { const q = []; for (let k = 0; k <= 6; k++) { const t = -1 + k / 3; q.push([x + s * (Math.cos(a) * t - Math.sin(a) * b * (1 - t * t)), y + s * (Math.sin(a) * t + Math.cos(a) * b * (1 - t * t))]); } return q; };
+  function limbDraw(c, hw, sd, front = [], fine = false) {
+    const [L, Q] = tubeOf(c, hw), poly = [...L, ...Q.slice().reverse()], clear = (x, y) => !front.some(f => pip(f, x, y)), wide = Math.max(...hw);
+    if (wide < 0.42) { D(wide < 0.24 || fine && wide < 0.3 ? "shade" : "key", c, false, sd, { extra: clear, w: { weight: () => 0.45, breaks: -1, swell: 0, heavyAt: 9 } }); return poly; }
+    const e = wide < 0.9 ? { extra: clear, w: { weight: () => 0.45, breaks: -1, swell: 0, heavyAt: 9 } } : { extra: clear }; D("key", L, false, sd, e); D("key", Q, false, sd, e);
+    if (wide > 0.6) for (const p of LINE.hatch(LINE.tube(c, hw, { up: 0.5 }), { L: Lsc, pitch: Math.max(pitch * 0.85, 0.62), cut: 0.42, open: 1.2, minLen: 0.6, seed: o.seed })) D("shade", p, false, sd, { extra: clear });
+    return poly;
+  }
+  function clump(px, py, rx, ry, sd, leaf, i, cx0, cy0, HX, HY, far = false) {
+    const n = 60, ph = sr() * 6.28, k = 7 + Math.floor(sr() * 3), poly = []; for (let j = 0; j < n; j++) { const t = 6.2832 * j / n, q = 0.88 + 0.14 * Math.abs(Math.sin(k * t / 2 + ph)); poly.push([px + rx * q * Math.cos(t), py + ry * q * Math.sin(t)]); }
+    block(poly, sd);
+    const tone = (x, y) => { const nx = 0.55 * (x - px) / rx + 0.5 * (x - cx0) / HX, ny = 0.6 * (y - py) / ry + 0.5 * (y - cy0) / HY; const v = 0.42 - 0.62 * (nx * Lsc[0] + ny * Lsc[1]); return wet ? v * 1.05 + (far ? 0.12 : 0.24) : v; };
+    const g = leaf * 1.65, emit = (x, y, a, v, s) => { if (v < 0.1) return; const dark = !far && v > (wet ? 0.78 : 0.6); D(dark ? "key" : "shade", mark(x, y, a, s), false, sd, LN && dark ? { w: { weight: () => Math.min(0.76, v - 0.2), breaks: -1, swell: 0, minRun: 0.5 } } : {}); };
+    for (let y = py - ry; y < py + ry; y += g) for (let x = px - rx; x < px + rx; x += g) { const X = x + (sr() - 0.5) * g * 0.9, Y = y + (sr() - 0.5) * g * 0.9, v = tone(X, Y); if (sr() > v * 1.15 || !pip(poly, X, Y)) { sr(); sr(); continue; } emit(X, Y, Math.atan2((Y - py) / ry, (X - px) / rx) - Math.PI / 2 + (sr() - 0.5) * 1.2, v, leaf * (0.75 + 0.45 * sr())); }
+    const per = 3.14 * (rx + ry) / (leaf * 1.75); for (let j = 0; j < per; j++) { const [x, y] = poly[Math.floor(j / per * n)], a = Math.atan2(y - py, x - px), v = tone(x, y); if (sr() < (wet ? 0.8 : 0.34) + 0.6 * v) emit(x, y, a - Math.PI / 2 + (sr() - 0.5) * 0.6, Math.max(wet ? 0.6 : 0.2, v + (wet ? 0.2 : 0.12)), leaf * (0.85 + 0.4 * sr())); }
+  }
+  function broadTree(px, gy, H, sd, shape) {
+    const lean = wind * 0.13 + (sr() - 0.5) * 0.08, tw = H * 0.042, fork = shape === "poplar" ? 0.2 : 0.36, cxo = t => px + lean * H * t * t * 1.4, rx = H * (shape === "poplar" ? 0.13 : 0.37 + 0.07 * sr()), ry = H * (shape === "poplar" ? 0.42 : 0.27), cy = gy - H * (shape === "poplar" ? 0.55 : 0.69), cx = cxo(0.7), leaf = Math.max(0.62, H * 0.026);
+    const cl = [], nC = shape === "poplar" ? 8 : 11; for (let i = 0; i < nC; i++) { const a = i * 2.39996 + sr() * 0.5, q = Math.sqrt((i + 0.4) / nC) * 0.78, u = shape === "poplar" ? (i % 2 ? 0.28 : -0.28) : q * Math.cos(a), v = shape === "poplar" ? -0.86 + 1.72 * i / (nC - 1) : q * Math.sin(a); const taper = shape === "poplar" ? 0.55 + 0.65 * Math.sin(Math.PI * (0.16 + 0.8 * (v + 1) / 2)) : 1; cl.push([cx + rx * u + lean * H * -v * 0.25, cy + ry * v * (v > 0 ? 0.72 : 1), (shape === "poplar" ? rx * 0.92 : rx * 0.4) * taper * (0.9 + 0.25 * sr()), (shape === "poplar" ? ry * 0.2 : ry * 0.42) * (0.9 + 0.25 * sr())]); }
+    cl.sort((a, b) => a[1] - b[1]);
+    const c = Array.from({ length: 9 }, (_, i) => { const t = i / 8 * (fork + 0.1); return [cxo(t) + Math.sin(i * 0.9 + px) * tw * 0.18, gy + 0.6 - H * t]; }), hw = c.map((_, i) => tw * (1 - 0.32 * i / 8) + tw * 0.85 * Math.pow(Math.max(0, 1 - i / 2.6), 2)), [TL, TR] = tubeOf(c, hw), trunk = [...TL, ...TR.slice().reverse()], top = c.at(-1);
+    const limbs = shape === "poplar" ? [] : cl.filter((_, i) => i % 2 === 0 || cl[i][1] > cy).map(q => { const m = [top[0] + (q[0] - top[0]) * 0.36, top[1] + (q[1] - top[1]) * 0.6]; return smooth([[top[0], top[1] + tw], m, [q[0], q[1] + q[3] * 0.3]], 2); });
+    const front = [trunk]; limbs.forEach(l => { front.push(limbDraw(l, l.map((_, i) => tw * (0.62 - 0.44 * i / (l.length - 1))), sd, front.slice())); });
+    limbDraw(c, hw, sd); block(trunk, sd - 0.001);
+    cl.forEach((q, i) => clump(q[0], q[1], q[2], q[3], sd + 0.004 * (i + 1), leaf, i, cx, cy, rx, ry));
+    for (let i = 0; i < 4; i++) { const u = (sr() - 0.5) * 3.4 * tw; D("shade", [[px + u, gy + 0.3], [px + u + (sr() - 0.5) * 0.8, gy - H * 0.03 * (1 + sr())]], false, sd); }
+  }
+  function bareTree(px, gy, H, sd) {
+    const lean = wind * 0.1, tw = H * 0.036, parts = [];
+    const grow = (x, y, a, len, w, d) => { const c = [[x, y]], n = 6; let A = a; for (let i = 0; i < n; i++) { A += (sr() - 0.5) * 0.34 - (A - lean) * 0.03; const l = len / n; c.push([c.at(-1)[0] + Math.sin(A) * l, c.at(-1)[1] - Math.cos(A) * l]); } const w1 = d >= 3 ? 0.1 : w * 0.62; parts.push({ c, hw: c.map((_, i) => (w + (w1 - w) * i / n) + (d === 0 ? tw * 0.8 * Math.pow(Math.max(0, 1 - i / 1.6), 2) : 0)), d }); if (d >= 4 || len < H * 0.03) return; const e = c.at(-1), k = d === 0 ? 3 : 2; for (let i = 0; i < k; i++) { const s = k === 3 ? [-0.85, 0.05, 0.9][i] : (i ? 0.52 : -0.48); grow(e[0], e[1], A + s * (0.8 + 0.5 * sr()), len * (d === 0 ? 0.72 : 0.74) * (0.8 + 0.3 * sr()), w1 * (i === 1 && k === 3 ? 0.9 : 0.74), d + 1); } if (d > 0 && d < 4 && sr() < 0.7) { const m = c[3]; grow(m[0], m[1], A + (sr() < 0.5 ? -0.9 : 0.9), len * 0.5, w1 * 0.4, d + 2); } };
+    grow(px, gy + 0.5, lean, H * 0.33, tw, 0);
+    const front = []; for (const q of parts) front.push(limbDraw(q.c, q.hw, sd, front.filter((_, i) => parts[i].d < q.d && parts[i].hw[0] > 0.42), true));
+    block(front[0], sd - 0.001);
+  }
+  function pine(px, gy, H, sd) {
+    const w = H * 0.2, tip = [px + wind * H * 0.05, gy - H], half = t => w * (0.1 + 0.9 * t) * (0.76 + 0.24 * Math.abs(Math.sin(t * 17))), y1p = gy - H * 0.1, X = t => tip[0] + (px - tip[0]) * t, L = [], Q = [];
+    for (let i = 0; i <= 48; i++) { const t = i / 48, y = tip[1] + (y1p - tip[1]) * t; L.push([X(t) - half(t), y]); Q.push([X(t) + half(t), y]); }
+    const poly = [...L, ...Q.reverse()]; block(poly, sd + 0.01); const c = [[px, gy + 0.4], [px, gy - H * 0.14]]; limbDraw(c, [H * 0.02, H * 0.016], sd);
+    D("key", [tip, [tip[0], tip[1] + H * 0.07]], false, sd + 0.01);
+    const g = Math.max(1, H * 0.032); for (let y = tip[1] + g; y < y1p + g * 0.4; y += g * 0.86) { const t = Math.min(1, (y - tip[1]) / (y1p - tip[1])), h = half(t); for (let x = -h; x <= h; x += g * 0.8) { const u = x / h + (sr() - 0.5) * 0.2, v = 0.5 - 0.5 * u * Math.sign(Lsc[0]) + 0.22 * Math.sin(t * 17 * 2) + (sr() - 0.5) * 0.3; if (Math.abs(u) < 0.86 && v < 0.34) continue; const l = g * (0.95 + 0.5 * sr()), a = Math.PI / 2 - u * 0.95, bx = X(t) + u * h, q = [[bx, y], [bx + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.5], [bx + Math.cos(a) * l + u * l * 0.32, y + Math.sin(a) * l * 0.72]]; D(v > 0.66 ? "key" : "shade", smooth(q, 1), false, sd + 0.01); } }
+  }
+  function copse(k, px, wide) {
+    const sd = 2 + k + 0.2, n = 3 + Math.floor(sr() * 3); for (let i = 0; i < n; i++) { const x = px + (i - (n - 1) / 2) * wide / n + (sr() - 0.5) * 1.2, h = (4.2 + 2.6 * sr()) * sc, gy = ridgeAt(k, x); if (x < x0 + 3 || x > x1 - 3) continue; D("shade", [[x, gy + 0.2], [x, gy - h * 0.5]], false, sd); clump(x, gy - h * 0.62, h * 0.4, h * 0.42, sd + 0.004 * (i + 1), 0.72, i, x, gy - h * 0.6, h * 0.5, h * 0.5, true); }
+  }
+  function tuft(x, gy, s, sd) {
+    const n = 5 + Math.floor(sr() * 4), hull = [[x - 1.1 * s, gy + 0.3]]; const bl = []; for (let i = 0; i < n; i++) { const f = i / (n - 1) - 0.5, h = (2.6 + 2.6 * sr()) * s * (1 - 0.5 * Math.abs(f)), a = f * 1.5 + wind * 0.7 + (sr() - 0.5) * 0.3, b = [x + f * 1.5 * s, gy + 0.25]; bl.push([b, [b[0] + Math.sin(a * 0.5) * h * 0.55, b[1] - Math.cos(a * 0.5) * h * 0.55], [b[0] + Math.sin(a) * h, b[1] - Math.cos(a) * h * 0.9]]); }
+    hull.push(...bl.map(q => q[1]), [x + 1.1 * s, gy + 0.3]); block(hull, sd); for (const q of bl) D(LN ? "key" : "shade", smooth(q, 2), false, sd, LN ? { w: { weight: (X, Y, nx, ny, t) => 0.5 - 0.36 * t, breaks: -1, swell: 0, heavyAt: 9, minRun: 0.8 } } : {});
+  }
+  function fenceRun(px, len) {
+    const sd = nr + 1.2, gap = 7 * sc, h = 4.6 * sc, w = 0.55 * sc, posts = []; for (let x = px; x < Math.min(px + len, x1 - 3); x += gap * (0.92 + 0.16 * sr())) posts.push({ x, gy: ridgeAt(kn, x), t: (sr() - 0.5) * 0.12, h: h * (0.94 + 0.14 * sr()) });
+    const P = (q, u, v) => [q.x + u + q.t * v, q.gy + 0.35 - v];
+    for (let i = 0; i < posts.length; i++) { const q = posts[i], poly = [P(q, -w, 0), P(q, -w, q.h), P(q, w * 0.2, q.h + w * 0.9), P(q, w, q.h * 0.98), P(q, w, 0)]; block(poly, sd + 0.02); D("key", poly, false, sd + 0.02); D("shade", [P(q, w * 0.35, q.h * 0.86), P(q, w * 0.4, q.h * 0.12)], false, sd + 0.02); D("shade", [P(q, -w * 0.2, q.h * 0.6), P(q, -w * 0.15, q.h * 0.3)], false, sd + 0.02);
+      if (i + 1 < posts.length) for (const v of [0.42, 0.8]) { const r = posts[i + 1], a = P(q, 0, q.h * v), b = P(r, 0, r.h * (v + (sr() - 0.5) * 0.05)), sag = 0.35 * sc * sr(), rail = d => Array.from({ length: 9 }, (_, k) => { const t = k / 8, m = at2(a, b, t); return [m[0], m[1] + sag * 4 * t * (1 - t) + d]; }); const u = rail(-0.36 * sc), l = rail(0.36 * sc); block([...u, ...l.slice().reverse()], sd + 0.01); D("key", u, false, sd + 0.01); D("key", l, false, sd + 0.01); D("shade", rail(0.05).slice(2, 5 + Math.floor(sr() * 3)), false, sd + 0.01); } }
+    for (const q of posts) if (sr() < 0.7) tuft(q.x + (sr() - 0.3) * 1.6, q.gy, 0.62 * sc, sd + 0.03);
+  }
+  function windmill(px, rot) {
+    const gy = ridgeAt(kn, px), sd = nr + 1.2, H = 21 * sc, wb = 4.5 * sc, wt = 2.5 * sc, hwAt = t => wt + (wb - wt) * Math.pow(1 - t, 1.35), Y = t => gy + 0.5 - H * t, side = (s, n = 16) => Array.from({ length: n + 1 }, (_, i) => [px + s * hwAt(i / n), Y(i / n)]), band = (t, a = -1, b = 1) => Array.from({ length: 11 }, (_, i) => { const u = a + (b - a) * i / 10; return [px + u * hwAt(t), Y(t) + 0.16 * hwAt(t) * Math.sqrt(Math.max(0, 1 - u * u)) - 0.05 * H * 0]; });
+    const L = side(-1), Q = side(1), tower = [...L, ...Q.slice().reverse()]; block(tower, sd); solids.at(-1).mill = true; D("key", L, false, sd); D("key", Q, false, sd);
+    const s = -Math.sign(Lsc[0]) || 1, tg = 0.42, dw = 0.95 * sc, dh = 3.4 * sc, door = [[px - dw, gy + 0.5], [px - dw, gy - dh * 0.7], [px - dw * 0.6, gy - dh * 0.93], [px, gy - dh], [px + dw * 0.6, gy - dh * 0.93], [px + dw, gy - dh * 0.7], [px + dw, gy + 0.5]]; block(door, sd + 0.01); D("key", door, false, sd + 0.01); for (const u of [-0.35, 0.35]) D("shade", [[px + dw * u, gy], [px + dw * u, gy - dh * 0.8]], false, sd + 0.01);
+    for (const [t, u] of [[0.6, -0.12], [0.8, 0.1]]) { const x = px + u * hwAt(t), y = Y(t), a = 0.62 * sc, b = 0.95 * sc, win = [[x - a, y + b], [x - a, y - b], [x + a, y - b], [x + a, y + b]]; block(win, sd + 0.01); D("key", win, true, sd + 0.01); D("shade", [[x, y - b], [x, y + b]], false, sd + 0.01); D("shade", [[x - a, y], [x + a, y]], false, sd + 0.01); }
+    const step = Math.max(1.05, pitch * 1.25) / H; let n = 0; for (let t = step; t < 0.985; t += step, n++) { if (Math.abs(t - tg) < 0.03) continue; const w = 0.62 * (0.75 + 0.5 * sr()) * (n % 2 ? 0.72 : 1); D("shade", s > 0 ? band(t, 1 - 2 * w * 0.62, 1) : band(t, -1, -1 + 2 * w * 0.62), false, sd); if (sr() < 0.3) { const a = -s * (0.25 + 0.5 * sr()); D("shade", band(t, a, a + 0.24), false, sd); } }
+    { const g = hwAt(tg) + 1.7 * sc, y = Y(tg), deck = [[px - g, y - 0.35 * sc], [px + g, y - 0.35 * sc], [px + g, y + 0.35 * sc], [px - g, y + 0.35 * sc]]; block(deck, sd + 0.02); D("key", deck, true, sd + 0.02); const top = y - 1.9 * sc; D("key", [[px - g, top], [px + g, top]], false, sd + 0.02); const m = 9; for (let i = 0; i <= m; i++) { const x = px - g + 2 * g * i / m; D("shade", [[x, y - 0.35 * sc], [x, top]], false, sd + 0.02); } for (const q of [-1, 1]) D("key", [[px + q * g * 0.92, y + 0.35 * sc], [px + q * hwAt(tg - 0.09), Y(tg - 0.09)]], false, sd + 0.02); }
+    const yt = Y(1), cw = wt * 1.22, ch = 3.1 * sc, cap = Array.from({ length: 21 }, (_, i) => { const a = Math.PI * i / 20; return [px - cw * Math.cos(a) * (0.9 + 0.1 * Math.abs(Math.cos(a))), yt - ch * Math.pow(Math.sin(a), 0.72)]; }); block(cap, sd + 0.02); D("key", cap, false, sd + 0.02); D("key", [cap[0], [px, yt + 0.4 * sc], cap[20]], false, sd + 0.02); D("key", [[px, yt - ch], [px, yt - ch - 1.1 * sc]], false, sd + 0.02);
+    for (const u of [0.25, 0.45, 0.62, 0.78]) D("shade", Array.from({ length: 8 }, (_, i) => { const a = i / 8 * 1.45; return [px + s * cw * u * Math.cos(a * 0.9), yt - 0.3 - ch * 0.92 * Math.sin(a) * Math.sqrt(1 - u * u * 0.6)]; }), false, sd + 0.02);
+    const hx = px, hy = yt - ch * 0.42, bl = 14.5 * sc, sw = 2.3 * sc; for (let b = 0; b < 4; b++) {
+      const a = rot + b * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), S = (r, w) => [hx + r * ca - w * sa, hy + r * sa + w * ca], r0 = 3.2 * sc, dd = sd + 0.04 + b * 0.001, fr = [S(r0, 0), S(bl, 0), S(bl, sw), S(r0, sw * 0.86)]; block(fr, dd); block([S(0.6, -0.3 * sc), S(bl + 0.4, -0.18 * sc), S(bl + 0.4, 0.18 * sc), S(0.6, 0.3 * sc)], dd + 0.0005);
+      D("key", fr, true, dd); D("key", [S(0.9 * sc, -0.3 * sc), S(bl + 0.4, -0.18 * sc), S(bl + 0.4, 0.18 * sc)], false, dd + 0.0005); D("shade", [S(r0, sw * 0.45), S(bl, sw * 0.52)], false, dd);
+      const m = Math.max(5, Math.round((bl - r0) / Math.max(1.25, 1.15 * sc))); for (let i = 1; i < m; i++) { const r = r0 + (bl - r0) * i / m; D("shade", [S(r, 0.2 * sc), S(r, sw)], false, dd); } }
+    const hub = circle(hx, hy, 0.95 * sc); block(hub, sd + 0.06); D("key", hub, true, sd + 0.06); D("key", circle(hx, hy, 0.35 * sc), true, sd + 0.06);
+    for (const q of [-1, 1]) for (let i = 0; i < 2; i++) tuft(px + q * (wb + (0.4 + i * 2.2) * sc), ridgeAt(kn, px + q * (wb + (0.4 + i * 2.2) * sc)), 0.6 * sc, sd + 0.03);
+  }
   wantD.forEach((dn, i) => {
     const px = zoneX(i);
-    if (dn === "fence") {
-      const len = (34 + 24 * rnd()) * sc, gap = 5 * sc, h = 3 * sc, tops = [], mids = [];
-      for (let x = px; x < Math.min(px + len, x1 - 3); x += gap) { const gy = ridgeAt(kn, x); detailDraw.push({ l: "key", p: [[x, gy + 0.3], [x, gy - h]], closed: false }); tops.push([x, gy - h]); mids.push([x, gy - h * 0.5]); }
-      if (tops.length > 1) { detailDraw.push({ l: "shade", p: tops, closed: false }); detailDraw.push({ l: "shade", p: mids, closed: false }); }
-      info.details.push("fence");
-    } else if (dn === "tree") {
-      const gy = ridgeAt(kn, px), ht = 9 * sc, cr = 4.6 * sc, cyc = gy - ht - cr * 0.8, ells = [];
-      for (let q = 0; q < 5; q++) { const a = q / 5 * 6.283 + rnd(), rr = q === 0 ? 0 : cr * 0.55 * (0.7 + 0.5 * rnd()); ells.push([px + rr * Math.cos(a), cyc + rr * Math.sin(a) * 0.8, cr * (0.62 + 0.3 * rnd()), cr * (0.62 + 0.3 * rnd())]); }
-      const can = blob("tree", ells, 1e9, TOP - 0.8, false); can.depth = nr + 1.2; solids.push(can);
-      detailDraw.push({ l: "key", can: true, canopy: can });
-      const base = cyc + cr * 0.55;
-      for (const dx of [-0.55, 0.55]) detailDraw.push({ l: "key", p: [[px + dx, gy + 0.3], [px + dx * 0.8, base]], closed: false, extra: (x, y) => !can.ins(x, y, 0) });
-      for (let t = pitch * 1.5; t < 2 * cr; t += pitch * 1.6) { const tt = t; detailDraw.push({ l: "shade", p: [[px - cr * 1.6 + tt * 1.6, cyc + cr * 1.4], [px - cr * 1.6 + tt * 1.6 + cr * 1.6, cyc - cr * 1.4]], closed: false, minLen: 0.8, extra: (x, y) => can.ins(x, y, 0.6) && (x - px) * 0.4 + (y - cyc) * 0.5 > -cr * 0.25 }); }
+    if (dn === "fence") { fenceRun(px, (40 + 26 * rnd()) * sc); info.details.push("fence"); }
+    else if (dn === "tree") {
+      for (let q = 0; q < 19; q++) rnd();
+      const H = (27 + 5 * sr()) * sc, k = sr(), sd = nr + 1.2, two = sr() < 0.45, x = clamp(px, x0 + 0.42 * H, x1 - 0.42 * H);
+      if (snowy) bareTree(x, ridgeAt(kn, x), H, sd); else if (k < 0.6) broadTree(x, ridgeAt(kn, x), H, sd, "round"); else if (k < 0.8) { pine(x, ridgeAt(kn, x), H, sd); pine(x + 0.3 * H, ridgeAt(kn, x + 0.3 * H), H * 0.72, sd + 0.02); } else { broadTree(x, ridgeAt(kn, x), H * 1.05, sd, "poplar"); broadTree(x + 0.3 * H, ridgeAt(kn, x + 0.3 * H), H * 0.86, sd + 0.05, "poplar"); }
+      if (two && k < 0.6) { const x2 = clamp(x + (sr() < 0.5 ? -1 : 1) * 0.62 * H, x0 + 6, x1 - 6); if (snowy) bareTree(x2, ridgeAt(kn, x2), H * 0.6, sd - 0.05); else broadTree(x2, ridgeAt(kn, x2), H * 0.58, sd - 0.05, "round"); }
       info.details.push("tree");
-    } else {
-      const gy = ridgeAt(kn, px), h = 16 * sc, hubx = px, huby = gy - h - 0.5 * sc, tw = [[px - 1.8 * sc, gy + 0.3], [px + 1.8 * sc, gy + 0.3], [px + 0.9 * sc, gy - h], [px - 0.9 * sc, gy - h]];
-      const bb = ps => [Math.min(...ps.map(p => p[0])), Math.max(...ps.map(p => p[0])), Math.min(...ps.map(p => p[1])), Math.max(...ps.map(p => p[1]))];
-      const [tx0, tx1, ty0, ty1] = bb(tw); solids.push({ depth: nr + 1.2, bx0: tx0, bx1: tx1, by0: ty0, by1: ty1, ins: (x, y) => pip(tw, x, y) });
-      detailDraw.push({ l: "key", p: tw, closed: true, sd: nr + 1.2 });
-      const rot = rnd() * 6.283, bl = 10 * sc, bw = 0.85 * sc;
-      for (let b = 0; b < 4; b++) {
-        const a = rot + b * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), lp = (r, w) => [hubx + r * ca - w * sa, huby + r * sa + w * ca];
-        const poly = [lp(1.4 * sc, -bw), lp(bl, -bw), lp(bl, bw), lp(1.4 * sc, bw)], [bx0, bx1, by0, by1] = bb(poly);
-        solids.push({ depth: nr + 1.4, bx0, bx1, by0, by1, ins: (x, y) => pip(poly, x, y) });
-        detailDraw.push({ l: "key", p: poly, closed: true, sd: nr + 1.4 });
-        for (let r = 2.6 * sc; r < bl - 0.5; r += 1.7 * sc) detailDraw.push({ l: "shade", p: [lp(r, -bw), lp(r, bw)], closed: false, sd: nr + 1.4, minLen: 0.3 });
-      }
-      detailDraw.push({ l: "key", p: circle(hubx, huby, 0.9 * sc), closed: true, sd: nr + 1.4 });
-      info.details.push("windmill");
-    }
+    } else { windmill(clamp(px, x0 + 15 * sc, x1 - 15 * sc), rnd() * 6.283); info.details.push("windmill"); }
   });
+  if (wantD.length) {
+    if (nr > 1 && !snowy) for (let i = 0, n = 1 + Math.floor(sr() * 3); i < n; i++) copse(nr - 2, x0 + Wd * (0.06 + 0.88 * sr()), (9 + 9 * sr()) * sc);
+    if (o.groundhatch !== "none") for (let i = 0, n = Math.round(Wd / (snowy ? 26 : 9)); i < n; i++) { const x = x0 + 4 + (Wd - 8) * sr(), d = sr(), gy = ridgeAt(kn, x), y = gy + d * d * (y1 - gy - 3); if (y < y1 - 2 && !(d < 0.45 && solids.some(s => s.mill && x > s.bx0 - 2 && x < s.bx1 + 2))) tuft(x, y, (0.6 + 0.85 * d * d) * sc, nr + 1.15); }
+  }
 
-  const target = { key: R.key, shade: R.shade, colour: R.colour };
+  const target = { heavy: R.heavy, key: R.key, shade: R.shade, colour: R.colour };
 
-  for (const c of all) for (const d of c.draw) { const out = []; put(out, d.p, d.closed, c.depth, -1, -1, d.extra, d.minLen); for (const t of out) target[d.l].push(t); }
+  for (const c of all) for (const d of c.draw) { if (LN && d.l === "key") { ink(d.p, d.closed, d.w || { weight: (x, y, nx, ny) => 0.5 + 0.12 * Math.sin(x * 0.11 + y) }, c.depth, -1, -1, d.extra, d.minLen); continue; } const out = []; put(out, d.p, d.closed, c.depth, -1, -1, d.extra, d.minLen); for (const t of out) target[d.l].push(t); }
 
   if (orbKind === "rings" || orbKind === "rays") {
     info.sun = orbKind; const nR = 3 + Math.floor(rnd() * 3), gp = Math.max(1.7, pitch * 2.2); let rOut = 0;
@@ -772,11 +1044,22 @@ function sky(o, R, B, rnd, nz) {
     }
   }
   const fogWipe = (x, y) => { if (!fogDraw.length) return false; const r0 = Math.round(y * 2); for (let dr = -2; dr <= 2; dr++) for (const [a, b, yy] of fogRows.get(r0 + dr) || []) if (x >= a && x <= b && Math.abs(y - yy) < 1.0) return true; return false; };
+  function wrapHill(k) {
+    const near = k === nr - 1, fk = nr > 1 ? k / (nr - 1) : 1, sd = sx < (x0 + x1) / 2 ? 1 : -1, T = near ? 46 * sc : (13 + 7 * fk) * sc, down = o.groundhatch === "hatch";
+    const slope = (x, r) => (ridgeAt(k, x + r) - ridgeAt(k, x - r)) / (2 * r), form = { box: [x0, Math.max(y0, Math.min(...rid[k])), x1, y1], at(x, y) {
+      const g = y - ridgeAt(k, x); if (g < 0.8 || g > T) return null; const u = g / T, s = slope(x, 5), bend = s * 2.6 * (1 - u) + 0.5 * (nz.n2(x * 0.03 + k * 9, y * 0.05) - 0.5);
+      return { n: [0, 0, 1], a: [1, 0, 0], d: down ? [bend + 0.12 * sd, 1] : [1, slope(x, 3) * (1 - 0.6 * u) + 0.35 * (nz.n2(x * 0.03 + 5, y * 0.04 + k) - 0.5)] }; } };
+    const tone = (x, y) => { const g = y - ridgeAt(k, x), u = g / T, s = slope(x, 16); return clamp(0.52 + 0.12 * fk + 1.3 * s * sd + 0.3 * Math.exp(-g / 5) - 0.36 * u + 0.5 * (nz.fbm((x + g * 0.9 * sd) * 0.021 + k * 7.3 + o.seed * 0.37, y * 0.03 + 0.4, 3) - 0.5), 0, 1); };
+    for (const p of LINE.hatch(form, { tone, pitch: pitch * (near ? 1.15 : 1.7 - 0.5 * fk), cut: 0.3, open: 2.6, ragged: 0.5, minLen: down ? 2.2 : 4, maxLen: down ? 26 : 60, step: 0.5, seed: o.seed + k * 7,
+      keep: (x, y) => x > x0 && x < x1 && y < y1 - 1.5 && y < fogTop[k] - 0.3 && !fogWipe(x, y) && (near || curtainKeep(x, y)) })) put(R.shade, p, false, 99, 2 + k + 0.1, -1, null, 1.4);
+  }
   for (let k = 0; k < nr; k++) {
     const pts = []; for (let x = x0; x <= x1 + 1e-9; x += 0.5) pts.push([x, ridgeAt(k, x)]);
     const fk0 = nr > 1 ? k / (nr - 1) : 1, fade = o.fog > 0 && k < nr - 1;
-    put(R.key, pts, false, 99, 2 + k, -1, fade ? (x => ((x - x0 + k * 5) % 14) / 14 < 1 - 0.55 * o.fog * (1 - 0.7 * fk0)) : null, fade ? 1.5 : 0.5);
+    if (LN && !fade) ink(pts, false, { weight: (x, y, nx, ny) => LINE.away(sunL(), 0.5 + 0.24 * fk0, 0.42)(x, y, nx * 3, ny) + 0.34 * -ny, side: -1, breaks: -1, wobble: 0.3, minRun: 5, seed: k * 13 + o.seed }, 99, 2 + k, -1, null, 0.5);
+    else put(R.key, pts, false, 99, 2 + k, -1, fade ? (x => ((x - x0 + k * 5) % 14) / 14 < 1 - 0.55 * o.fog * (1 - 0.7 * fk0)) : null, fade ? 1.5 : 0.5);
     if (fade) continue;
+    if (LN && o.groundhatch !== "none") { wrapHill(k); continue; }
     if (o.groundhatch === "contour") {
       const near = k === nr - 1, fk = nr > 1 ? k / (nr - 1) : 1, mk = near ? 1 : 3.0 - 1.2 * fk, Tmax = near ? 60 : 8 + 6 * fk, Tx = x => near ? (y1 - 2 - ridgeAt(k, x)) : Tmax; let d = pitch * 1.2 * mk, j = 0;
       while (d < Tmax) {
@@ -795,7 +1078,8 @@ function sky(o, R, B, rnd, nz) {
   }
 
   for (const d of detailDraw) {
-    if (d.can) { for (const dr of d.canopy.draw) { const out = []; put(out, dr.p, dr.closed, 99, TOP, -1, dr.extra, dr.minLen); for (const t of out) R.key.push(t); } continue; }
+    if (d.can) { for (const dr of d.canopy.draw) { if (LN) { if (dr.l === "key") ink(dr.p, dr.closed, dr.w, 99, TOP, -1, dr.extra, dr.minLen); continue; } const out = []; put(out, dr.p, dr.closed, 99, TOP, -1, dr.extra, dr.minLen); for (const t of out) R.key.push(t); } continue; }
+    if (d.w) { ink(d.p, d.closed, d.w, 99, d.sd !== undefined ? d.sd : TOP, -1, d.extra, d.minLen); continue; }
     const out = []; put(out, d.p, d.closed, 99, d.sd !== undefined ? d.sd : TOP, -1, d.extra, d.minLen); for (const t of out) target[d.l].push(t);
   }
 
@@ -1065,12 +1349,12 @@ function chart(o, R, B, rnd, nz) {
 
 function build(o) {
   const t0 = performance.now(), [W, H] = o.page.split("x").map(Number), m = Math.max(4, o.margin), B = { x0: m, x1: W - m, y0: m, y1: H - m };
-  const rnd = mulberry32(o.seed * 7919 + 13), nz = makeNoise(o.seed * 131 + 7), R = { W, H, o, key: [], shade: [], colour: [], gates: [] };
+  const rnd = mulberry32(o.seed * 7919 + 13), nz = makeNoise(o.seed * 131 + 7), R = { W, H, o, heavy: [], key: [], shade: [], colour: [], gates: [] };
   if (o.view === "chart") chart(o, R, B, rnd, nz); else sky(o, R, B, rnd, nz);
   if (o.frame === "on") R.key.push([[[B.x0, B.y0], [B.x1, B.y0], [B.x1, B.y1], [B.x0, B.y1]], true]);
-  for (const L of ["key", "shade", "colour"]) R[L] = order(R[L].filter(([p, c]) => p.length > 1 && p.every(q => Number.isFinite(q[0]) && Number.isFinite(q[1])) && plen(p, c) >= 0.3));
+  for (const L of ["heavy", "key", "shade", "colour"]) R[L] = order(R[L].filter(([p, c]) => p.length > 1 && p.every(q => Number.isFinite(q[0]) && Number.isFinite(q[1])) && plen(p, c) >= 0.3));
   R.ms = performance.now() - t0;
-  const tot = ["key", "shade", "colour"].reduce((a, L) => a + R[L].reduce((s, [p, c]) => s + plen(p, c), 0), 0) / 1000, pts = ["key", "shade", "colour"].reduce((a, L) => a + R[L].reduce((s, [p]) => s + p.length, 0), 0);
+  const tot = ["heavy", "key", "shade", "colour"].reduce((a, L) => a + R[L].reduce((s, [p, c]) => s + plen(p, c), 0), 0) / 1000, pts = ["heavy", "key", "shade", "colour"].reduce((a, L) => a + R[L].reduce((s, [p]) => s + p.length, 0), 0);
   R.gates.unshift(["build under 4000 ms", R.ms < 4000, `${R.ms.toFixed(0)} ms`], ["total pen length under 150 m", tot < 150, `${tot.toFixed(1)} m`], ["SVG under 3 MB (estimate)", pts * 16 < 3e6, `${(pts * 16 / 1024).toFixed(0)} KB from ${pts} points`]);
   return R;
 }
@@ -1080,20 +1364,20 @@ function draw(r) {
   cv.width = Math.round(r.W * k * devicePixelRatio); cv.height = Math.round(r.H * k * devicePixelRatio);
   cv.style.width = Math.round(r.W * k) + "px";
   const c = cv.getContext("2d"); c.setTransform(k * devicePixelRatio, 0, 0, k * devicePixelRatio, 0, 0);
-  c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineJoin = c.lineCap = "round";
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineJoin = c.lineCap = "round";
   const stroke = (paths, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const [p, cl] of paths) { p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); } c.stroke(); };
-  stroke(r.shade, "#6b6356", 0.3); stroke(r.colour, PEN_COLOUR, 0.3); stroke(r.key, "#26200f", 0.4);
+  stroke(r.shade, "#6b6356", 0.3); stroke(r.colour, PEN_COLOUR, 0.3); stroke(r.key, "#26200f", 0.4); stroke(r.heavy, "#26200f", 0.6);
   const len = ps => ps.reduce((a, [p, cl]) => a + plen(p, cl), 0) / 1000, i = r.info;
   const head = r.o.view === "chart"
     ? `chart: <b>${i.highs}</b> highs, <b>${i.lows}</b> lows, <b>${i.isobars}</b> isobars every ${r.o.isostep} hPa, ${i.labels} numbers, ${i.fronts} fronts, ${i.barbs} barbs`
     : `sky (${r.o.weather}): clouds ${Object.entries(i.kinds).filter(([, v]) => v).map(([k2, v]) => k2 + " " + v).join(", ") || "none"} · rain ${i.rain} · flakes ${i.flakes} · hail ${i.hail} · bolts ${i.bolts} · sun ${i.sun}${i.bow ? " · rainbow" : ""}${i.details.length ? " · " + i.details.join(", ") : ""}`;
   $("stats").innerHTML = head + ` · ${r.ms.toFixed(0)} ms<br>`
-    + `0.4 key: <b>${len(r.key).toFixed(1)} m</b>, ${r.key.length} paths · 0.3 shade: <b>${len(r.shade).toFixed(1)} m</b>, ${r.shade.length} paths` + (r.colour.length ? ` · colour: <b>${len(r.colour).toFixed(1)} m</b>, ${r.colour.length} paths` : "") + "<br>"
+    + (r.heavy.length ? `0.6 heavy: <b>${len(r.heavy).toFixed(1)} m</b>, ${r.heavy.length} paths · ` : "") + `0.4 key: <b>${len(r.key).toFixed(1)} m</b>, ${r.key.length} paths · 0.3 shade: <b>${len(r.shade).toFixed(1)} m</b>, ${r.shade.length} paths` + (r.colour.length ? ` · colour: <b>${len(r.colour).toFixed(1)} m</b>, ${r.colour.length} paths` : "") + "<br>"
     + r.gates.map(([n, ok, v]) => `<span class="${ok ? "pass" : "fail"}">${ok ? "pass" : "FAIL"}</span> ${n}: ${v}`).join("<br>");
 }
 
 const PEN_COLOUR = "2f62b5";
-const penLayers = r => [{ name: "key", colour: "000000", w: 0.4, paths: r.key }, { name: "shade", colour: "555555", w: 0.3, paths: r.shade }, { name: "colour", colour: PEN_COLOUR, w: 0.3, paths: r.colour }].filter(L => L.paths.length);
+const penLayers = r => [{ name: "heavy", colour: "000000", w: 0.6, paths: r.heavy }, { name: "key", colour: "000000", w: 0.4, paths: r.key }, { name: "shade", colour: "555555", w: 0.3, paths: r.shade }, { name: "colour", colour: PEN_COLOUR, w: 0.3, paths: r.colour }].filter(L => L.paths.length);
 const cornerTicks = (W, H, a = 3, e = 1) => [[[e, e + a], [e, e], [e + a, e]], [[W - e - a, e], [W - e, e], [W - e, e + a]], [[W - e, H - e - a], [W - e, H - e], [W - e - a, H - e]], [[e + a, H - e], [e, H - e], [e, H - e - a]]].map(p => [p, false]);
 function toSVG(r, only = null, ticks = false) {
   const f = v => v.toFixed(3), group = L => `<g id="pen-${L.name}" stroke="#${L.colour}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round">\n`

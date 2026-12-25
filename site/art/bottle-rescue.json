@@ -32,6 +32,7 @@
     "stopper": "auto",
     "tag": "none",
     "weight": "2",
+    "starshape": "sparkle",
     "backdrop": "stars",
     "look": "ink",
     "liqcol": "3fa34d",
@@ -39,7 +40,7 @@
     "page": "190x250",
     "ticks": "split"
   },
-  "sourceHash": "c8d98200158664529587c6e8f5fb42ef217a0a3232d59660fd758f066a4fd404",
+  "sourceHash": "42aa13386c976ab18edde804ed02efbf1bf4305e1081dee78740ae407176b660",
   "svg": "site/art/bottle-rescue.svg",
   "image": "site/art/bottle-rescue.webp",
   "page": "190x250",

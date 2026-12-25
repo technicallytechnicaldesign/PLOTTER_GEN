@@ -37,9 +37,10 @@
     "pen": "2f9e44",
     "page": "190x250",
     "caption": "on",
-    "ticks": "split"
+    "ticks": "split",
+    "custom": ""
   },
-  "sourceHash": "dbf028969ba16b016392d7eca4ceebf2ac2ef84978c93a7a9aa4ad7b6fa3be98",
+  "sourceHash": "fc922b15cef77581dedae8d6fd43e466bb1cd3554b464322c6ed3b93155540a2",
   "svg": "site/art/dumb-dumb.svg",
   "image": "site/art/dumb-dumb.webp",
   "page": "190x250",

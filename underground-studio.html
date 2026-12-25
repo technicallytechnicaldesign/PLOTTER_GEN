@@ -103,6 +103,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -304,13 +336,26 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 </head>
 <body>
 <header>
   <h1>Underground studio</h1>
-  <p class="sub">A cut-away slice of the earth, like a plate from an old natural history book: grass, flowers, mushrooms and a tree above the ground line, and below it soil layers, stones, roots that bend around them, a web of mycelium, burrows, worms, a fossil and a lost key. Export a millimetre SVG with two or three pen layers for Design Space.</p>
+  <p class="sub">A cut-away slice of the earth, like a plate from an old natural history book: grass, flowers, mushrooms and a tree above the ground line, and below it soil layers, stones, roots that bend around them, a web of mycelium, burrows, worms, a fossil and a lost key. Export a millimetre SVG with three or four pen layers for Design Space.</p>
 </header>
 <div class="wrap">
 <aside>
@@ -356,10 +401,11 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   <fieldset><legend>Paper and pens</legend>
     <label>Page <select id="page"><option value="190x250">190 x 250 (A4 / Letter safe)</option><option value="250x190">250 x 190 landscape</option><option value="280x280">280 x 280 (12 x 12 mat)</option></select></label>
     <label>Margin (mm) <output id="o-margin"></output><input type="range" id="margin" min="6" max="30" step="1" value="10"></label>
+    <label>Line <select id="lines"><option value="plain">plain: one weight</option><option value="drawn">drawn: swells, breaks, wraps the form</option></select></label>
     <label>Corner ticks <select id="ticks"><option value="split">in split files only</option><option value="on">in every file</option><option value="off">never</option></select></label>
     <div class="row"><button class="go" id="export">Export SVG (all layers)</button><button id="split">Export each pen separately</button></div>
     <div class="row"><button id="loadbtn">Load settings from an SVG</button><input type="file" id="loadsvg" accept=".svg,image/svg+xml" hidden></div>
-    <p class="hint">Split export saves one SVG per pen (key line, shade, colour), numbered in plotting order. Every file carries the same four corner ticks so Design Space sizes them identically: place each file at the same spot on the mat, swap pens between runs, and leave the paper on the mat.</p>
+    <p class="hint">Split export saves one SVG per pen (heavy, key line, shade, colour), numbered in plotting order. The drawn line uses three black pens: 0.6 heavy, 0.4 key and 0.3 shade. Every file carries the same four corner ticks so Design Space sizes them identically: place each file at the same spot on the mat, swap pens between runs, and leave the paper on the mat.</p>
   </fieldset>
 </aside>
 <main>
@@ -509,11 +555,99 @@ function poisson(x0, y0, x1, y1, r, ok, rnd, tries) {
 const polysClash = (A, B) => A.some(([x, y]) => inPoly(B, x, y)) || B.some(([x, y]) => inPoly(A, x, y));
 
 const $ = id => document.getElementById(id);
-const IDS = ["seed", "cut", "cores", "ground", "layers", "pinch", "tree", "treesize", "foliage", "grass", "flowers", "mush", "mushspread", "stones", "stonesize", "roots", "myc", "colourpen", "worms", "burrow", "ants", "fossil", "treasure", "water", "pitch", "page", "margin"];
+const IDS = ["lines", "seed", "cut", "cores", "ground", "layers", "pinch", "tree", "treesize", "foliage", "grass", "flowers", "mush", "mushspread", "stones", "stonesize", "roots", "myc", "colourpen", "worms", "burrow", "ants", "fossil", "treasure", "water", "pitch", "page", "margin"];
 const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +$(k).value : $(k).value]));
 let last = null;
 
+const LINE = (() => {
+  const PENS = { heavy: 0.6, key: 0.4, shade: 0.3 }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sm = t => t * t * (3 - 2 * t);
+  const hash = (a, b = 0) => { let n = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const noise = (t, seed) => { const i = Math.floor(t), f = sm(t - i); return hash(i, seed) * (1 - f) + hash(i + 1, seed) * f; };
+  const unit = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
+  const light = (x, y, z = 0.5) => unit([x, y, z]);
+
+  function walk(p, closed, step) {
+    const src = closed ? [...p, p[0]] : p, q = [src[0].slice(0, 2)]; let left = step;
+    for (let i = 1; i < src.length; i++) {
+      const [ax, ay] = src[i - 1], [bx, by] = src[i], L = Math.hypot(bx - ax, by - ay); let at = left;
+      while (at <= L) { q.push([ax + (bx - ax) * at / L, ay + (by - ay) * at / L]); at += step; }
+      left = at - L;
+    }
+    if (closed) { if (q.length > 3 && Math.hypot(q.at(-1)[0] - q[0][0], q.at(-1)[1] - q[0][1]) < step * 0.5) q.pop(); } else q.push(src.at(-1).slice(0, 2));
+    const n = q.length, nrm = q.map((_, i) => { const a = closed ? q[(i + n - 2) % n] : q[Math.max(0, i - 2)], b = closed ? q[(i + 2) % n] : q[Math.min(n - 1, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
+    return { q, nrm };
+  }
+  const area = p => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return s / 2; };
+
+  function contour(p, closed, o = {}) {
+    const { weight = () => 0.5, seed = 1, breaks = 0.1, wobble = 0.16, swell = 0.42, heavyAt = 0.68, keyAt = 0.4, minRun = 2.2, ring = closed } = o;
+    if (p.length < 2) return [];
+    const step = 0.4, { q, nrm } = walk(p, closed, step), n = q.length, out = []; if (n < 3) return [{ pen: "key", p: q, closed: false }];
+    const flip = ring && area(p) < 0 ? -1 : 1, raw = q.map(([x, y], i) => clamp(weight(x, y, nrm[i][0] * flip, nrm[i][1] * flip, i / (n - 1)), 0, 1) + wobble * (noise(closed ? 40 + 3 * Math.cos(6.2832 * i / n) * n * step / 40 + 3 * Math.sin(6.2832 * i / n) * n * step / 55 : i * step / 7, seed) * 2 - 1));
+    const idx = i => closed ? (i + n) % n : clamp(i, 0, n - 1), w = raw.map((_, i) => { let s = 0; for (let k = -3; k <= 3; k++) s += raw[idx(i + k)]; return s / 7; });
+    const cls = w.map(v => v < breaks ? 0 : v < keyAt ? 1 : v < heavyAt ? 2 : 3);
+    const cut = () => { const r = []; let s = 0; if (closed) { while (s < n && cls[s] === cls[(s + n - 1) % n]) s++; if (s === n) return [[0, n, cls[0]]]; } for (let k = 0; k < n;) { const c = cls[idx(s + k)]; let e = k; while (e < n && cls[idx(s + e)] === c) e++; r.push([s + k, e - k, c]); k = e; } return r; };
+    for (let pass = 0; pass < 4; pass++) {
+      const r = cut(); if (r.length < 2) break; let hit = false;
+      r.forEach(([s, len], i) => { if (hit || len * step >= minRun) return; const a = r[i - 1] || (closed && r.at(-1)), b = r[i + 1] || (closed && r[0]), to = !a ? b : !b ? a : a[1] >= b[1] ? a : b; for (let k = 0; k < len; k++) cls[idx(s + k)] = to[2]; hit = true; });
+      if (!hit) break; pass--; if (r.length < 3) break;
+    }
+    const names = [null, "shade", "key", "heavy"], rs = cut();
+    if (rs.length === 1 && closed) { if (rs[0][2]) out.push({ pen: names[rs[0][2]], p: q, closed: true }); }
+    else for (const [s, len, c] of rs) { if (!c) continue; const a = cls[idx(s - 1)] && cls[idx(s - 1)] < c ? 1 : 0, b = cls[idx(s + len)] ? 1 : 0, r = []; for (let k = -a; k < len + b; k++) { const v = q[idx(s + k)]; if (r.at(-1) !== v) r.push(v); } if (r.length > 1) out.push({ pen: names[c], p: r, closed: false }); }
+    if (swell > 0) for (const [s, len, c] of rs) {
+      if (c !== 3 || len * step < 4) continue; const whole = closed && len === n, r = [];
+      for (let k = 0; k < len; k++) { const i = idx(s + k), e = whole ? 1 : sm(clamp(Math.min(k, len - 1 - k) * step / Math.min(6, len * step / 2), 0, 1)), d = swell * e * clamp(0.45 + (w[i] - heavyAt) * 3, 0.35, 1), sd = o.side || -flip; r.push([q[i][0] + nrm[i][0] * sd * d, q[i][1] + nrm[i][1] * sd * d]); }
+      out.push({ pen: "heavy", p: r, closed: whole });
+    }
+    return out;
+  }
+  const away = (L, bias = 0.5, k = 0.55) => (x, y, nx, ny) => { const l = Math.hypot(L[0], L[1]) || 1; return bias - k * (nx * L[0] + ny * L[1]) / l; };
+
+  const tilt = (ang, up = 0.55) => unit([Math.cos(ang), Math.sin(ang), up]);
+  const ball = (cx, cy, rx, ry, rot = 0, o = {}) => {
+    const c = Math.cos(rot), s = Math.sin(rot), a = o.axis || tilt(-1.1);
+    return { box: [cx - Math.max(rx, ry), cy - Math.max(rx, ry), cx + Math.max(rx, ry), cy + Math.max(rx, ry)], at(x, y) { const dx = x - cx, dy = y - cy, u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry, d = u * u + v * v; if (d >= 1) return null; const nu = u / rx, nv = v / ry; return { n: unit([(nu * c - nv * s), (nu * s + nv * c), Math.sqrt(1 - d) / Math.min(rx, ry)]), a, id: o.id || 0 }; } };
+  };
+  const tube = (c, hw, o = {}) => {
+    const W = i => typeof hw === "number" ? hw : hw[i], m = Math.max(...c.map((_, i) => W(i))), xs = c.map(p => p[0]), ys = c.map(p => p[1]), up = o.up || 0.5;
+    return { box: [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m], at(x, y) {
+      let bd = 1e9, bi = 0, bt = 0; for (let i = 0; i + 1 < c.length; i++) { const ex = c[i + 1][0] - c[i][0], ey = c[i + 1][1] - c[i][1], t = clamp(((x - c[i][0]) * ex + (y - c[i][1]) * ey) / (ex * ex + ey * ey || 1), 0, 1), d = Math.hypot(x - c[i][0] - ex * t, y - c[i][1] - ey * t); if (d < bd) { bd = d; bi = i; bt = t; } }
+      const h = W(bi) * (1 - bt) + W(bi + 1) * bt; if (bd >= h) return null;
+      const [tx, ty] = unit([c[bi + 1][0] - c[bi][0], c[bi + 1][1] - c[bi][1]]), sd = (x - c[bi][0]) * -ty + (y - c[bi][1]) * tx, u = clamp(sd / h, -1, 1); return { n: [-ty * u, tx * u, Math.sqrt(1 - u * u)], a: unit([tx, ty, up]), id: o.id || 0 }; } };
+  };
+  const stack = forms => ({ box: [0, 1, 2, 3].map(k => Math[k < 2 ? "min" : "max"](...forms.map(f => f.box[k]))), at(x, y) { for (let i = 0; i < forms.length; i++) { const b = forms[i].box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; const h = forms[i].at(x, y); if (h) return { ...h, id: i + 1 }; } return null; } });
+  const shadeOf = (n, L) => clamp(0.5 - 0.62 * (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) + 0.14, 0, 1);
+
+  function hatch(form, o = {}) {
+    const { pitch = 0.8, L = light(-0.6, -0.7), seed = 1, cut = 0.36, keep = () => true, open = 1.4, minLen = 1.6, maxLen = 60, step = 0.35, ragged = 0.16, tone } = o, [x0, y0, x1, y1] = o.box || form.box;
+    const S = pitch * (1 + open), G = new Map(), K = (i, j) => i * 8192 + j, out = [], pts = [];
+    const probe = (x, y) => { const h = form.at(x, y); if (!h || !keep(x, y)) return null; const dark = tone ? tone(x, y, h) : shadeOf(h.n, L); let d = h.d; if (!d) { const [a, b, c] = h.n, [p, q, r] = h.a; d = [b * r - c * q, c * p - a * r]; } const l = Math.hypot(d[0], d[1]); return l < 1e-3 ? null : { dx: d[0] / l, dy: d[1] / l, dark, id: h.id || 0 }; };
+    const sep = dark => pitch * (1 + open * (1 - clamp((dark - cut) / (0.92 - cut), 0, 1)));
+    const clear = (x, y, r, own, k) => { const ci = Math.floor(x / S), cj = Math.floor(y / S); for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) for (const q of G.get(K(i, j)) || []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < r * r) return false; if (own) for (let i = 0; i < own.length; i++) if (Math.abs(i - k) * step > 3 * r && (own[i][0] - x) ** 2 + (own[i][1] - y) ** 2 < r * r) return false; return true; };
+    const trace = (sx, sy) => {
+      const h0 = probe(sx, sy); if (!h0 || h0.dark < cut || !clear(sx, sy, sep(h0.dark) * 0.98)) return null;
+      const lim = cut + ragged * hash(Math.round(sx * 50), Math.round(sy * 50) + seed); if (h0.dark < lim) return null; const half = [[], []];
+      for (const dir of [1, -1]) { let x = sx, y = sy, px = h0.dx * dir, py = h0.dy * dir; const H = half[dir > 0 ? 0 : 1];
+        const far = maxLen / 2 / step * (0.45 + 0.55 * hash(Math.round(sx * 70) + dir, Math.round(sy * 70)));
+        for (let k = 0; k < far; k++) {
+          const h = probe(x + px * step / 2, y + py * step / 2); if (!h || h.id !== h0.id) break; const sg = h.dx * px + h.dy * py < 0 ? -1 : 1; if (Math.abs(h.dx * px + h.dy * py) < 0.7) break;
+          px = h.dx * sg; py = h.dy * sg; const nx = x + px * step, ny = y + py * step, e = probe(nx, ny); if (!e || e.id !== h0.id || e.dark < lim || !clear(nx, ny, Math.max(pitch * 1.02, sep(e.dark) * 0.78), H, H.length)) break; H.push([nx, ny]); x = nx; y = ny;
+        } }
+      const p = [...half[1].reverse(), [sx, sy], ...half[0]]; return (p.length - 1) * step >= minLen ? p : null;
+    };
+    const lay = p => { out.push(p); for (const q of p) { const k = K(Math.floor(q[0] / S), Math.floor(q[1] / S)); (G.get(k) || G.set(k, []).get(k)).push(q); } pts.push(p); };
+    const grow = () => { while (pts.length) { const p = pts.shift(); for (let i = 1 + Math.floor(5 * hash(Math.round(p[0][0] * 90), Math.round(p[0][1] * 90))); i < p.length - 1; i += 5) { const h = probe(p[i][0], p[i][1]); if (!h) continue; const s = sep(h.dark) * 1.01; for (const d of [1, -1]) { const q = trace(p[i][0] - h.dy * s * d, p[i][1] + h.dx * s * d); if (q) lay(q); } } } };
+    const g = S * 0.8, seeds = []; for (let y = y0 + g / 2; y < y1; y += g) for (let x = x0 + g / 2; x < x1; x += g) seeds.push([x, y]);
+    seeds.map((s, i) => [hash(i, seed + 77), s]).sort((a, b) => a[0] - b[0]).forEach(([, s]) => { const p = trace(s[0], s[1]); if (p) { lay(p); grow(); } });
+    return out;
+  }
+  const penFor = dark => dark > 0.78 ? "heavy" : dark > 0.5 ? "key" : "shade";
+  return { PENS, light, away, contour, ball, tube, stack, shadeOf, hatch, tilt, penFor, noise, hash };
+})();
 function build(o) {
+  const LN = o.lines === "drawn", LT = LINE.light(-0.75, -0.7, 0.5), LW = LINE.away(LT), heavy = [], penOut = { heavy, key: null, shade: null };
+  const strokes = (p, c, w) => LINE.contour(p, c, { seed: Math.round(p[0][0] * 31 + p[0][1] * 17), weight: LW, ...w });
   const t0 = performance.now(), [W, H] = o.page.split("x").map(Number);
   const sc = Math.min(W, H) / 190, M = Math.max(o.margin, 6), pitch = Math.max(0.5, o.pitch), mono = o.cut === "monolith", core = o.cut === "core";
   const rndS = k => mulberry32(o.seed * 1009 + k * 7919 + 13);
@@ -563,28 +697,78 @@ function build(o) {
   const bg = (k, x) => at(bArr[Math.min(k, nL)], x);
   const key = [], shade = [], colour = [], notes = [];
   const myceOut = o.colourpen === "mycelium" ? colour : shade, waterOut = o.colourpen === "water" ? colour : shade;
+  penOut.key = key; penOut.shade = shade;
   const lifeOut = { key, shade };
 
+  let hill = null;
+  const sceneDraw = (layers, inside) => { const out = []; layers.forEach((l, i) => { const front = layers.slice(i + 1).flatMap(f => f.solids || []); for (const q of l.lines) { const d = densify(q.p, q.c, 0.25), t = []; runs(d, !!q.c, d.map(([x, y]) => (!inside || inside(x, y)) && !front.some(f => inPoly(f, x, y)) && !(q.not && q.not.some(f => inPoly(f, x, y)))), q.min || 0.35, t); for (const [p, c] of t) out.push({ p, c, pen: q.pen }); } }); return out; };
+  const hollowL = LINE.light(0.75, 0.7, 0.4), soft = (p, n = 2, c = false) => chaikin(p, n, c);
+  const wormIn = (c, hw) => { const w = c.map((_, i) => hw * Math.min(1, 0.45 + i * 0.12, 0.35 + (c.length - 1 - i) * 0.1)), poly = tubePoly(c, w), [L, R] = tubeSides(c, w), lines = [{ p: poly, c: true, pen: "key" }]; for (let i = 3; i < c.length - 2; i += 2) lines.push({ p: [L[i], [c[i][0] * 0.7 + c[i + 1][0] * 0.3, c[i][1] * 0.7 + c[i + 1][1] * 0.3], R[i]], c: false, pen: "shade", min: 0.2 }); return { solids: [poly], lines }; };
   if (o.burrow === "on") {
     const rb = rndS(4);
-    for (let att = 0; att < 60; att++) {
-      const side = rb() < 0.5 ? -1 : 1, xb = RX0 + (RX1 - RX0) * (0.25 + 0.5 * rb()), g = gY(xb), T = botY(xb) - g, yc = g + T * (0.15 + 0.1 * rb());
-      const rx = (8.5 + 2 * rb()) * sc, ry = (5.2 + 1.4 * rb()) * sc, xc = Math.min(RX1 - rx, Math.max(RX0 + rx, xb + side * (11 + 14 * rb()) * sc));
-      const cen = bez([xb, g - 2.2], [xb - side * 5 * sc, g + (yc - g) * 0.45], [xc + side * 3 * sc, yc - (yc - g) * 0.35], [xc, yc - ry * 0.2], 40);
-      const hw = 3.1 * sc, tub = tubePoly(cen, cen.map((_, i) => hw * (1 - 0.25 * i / 39)), false), [TL, TR] = tubeSides(cen, cen.map((_, i) => hw * (1 - 0.25 * i / 39)));
-      const cham = blob(xc, yc, rx, ry, (rb() - 0.5) * 0.3, rb, 24, 0.07);
+    for (let att = 0; att < 140; att++) {
+      const K = sc * (att < 60 ? 1 : att < 100 ? 0.78 : 0.55), side = rb() < 0.5 ? -1 : 1, xb = RX0 + (RX1 - RX0) * (0.25 + 0.5 * rb()), g = gY(xb), T = botY(xb) - g;
+      const rx = (24.5 + 2 * rb()) * K, ry = (14.2 + 1.2 * rb()) * K, yc = g + Math.max(ry + 9 * K, T * (0.17 + 0.09 * rb())), xc = Math.min(RX1 - rx, Math.max(RX0 + rx, xb + side * (19 + 12 * rb()) * K));
+      const cen = bez([xb, g - 2.2], [xb - side * 6 * K, g + (yc - g) * 0.45], [xc + side * 1 * K, yc - (yc - g) * 0.5], [xc - side * rx * 0.3, yc - ry * 0.45], 60), wav = mkNoise(o.seed * 41 + 5), lump = (i, s) => 0.5 * K * fbm(wav, i * 0.22 + s * 40, 3);
+      const wd = cen.map((_, i) => 4.1 * K * (1 + 0.28 * Math.pow(1 - i / 60, 6)) + lump(i, 1)), tub = tubePoly(cen, wd, false), [TL, TR] = tubeSides(cen, wd);
+      const cham = blob(xc, yc, rx, ry, (rb() - 0.5) * 0.16, rb, 80, 0.05).map(([x, y], i) => { const k = 1 + 0.035 * fbm(wav, i * 0.45 + 9, 3) * (i > 4 && i < 76 ? 1 : 0.3); return [xc + (x - xc) * k, yc + (y - yc) * (y > yc ? 0.94 : 1) * k]; });
       if (!okBox(cham, SXa + 2, SXb - 2) || !okBox(tub.filter(([, y]) => y > g + 1), SXa + 2, SXb - 2) || clash(cham) || clash(tub)) continue;
-      const mole = chaikin([[-8.6, 1.4], [-7.6, -0.2], [-6.2, -1.4], [-4.5, -2.0], [-2, -3.0], [1.5, -3.2], [4.3, -2.4], [6.1, -0.6], [6.4, 1.3], [5, 3.2], [2, 3.9], [-2, 4.0], [-4.5, 3.4], [-6.5, 2.8], [-8, 2.3]], 2, true);
-      const ms = 0.98 * sc, mx = xc + 0.6 * sc * (rb() < 0.5 ? -1 : 1) * 0.6, my = yc + 0.8 * sc, mp = place(mole, mx, my, 0, ms);
-      if (!mp.every(([x, y]) => inPoly(cham, x, y))) continue;
-      const fur = [], body = growPoly(mp, -0.5), a = 0.7, dx = Math.cos(a), dy = Math.sin(a), sp = Math.max(pitch * 1.5, 0.8);
-      for (let t = -8 * sc; t < 8 * sc; t += sp) { const cx0 = mx + 2 * sc, seg = []; for (let s = -7 * sc; s <= 7 * sc; s += 0.3) { const x = cx0 - dy * t + dx * s, y = my + dx * t + dy * s; seg.push([x, y]); } const ok = seg.map(([x, y]) => inPoly(body, x, y) && x > mx - 3.2 * sc); runs(seg, false, ok, 0.8, fur); }
-      const life = [{ p: mp, c: true, pen: "key" }, { p: place(chaikin([[-1.3, 3.6], [-1.3, 4.6], [-3.3, 4.7], [-3.6, 3.9]], 1, false), mx, my, 0, ms), c: false, pen: "key" }, { p: place([[-6.9, 0.3], [-6.4, 0.6], [-5.9, 0.3]], mx, my, 0, ms), c: false, pen: "key" }, ...fur.map(([p]) => ({ p, c: false, pen: "shade" }))];
+      const face = side, ms = 1.5 * K, floor = yc + ry * 0.94, mx = xc + side * 0.6 * K, my = floor - 8.7 * ms, at0 = pts => pts.map(([x, y]) => [mx + face * -x * -ms, my + y * ms]), rnd = rndS(44), layers = [];
+      const add = (lines, solids) => layers.push({ lines, solids: solids || [] }), S1 = (p, c = false, pen = "key", min) => ({ p, c, pen, min });
+      add(LINE.hatch(LINE.ball(xc, yc, rx * 1.06, ry * 1.08, 0, { axis: LINE.tilt(0.1, 0.75) }), { L: hollowL, pitch: Math.max(pitch * 1.5, 1.2), cut: 0.6, open: 1.1, ragged: 0.25, minLen: 1.6, maxLen: 6 * K, seed: o.seed + 3, keep: (x, y) => !inPoly(tub, x, y) && ((x - xc) / rx) ** 2 + ((y - yc) / ry) ** 2 > 0.62 && y < yc }).map(p => S1(p, false, "shade")));
+      { const hang = []; for (let i = 0; i < 3; i++) { const u = -0.75 + 1.6 * (i + rnd() * 0.7) / 3, x = xc + u * rx, y = yc - ry * Math.sqrt(1 - u * u) - 0.6; if (inPoly(tub, x, y + 2 * K)) continue; const l = (3 + 4.5 * rnd()) * K, p = [[x, y]]; let a = (rnd() - 0.5) * 0.5; for (let j = 1; j < 6; j++) { a += (rnd() - 0.5) * 0.8; p.push([p[j - 1][0] + Math.sin(a) * l / 5, p[j - 1][1] + Math.cos(a) * l / 5]); } hang.push(S1(soft(p), false, "shade")); const m = p[2 + Math.floor(rnd() * 2)], s = rnd() < 0.5 ? -1 : 1; hang.push(S1([m, [m[0] + s * 0.7 * K, m[1] + 0.9 * K], [m[0] + s * 0.9 * K, m[1] + 2 * K]], false, "shade")); } add(hang); }
+      const straw = (n, x0, x1, top, bot) => { const q = []; for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * rnd(), v = rnd(), y = top(x) + (bot - top(x)) * v, a = (rnd() - 0.5) * 0.9 + x * 0.035 * -1, l = 2.6 + 4 * rnd(), b = (rnd() - 0.5) * 1.2; q.push(S1(at0(soft([[x - Math.cos(a) * l / 2, y - Math.sin(a) * l / 2], [x - Math.sin(a) * b, y + Math.cos(a) * b], [x + Math.cos(a) * l / 2, y + Math.sin(a) * l / 2]], 2)), false, "shade")); } return q; };
+      const oldLeaf = (x, y, a, l) => { const e = [], f = []; for (let j = 0; j <= 14; j++) { const t = j / 14, w = l * 0.24 * Math.sin(Math.PI * Math.pow(t, 0.85)) * (1 + 0.3 * Math.sin(t * 19)); e.push([l * t, -w]); f.push([l * t, w]); } const P = at0(place([...e, ...f.reverse().slice(1, -1)], x, y, a, 1)), lines = [S1(P, true), S1(at0(place([[-l * 0.16, 0.1], [l * 0.5, 0.12], [l * 0.94, 0]], x, y, a, 1)), false, "key")]; for (const t of [0.28, 0.46, 0.64]) for (const s of [-1, 1]) lines.push(S1(at0(place([[l * t, 0], [l * (t + 0.12), s * l * 0.15]], x, y, a, 1)), false, "shade")); add(lines, [P]); };
+      add(straw(9, -15, 15, x => 3.4 - 0.02 * x * x * 0.9, 6.5));
+      const top0 = soft([[-9.3, 1.9], [-8.3, 0.1], [-6.6, -1.7], [-4.2, -3.5], [-0.8, -5], [3.2, -5.3], [7, -3.9], [9.6, -1.1], [10.5, 2]], 3), bot0 = soft([[-9.3, 1.9], [-8.4, 3.2], [-6.6, 4.1], [-3, 5.1], [2, 5.7], [7, 5.4], [9.6, 4.2], [10.5, 2]], 3), n0 = 120;
+      const furry = (p, s) => { const len = [0]; for (let i = 1; i < p.length; i++) len.push(len[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return Array.from({ length: n0 }, (_, i) => { const d = len.at(-1) * i / (n0 - 1); let j = 1; while (j < p.length - 1 && len[j] < d) j++; const f = (d - len[j - 1]) / (len[j] - len[j - 1] || 1), a = p[j - 1], b = p[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (d * 0.62 + 0.3 * Math.sin(d * 1.9)) % 1, w = (0.05 + 0.34 * u * u) * Math.min(1, d / 5); return [a[0] + (b[0] - a[0]) * f + s * (b[1] - a[1]) / l * w, a[1] + (b[1] - a[1]) * f - s * (b[0] - a[0]) / l * w]; }); };
+      const FT = furry(top0, 1), FB = furry(bot0, -1), body = [...FT, ...FB.slice().reverse()], bodyP = at0(body);
+      { const t = soft([[9.8, 0.6], [11.4, 0.1], [12.8, -0.9], [13.8, -2.2]], 2), w = t.map((_, i) => 0.62 * (1 - 0.6 * i / (t.length - 1))), P = tubePoly(t, w), hairs = []; for (let i = 2; i < t.length; i += 3) for (const s of [-1, 1]) hairs.push(S1(at0([[t[i][0], t[i][1] + s * w[i]], [t[i][0] + 0.8, t[i][1] + s * (w[i] + 0.55) - 0.5]]), false, "shade")); add([S1(at0(P), true), ...hairs], [at0(P)]); }
+      const fur = [S1(at0(FT), false), S1(at0(FB), false)], row = Math.max(0.92 / ms, 0.56); { const inner = growPoly(body, -0.3); let r = 0; for (let y = -5.4; y < 5.9; y += row, r++) for (let x = -9 + (r % 2) * 0.8; x < 10.6; x += 1.8) { const X = x + (rnd() - 0.5) * 0.9, Y = y + (rnd() - 0.5) * row * 0.8, u = X / 10.5, e = Math.pow(Math.max(0, 1 - ((X - 1.2) / 7) ** 2 - ((Y + 2.6) / 1.7) ** 2), 0.6), v = 0.66 + 0.05 * Y + 0.16 * u - 0.62 * e; if (rnd() > v * 0.85 || !inPoly(inner, X, Y)) continue; const a = Math.atan(-1.05 * u * Y / 4.6) + (rnd() - 0.5) * 0.3, l = 1.1 + 0.8 * rnd(), q = [[X, Y], [X + Math.cos(a) * l * 0.5, Y + Math.sin(a) * l * 0.5 - 0.1], [X + Math.cos(a) * l, Y + Math.sin(a) * l + 0.06]]; if (!inPoly(body, ...q[2])) continue; fur.push(S1(at0(q), false, v > 0.86 && rnd() < 0.6 ? "key" : "shade")); } }
+      add(fur, [bodyP]);
+      { const sn = soft([[-8.2, 0.7], [-10, 1.3], [-11.7, 1.75], [-12.7, 1.7], [-13.2, 2.25], [-12.8, 2.85], [-11.6, 2.95], [-9.9, 3.2], [-8, 3.3]], 2), P = at0([...sn, [-7.2, 2]]), ln = [S1(at0(sn)), S1(at0(soft([[-12.3, 1.72], [-12.05, 2.25], [-12.3, 2.9]], 2)), false, "shade"), S1(at0(ring(-12.85, 2.1, 0.17, 7)), true, "key", 0.1)]; for (const x of [-11.2, -10.5, -9.8]) ln.push(S1(at0(soft([[x, 3 + (x + 11) * 0.1], [x - 0.2, 2.65], [x - 0.1, 2.3]], 1)), false, "shade")); add(ln, [P]);
+        const wh = []; for (const [x, y, a, l] of [[-10.6, 2, -2.75, 3], [-10.3, 2.3, -3.02, 3.4], [-10.2, 2.6, 2.9, 3], [-10, 1.7, -2.4, 2.4], [-9.8, 2.8, 2.55, 2.4]]) wh.push(S1(at0(soft([[x, y], [x + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.5 - 0.15], [x + Math.cos(a) * l, y + Math.sin(a) * l + 0.35]], 2)), false, "shade")); add(wh); const eye = [[-8.15, 1], [-7.6, 1.35], [-6.95, 1.2]]; add([S1(at0(soft(eye, 2))), S1(at0([[-7.9, 1.2], [-8.15, 1.55]])), S1(at0([[-7.5, 1.38], [-7.6, 1.78]]))], [at0([[-8.4, 0.7], [-6.7, 0.7], [-6.7, 1.85], [-8.4, 1.85]])]); }
+      const heap = x => 4.5 - 0.35 * Math.sin(x * 1.3) - 0.012 * (x - 2) * (x - 2) * -1 * (x > 10 ? -0.6 : -0.4), top = Array.from({ length: 50 }, (_, i) => { const x = -4 + 20 * i / 49; return [x, x < 0 ? 5.6 - 0.27 * (x + 4) : heap(x)]; });
+      add([S1(at0(top), false, "shade"), ...straw(17, -3.5, 15, x => x < 0 ? 5.6 - 0.27 * (x + 4) : heap(x), 8.6), ...straw(5, -13, -4, () => 5.6, 8.4)], [at0([...top, [16, 12], [-4, 12]])]);
+      oldLeaf(1.2, 7, -0.16, 6.4);
+      { const cl = []; const palm = soft([[-3.6, 3], [-5, 2.9], [-6.6, 3.6], [-7.3, 4.8], [-6.6, 5.9], [-5, 6.2], [-3.7, 5.3]], 2, true); for (let i = 0; i < 5; i++) { const a = 2.62 + i * 0.29 - 0.55 + 0.35, b = [-5.5 + Math.cos(a) * 1.6, 4.6 + Math.sin(a) * 1.35], l = [1.9, 2.5, 2.7, 2.4, 1.7][i], w = 0.36, nx = -Math.sin(a), ny = Math.cos(a), P = at0(soft([[b[0] + nx * w, b[1] + ny * w], [b[0] + Math.cos(a) * l * 0.6 + nx * w * 0.9, b[1] + Math.sin(a) * l * 0.6 + ny * w * 0.9 + 0.1], [b[0] + Math.cos(a) * l, b[1] + Math.sin(a) * l + 0.35], [b[0] + Math.cos(a) * l * 0.6 - nx * w * 0.6, b[1] + Math.sin(a) * l * 0.6 - ny * w * 0.6 + 0.1], [b[0] - nx * w, b[1] - ny * w]], 2)); add([S1(P)], [P]); }
+        for (let i = 0; i < 4; i++) { const a = 2.62 + (i + 0.5) * 0.29 - 0.2; cl.push(S1(at0([[-5.5 + Math.cos(a) * 1.65, 4.6 + Math.sin(a) * 1.4], [-5.5 + Math.cos(a) * 0.8, 4.6 + Math.sin(a) * 0.65]]), false, "shade")); } for (let i = 0; i < 4; i++) cl.push(S1(at0([[-3.4 - 0.12 * i, 3.1 + i * 0.62], [-4.5 - 0.1 * i, 3.25 + i * 0.6]]), false, i % 2 ? "shade" : "key")); add([S1(at0(palm), true), ...cl], [at0(palm)]); }
+      const life = sceneDraw(layers, (x, y) => inPoly(cham, x, y));
+      for (const p of LINE.hatch(LINE.tube(cen, wd, { up: 0.55 }), { L: hollowL, pitch: Math.max(pitch * 2, 1.6), cut: 0.56, open: 1.2, ragged: 0.32, minLen: 0.9, seed: o.seed + 8, keep: (x, y) => inPoly(tub, x, y) && !inPoly(cham, x, y) && y > gY(x) + 0.6 })) life.push({ p, c: false, pen: "shade" });
       addHollow("burrow", cham, [{ p: cham, c: true, pen: "key" }], life);
       addHollow("tunnel", tub, [{ p: TL, c: false, pen: "key" }, { p: TR, c: false, pen: "key" }], []);
+      hill = { x: xb, L: Math.min(TL[2][0], TR[2][0]), R: Math.max(TL[2][0], TR[2][0]), K };
+      for (let t = 0; t < 12; t++) { const lx = 8.4 * K, ly = 5.8 * K, X = xc + side * (rx + (11 + 5 * rnd()) * K), Y = yc + (rnd() * 9 - 2) * K, gal = bez([xc + side * rx * 0.86, yc + 0.5 * K], [xc + side * (rx + 4 * K), yc - 2.5 * K], [X - side * 9 * K, Y - 2 * K], [X - side * lx * 0.7, Y], 30), gw = gal.map((_, i) => 1.75 * K + 0.6 * lump(i, 3)), gp = tubePoly(gal, gw, false), pot = blob(X, Y, lx, ly, 0, rnd, 40, 0.07), mine = [cham, tub];
+        const apart = P => !hollows.some(h => !mine.includes(h.poly) && polysClash(growPoly(P, 1.2), h.ip)); if (!okBox(pot, SXa + 2, SXb - 2) || !okBox(gp, SXa + 2, SXb - 2) || pot.some(([x, y]) => y < gY(x) + 5 * K || inPoly(tub, x, y)) || gp.some(([x, y]) => inPoly(tub, x, y)) || !apart(pot) || !apart(gp)) continue;
+        const [GL, GR] = tubeSides(gal, gw), W = []; 
+        for (let i = 0; i < 3; i++) { const c = [], ph = rnd() * 6, up = [-0.6, 1.1, 2.9][i] * K, a = 1.15 - 0.2 * i; for (let j = 0; j < 26; j++) { const u = j / 25; c.push([X + (-5.4 + 10.2 * u + [0.6, 0.2, 0.9][i]) * K, Y + up + a * K * Math.sin(u * (7 + i) + ph)]); } W.push(wormIn(c, 0.78 * K)); }
+        addHollow("larder", pot, [{ p: pot, c: true, pen: "key" }], sceneDraw(W, (x, y) => inPoly(pot, x, y))); addHollow("gallery", gp, [{ p: GL, c: false, pen: "key" }, { p: GR, c: false, pen: "key" }], []); break; }
       break;
     }
   }
+  const lostKey = (x, y, a, s) => {
+    const put = p => place(p, x, y, a, s), L = [], K1 = (p, c, pen = "key", not) => ({ p: put(p), c, pen, min: 0.25, not }), lobe = [Math.PI, Math.PI - 2.02, Math.PI + 2.02].map(t => [2.15 * Math.cos(t), 2.15 * Math.sin(t)]), O = lobe.map(([u, v]) => ring(u, v, 2.15, 30)), disc = O.map(put), box = (u0, u1, h) => { const r = Math.min(0.28, (u1 - u0) / 2); return soft([[u0, -h + r], [u0 + r, -h], [u1 - r, -h], [u1, -h + r], [u1, h - r], [u1 - r, h], [u0 + r, h], [u0, h - r]], 1, true); }, solid = (p, extra = []) => L.push({ lines: [K1(p, true), ...extra], solids: [put(p)] });
+    const cord = soft([[-2.3, 0.2], [-4.6, -0.8], [-6.2, 0.6], [-8, 1.7], [-9.6, 0.6], [-11.2, 1.2]], 3), cp = tubePoly(cord, 0.34), tw = []; for (let i = 2; i < cord.length - 1; i += 2) tw.push(K1([[cord[i][0] - 0.2, cord[i][1] - 0.26], [cord[i][0] + 0.2, cord[i][1] + 0.26]], false, "shade")); for (const d of [-0.5, 0, 0.5]) tw.push(K1([[-11.3, 1.2 + d * 0.4], [-12.3, 1.3 + d * 1.4]], false, "shade"));
+    const bit = [[14.2, 0.5], [14.2, 5], [15.35, 5], [15.35, 3.9], [15.95, 3.9], [15.95, 5], [17.2, 5], [17.2, 3.3], [16.5, 3.3], [16.5, 2.6], [18.3, 2.6], [18.3, 0.5]]; solid(bit, [K1([[14.75, 1.1], [14.75, 4.5]], false, "shade"), K1([[15.4, 1.1], [15.4, 3.2]], false, "shade"), K1([[17.5, 1.1], [17.5, 2.2]], false, "shade")]);
+    solid(box(5.6, 20.4, 0.78), [K1([[6.8, 0.18], [10.4, 0.2]], false, "shade"), K1([[11, 0.2], [18.6, 0.22]], false, "shade"), K1([[7.2, 0.48], [18.4, 0.5]], false, "shade")]); solid(box(18.9, 19.6, 1.06)); solid(box(12.6, 13.2, 1.06));
+    L.push({ lines: O.map((p, i) => K1(p, true, "key", disc.filter((_, j) => j !== i))), solids: disc });
+    L.push({ lines: lobe.flatMap(([u, v]) => { const k = 1.12, c = [u * k, v * k]; return [K1(ring(c[0], c[1], 1.12, 20), true), K1(Array.from({ length: 9 }, (_, i) => { const t = 0.15 + i * 0.2; return [c[0] + 1.52 * Math.cos(t), c[1] + 1.52 * Math.sin(t)]; }), false, "shade")]; }) });
+    L.push({ lines: [K1([[-0.75, 0], [0, -0.55], [0.75, 0], [0, 0.55]], true)] });
+    for (const [u0, u1, h] of [[2.9, 3.7, 1.15], [3.7, 4.6, 1.75], [4.6, 5.2, 1.2], [5.2, 6, 1.5]]) solid(box(u0, u1, h), [0.35, 0.65].map(f => K1([[u0 + 0.3, h * f], [u1 - 0.3, h * f]], false, "shade")));
+    L.push({ lines: [K1(cp, true, "key", [put(ring(-4.45, -0.6, 0.55, 12))]), ...tw], solids: [put(cp)] });
+    return { life: sceneDraw(L), polys: [put(ring(-0.4, 0, 4.9, 20)), put([[2, -1.9], [21, -1.9], [21, 2], [18.9, 3.2], [17.9, 5.7], [13.6, 5.7], [13.4, 2], [2, 2]]), tubePoly(cord.map(p => put([p])[0]), 0.95 * s), put([[-10.8, 0.2], [-12.9, -0.2], [-12.9, 2.8], [-10.8, 2.2]])] };
+  };
+  const lostCoin = (x, y, a, s) => { const put = p => place(p, x, y, a, s), q = []; q.push({ p: put(ring(0, 0, 3.7, 40)), c: true, pen: "key" }, { p: put(ring(0, 0, 3.1, 36)), c: true, pen: "shade" }, { p: put(ring(0, 0, 0.8, 16)), c: true, pen: "key" }); for (let i = 0; i < 30; i++) { const t = TAU * i / 30; q.push({ p: put([[3.25 * Math.cos(t), 3.25 * Math.sin(t)], [3.5 * Math.cos(t), 3.5 * Math.sin(t)]]), c: false, pen: "shade" }); } for (const m of [-1, 1]) { q.push({ p: put(Array.from({ length: 12 }, (_, i) => { const t = 1.45 - i * 0.2; return [m * 2.05 * Math.cos(t), 2.05 * Math.sin(t)]; })), c: false, pen: "key" }); for (let i = 1; i < 6; i++) { const t = 1.45 - i * 0.4; for (const d of [-1, 1]) q.push({ p: put(lens(m * 2.05 * Math.cos(t), 2.05 * Math.sin(t), m > 0 ? t - 1.57 + d * 0.6 : 4.71 - t - d * 0.6, 0.75, 0.17, 4)), c: true, pen: "shade" }); } } return { life: q, polys: [ring(x, y, 4.3 * s, 22)] }; };
+  const molehill = () => {
+    const { L, R, K } = hill, rh = rndS(45);
+    for (const s of [-1, 1]) {
+      const from = s < 0 ? L : R, w = (10 + 3 * rh()) * K, h = (5 + 1.5 * rh()) * K, top = [], P = []; for (let i = 0; i <= 26; i++) { const t = i / 26, x = Math.max(SXa + 1, Math.min(SXb - 1, from + s * w * t)); top.push([x, gY(x) + 0.5 - h * Math.min(1, 0.35 + t * 5) * Math.pow(Math.cos(t * Math.PI / 2), 1.25) - 0.35 * K * Math.abs(Math.sin(i * 1.3 + rh()))]); }
+      const poly = [[from, gY(from) + 0.8], ...top, [top.at(-1)[0], gY(top.at(-1)[0]) + 0.8]], bits = []; P.push({ p: [poly[0], ...top], c: false, pen: "key" });
+      for (let i = 0, k = 0; i < 260 && k < 24; i++) { const t = Math.pow(rh(), 1.3), x = from + s * w * t, base = gY(x), y = base - rh() * h, r = (0.35 + 0.75 * rh() * rh()) * K; const b = blob(x, y, r * 1.25, r, rh() * 3, rh, 9, 0.16); if (!b.every(([u, v]) => inPoly(poly, u, v) && v < gY(u)) || bits.some(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + r * 1.25 + 0.3)) continue; bits.push([x, y, r * 1.25]); k++; P.push({ p: b, c: true, pen: r > 0.72 * K ? "key" : "shade" }); if (r > 0.62 * K) P.push({ p: [[x + r * 0.7, y - r * 0.1], [x + r * 0.35, y + r * 0.5]], c: false, pen: "shade" }); }
+      addItem(mono ? 1006 : 101, P, [poly]);
+    }
+    const loose = []; for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1, x = (s < 0 ? L : R) + s * (12 + 6 * rh()) * K; if (x > SXa + 2 && x < SXb - 2) loose.push({ p: blob(x, gY(x) - 0.4 * K, 0.6 * K, 0.45 * K, 0, rh, 8, 0.16), c: true, pen: "shade" }); } addItem(mono ? 1007 : 102, loose, loose.map(q => q.p));
+  };
   if (o.burrow === "on" && !hollows.some(h => h.kind === "burrow")) notes.push("burrow could not be placed");
   if (o.ants === "on") {
     const ra = rndS(5);
@@ -631,14 +815,17 @@ function build(o) {
         const spc = Math.max(pitch * 2.6, 1.9);
         for (let th = TAU + 0.2; th < Th - 0.15;) { const rin = r0 * Math.exp(b * (th - TAU)), rout = r0 * Math.exp(b * th), rib = []; for (let s = 0; s <= 5; s++) { const u = s / 5; rib.push(pt(th - 0.32 * Math.sin(Math.PI * u) - 0.12 * u, (rin + (rout - rin) * u) * (0.985))); } life.push({ p: rib, c: false, pen: "shade" }); th += spc / rout; }
       } else {
-        const T = (pts, c, pen) => life.push({ p: place(pts, fx, fy, 0, sc), c, pen });
-        T(chaikin([[-15.5, 0], [-13.2, -3.4], [-9, -3.6], [-6.2, -1.6], [-6.2, 1.6], [-9, 3.4], [-13.2, 3.1]], 2, true), true, "key");
-        T(ring(-12.2, -0.9, 0.7, 7), true, "key");
-        T(bez([-6.2, 0], [-2, -0.4], [6, 0.9], [10.5, 0.3], 14), false, "key");
-        T([[10.5, 0.3], [13.5, -2.4], [16, -4.6]], false, "key"); T([[10.5, 0.3], [13.5, 2.6], [16, 5.4]], false, "key");
-        for (let i = 0; i < 4; i++) T([[10.9, 0.3], [13 + i * 0.7, -2.2 + i * 2.2], [15.4 + i * 0.1, -3.6 + i * 3.1]], false, "shade");
-        for (let i = 0; i < 9; i++) { const x = -5.2 + i * 1.6, s = 3.3 - 0.16 * i; T(chaikin([[x, 0.1], [x + 0.7, -s * 0.6], [x + 1.6, -s]], 1, false), false, "shade"); T(chaikin([[x, 0.3], [x + 0.7, s * 0.6], [x + 1.6, s]], 1, false), false, "shade"); }
-        for (let i = 0; i < 6; i++) { const x = -3 + i * 1.7; T([[x, -0.4 - 0.3 * i * 0.1], [x + 0.6, -3.3 - i * 0.1]], false, "shade"); T([[x + 3, 0.7], [x + 3.5, 3.6]], false, "shade"); }
+        const T = (pts, c, pen) => life.push({ p: place(pts, fx, fy, 0, sc), c, pen }), sp = x => -0.7 * Math.sin((x + 7) / 17 * Math.PI), hh = x => 0.72 - 0.42 * (x + 7) / 17;
+        T(chaikin([[-16.4, 0.5], [-14.6, -1.9], [-12, -3.8], [-9, -4.3], [-7.2, -3], [-6.8, -0.6], [-7.3, 2], [-8.8, 3.7], [-10.6, 3.3], [-12.4, 1.7], [-14.2, 1]], 2, true), true, "key");
+        T(chaikin([[-15.6, 1.4], [-14.2, 2.8], [-12, 3.9], [-10.4, 4.1], [-9.6, 3.7]], 2), false, "key"); T(ring(-12, -1, 1.15, 14), true, "key"); T(ring(-12, -1, 0.35, 7), true, "shade");
+        T(chaikin([[-8.9, -3.4], [-10, -1.2], [-9.9, 1], [-8.8, 2.8]], 2), false, "shade");
+        for (const s of [-1, 1]) T(Array.from({ length: 24 }, (_, i) => { const x = -6.8 + 16.6 * i / 23; return [x, sp(x) + s * hh(x)]; }), false, "key");
+        for (let i = 1; i < 12; i++) { const x = -6.8 + 16.6 * i / 12; T([[x, sp(x) - hh(x)], [x + 0.12, sp(x) + hh(x)]], false, "shade"); }
+        for (let i = 0; i < 7; i++) { const x = -5.6 + i * 1.75, y = sp(x) + hh(x), l = 5.6 - 0.45 * i; T(chaikin([[x, y], [x + 0.2, y + l * 0.45], [x + 1.3, y + l * 0.85], [x + 2.5, y + l]], 2), false, i < 5 ? "key" : "shade"); }
+        for (let i = 0; i < 8; i++) { const x = -5.4 + i * 1.75, y = sp(x) - hh(x), l = 3 - 0.18 * i; T([[x, y], [x + 0.9, y - l * 0.6], [x + 1.6, y - l]], false, "shade"); }
+        T(chaikin([[-3.2, -5.2], [-0.4, -8], [2.4, -7.6], [4.2, -5]], 1), false, "key"); for (let i = 0; i < 4; i++) T([[-1.6 + i * 1.5, -5.1], [-0.4 + i * 1.35, -7.1 + 0.25 * i]], false, "shade");
+        T(chaikin([[9.8, -0.3], [12, -2], [14.4, -4.6], [17, -6], [16.2, -3], [14.2, 0], [16.2, 3.2], [17, 6], [14.4, 4.6], [12, 2], [9.8, 0.3]], 1), false, "key");
+        for (const s of [-1, 1]) for (const [u, v] of [[15.9, 4.6], [15.2, 2.9], [14, 1.2]]) T([[11.2, s * 0.35 * v / 2], [u, s * v]], false, "shade");
       }
       addHollow("fossil", poly, [], life); break;
     }
@@ -647,18 +834,9 @@ function build(o) {
   if (o.treasure !== "off") {
     const rt = rndS(7);
     for (let att = 0; att < 80; att++) {
-      const s = (o.treasure === "key" ? 0.9 : 1) * sc, x = RX0 + 8 * sc + (RX1 - RX0 - 16 * sc) * rt(), g = gY(x), y = g + (7 + 8 * rt()) * sc, a = (rt() - 0.5) * 1.4 + (rt() < 0.5 ? 0 : Math.PI);
-      const life = [], polys = [];
-      if (o.treasure === "key") {
-        const T = (pts, c, pen) => life.push({ p: place(pts, x, y, a, s), c, pen });
-        T(ring(0, 0, 2.7, 14), true, "key"); T(ring(0, 0, 1.35, 10), true, "key");
-        T([[2.55, -0.7], [13.5, -0.7], [13.5, 2.6], [12, 2.6], [12, 1.4], [10.8, 1.4], [10.8, 2.6], [9.6, 2.6], [9.6, 0.7], [2.55, 0.7]], false, "key");
-        polys.push(place(ring(0, 0, 3.2, 14), x, y, a, s), place([[2, -1.8], [14.4, -1.8], [14.4, 3.4], [2, 3.4]], x, y, a, s));
-      } else {
-        life.push({ p: ring(x, y, 3.5 * s, 18), c: true, pen: "key" }, { p: ring(x, y, 2.7 * s, 14), c: true, pen: "shade" });
-        life.push({ p: [[x - 1.2 * s, y], [x + 1.2 * s, y]], c: false, pen: "shade" }, { p: [[x, y - 1.2 * s], [x, y + 1.2 * s]], c: false, pen: "shade" });
-        polys.push(ring(x, y, 4.1 * s, 18));
-      }
+      const s = (o.treasure === "key" ? att < 50 ? 1.25 : 0.85 : 1.25) * sc, x = RX0 + 8 * sc + (RX1 - RX0 - 16 * sc) * rt(), g = gY(x), y = g + (9 + (9 + att * 0.4) * rt()) * sc, a = (rt() - 0.5) * 1.1 + (rt() < 0.5 ? 0 : Math.PI);
+      const { life, polys } = (o.treasure === "key" ? lostKey : lostCoin)(x, y, a, s);
+      if (polys.some(P => P.some(([u, v]) => v < gY(u) + 2.5 * sc))) continue;
       if (polys.some(P => !okBox(P, SXa + 3, SXb - 3) || clash(P))) continue;
       polys.forEach((P, i) => addHollow("object", P, [], i === 0 ? life : [])); break;
     }
@@ -714,68 +892,78 @@ function build(o) {
   };
 
   const items = []; let zc = 0; const bases = [], mushSeeds = [];
-  const addItem = (z, paths, solids) => items.push({ z: z + (zc++) * 1e-4, paths, solids: solids || [] });
+  const addItem = (z, paths, solids) => items.push({ z: z + (zc++) * 1e-4, paths, solids: solids || paths.solids || [] });
   const plantY = x => mono ? gy0 : gY(x);
   const rPl = rndS(11);
+  const oneOf = (a, r) => a[Math.floor(r() * a.length)];
+  const curveTo = (x, y, a0, bend, h, n = 12) => { const c = [[x, y]]; for (let j = 1; j <= n; j++) { const a = a0 + bend * (j / n) ** 1.6, p = c.at(-1); c.push([p[0] + Math.sin(a) * h / n, p[1] - Math.cos(a) * h / n]); } return c; };
+  const bladeOf = (c, w) => { const n = c.length - 1, hw = c.map((_, i) => w * Math.min(1, 0.55 + 1.6 * i / n) * Math.pow(1 - i / n, 0.75)), [L, R] = tubeSides(c, hw); return { L, R, poly: [...L, ...R.slice().reverse()] }; };
+  const hair = { weight: (x, y, nx, ny, t) => 0.44 - 0.36 * t, breaks: -1, swell: 0, heavyAt: 9, minRun: 1.5 }, edge = { weight: () => 0.5, breaks: -1, swell: 0, heavyAt: 9, minRun: 1 };
   const tuft = (x, yb, rnd, s) => {
-    const P = [], n = 5 + Math.floor(rnd() * 5);
-    for (let i = 0; i < n; i++) {
-      const f = i / (n - 1) - 0.5, bx = x + f * 8 * s + (rnd() - 0.5) * 1.6 * s, h = (7 + 15 * rnd()) * s, a0 = f * 1.5 + (rnd() - 0.5) * 0.4, bend = (rnd() - 0.5) * 1.2 + a0 * 0.5, m = 8;
-      const sp = [[bx, yb]]; let cx = bx, cy = yb;
-      for (let j = 1; j <= m; j++) { const a = a0 + bend * (j / m) ** 2; cx += Math.sin(a) * h / m; cy -= Math.cos(a) * h / m; sp.push([cx, cy]); }
-      P.push({ p: sp, c: false, pen: "shade" });
-    }
-    return P;
+    const P = [], n = 5 + Math.floor(rnd() * 4), bl = []; for (let i = 0; i < n; i++) { const f = i / (n - 1) - 0.5, wide = rnd() < 0.62, h = (8 + 13 * rnd()) * s * (1 - 0.35 * Math.abs(f)) * (wide ? 0.92 : 1.15), a0 = f * 1.25 + (rnd() - 0.5) * 0.16; bl.push({ f, wide, c: curveTo(x + f * 4.6 * s + (rnd() - 0.5) * 0.5 * s, yb + 0.2, a0, (Math.sign(f) || 1) * (0.35 + 1.05 * rnd()) * (0.5 + Math.abs(f)), h), w: (0.85 + 0.45 * rnd()) * s, z: rnd(), seed: !wide && rnd() < 0.35 }); }
+    bl.sort((a, b) => a.z - b.z); bl.forEach(b => { if (b.wide) b.B = bladeOf(b.c, b.w); });
+    bl.forEach((b, i) => { const hide = bl.slice(i + 1).filter(q => q.B).map(q => q.B.poly);
+      if (!b.B) { P.push({ p: b.c, c: false, pen: LN ? "key" : "shade", hide, ink: hair }); if (b.seed) for (let k = 0; k < 7; k++) { const j = b.c.length - 1 - Math.floor(k * 0.6), q = b.c[j], sd = k % 2 ? 1 : -1; P.push({ p: lens(q[0], q[1], -Math.PI / 2 + sd * 0.55 + b.f, 1.5 * s, 0.34 * s), c: true, pen: "shade", hide, minLen: 0.8 }); } return; }
+      P.push({ p: b.B.L, c: false, pen: "key", hide, ink: edge }, { p: b.B.R, c: false, pen: "key", hide, ink: edge }); if (b.w > 0.95 * s) P.push({ p: b.c.slice(1, 7), c: false, pen: "shade", hide }); });
+    P.solids = bl.filter(b => b.B).map(b => b.B.poly); return P;
   };
   const flower = (x, yb, rnd, s) => {
-    const h = (16 + 18 * rnd()) * s, sway = (rnd() - 0.5) * 9 * s, st = [], P = [], solids = [];
-    for (let j = 0; j <= 10; j++) { const t = j / 10; st.push([x + sway * t * t, yb - h * t]); }
-    P.push({ p: st, c: false, pen: "key" });
-    for (let k = 0; k < 2; k++) { const t = 0.2 + 0.25 * k + 0.08 * rnd(), [bx, by] = st[Math.round(t * 10)], side = (k + (rnd() < 0.5 ? 0 : 1)) % 2 ? 1 : -1; P.push({ p: lens(bx, by, -Math.PI / 2 + side * (0.9 + 0.3 * rnd()), (5 + 3 * rnd()) * s, 1.5 * s), c: true, pen: "key" }); }
-    const [hx, hy] = st[10], rp = (3 + 2 * rnd()) * s, kind = Math.floor(rnd() * 4);
-    if (kind === 0) {
-      const n = 8 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) P.push({ p: lens(hx + 1.2 * s * Math.cos(TAU * i / n), hy + 1.2 * s * Math.sin(TAU * i / n), TAU * i / n, rp, 0.95 * s), c: true, pen: "key" });
-      P.push({ p: ring(hx, hy, 1.1 * s, 8), c: true, pen: "key" }); solids.push(ring(hx, hy, rp + 1.4 * s, 12));
-    } else if (kind === 1) {
-      const bell = [[0, 0], [-0.8, 0.2], [-1.3, 1.6], [-1.9, 3.4], [-1.4, 3.9], [-0.7, 3.5], [0, 3.9], [0.7, 3.5], [1.4, 3.9], [1.9, 3.4], [1.3, 1.6], [0.8, 0.2]], a = (rnd() - 0.5) * 0.5;
-      const bp = place(bell, hx, hy, a, rp * 0.55); P.push({ p: bp, c: true, pen: "key" }); solids.push(bp);
-    } else if (kind === 2) {
-      P.push({ p: lens(hx, hy, -Math.PI / 2, 1.9 * rp, 0.75 * rp), c: true, pen: "key" }, { p: lens(hx, hy, -Math.PI / 2 - 0.55, 1.6 * rp, 0.6 * rp), c: true, pen: "key" }, { p: lens(hx, hy, -Math.PI / 2 + 0.55, 1.6 * rp, 0.6 * rp), c: true, pen: "key" });
-      solids.push(ring(hx, hy - rp * 0.8, rp * 1.05, 10));
-    } else {
-      const n = 5 + Math.floor(rnd() * 3); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 - 1.15 + 2.3 * i / (n - 1), ex = hx + Math.cos(a) * 3.6 * s, ey = hy + Math.sin(a) * 3.6 * s; P.push({ p: [[hx, hy], [ex, ey]], c: false, pen: "shade" }, { p: ring(ex, ey, 1.05 * s, 7), c: true, pen: "key" }); }
-      solids.push(ring(hx, hy - 2 * s, 4.4 * s, 10));
-    }
-    return { P, solids };
+    const h = (17 + 16 * rnd()) * s, P = [], solids = [], st = curveTo(x, yb + 0.2, (rnd() - 0.5) * 0.25, (rnd() - 0.5) * 0.7, h, 12), stem = bladeOf(st, 0.42 * s); stem.L = tubeSides(st, st.map((_, i) => (0.5 - 0.02 * i) * s))[0]; stem.R = tubeSides(st, st.map((_, i) => (0.5 - 0.02 * i) * s))[1];
+    const leaves = [], kind = Math.floor(rnd() * 4); for (let k = 0; k < 3; k++) { const j = 2 + k * 2 + Math.floor(rnd() * 1.5), sd = (k + (kind & 1)) % 2 ? 1 : -1, [bx, by] = st[j], l = (7.5 - 1.6 * k + 2 * rnd()) * s, c = curveTo(bx, by, sd * (0.45 + 0.3 * rnd()), sd * (0.7 + 0.5 * rnd()), l, 10), w = c.map((_, i) => 1.35 * s * Math.sin(Math.PI * Math.pow(i / 10, 0.8)) * (1 - 0.15 * k)), [L, R] = tubeSides(c, w); leaves.push({ c, L, R, poly: [...L, ...R.slice().reverse()] }); }
+    const [hx, hy] = st.at(-1), up = Math.atan2(hx - st.at(-3)[0], st.at(-3)[1] - hy), rp = (3.3 + 1.7 * rnd()) * s, heads = [], T = (u, v) => [hx + Math.cos(up) * u + Math.sin(up) * v, hy + Math.sin(up) * u - Math.cos(up) * v];
+    const petal = (a, l, w, off, pts = 10) => { const c = Array.from({ length: pts + 1 }, (_, i) => { const r = off + l * i / pts; return T(Math.sin(a) * r, Math.cos(a) * r); }), hw = c.map((_, i) => w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + 0.94 * Math.pow(i / pts, 1.25))), 0.7)), [L, R] = tubeSides(c, hw); return { poly: [...L, ...R.slice().reverse()], c }; };
+    if (kind === 0) { const n = 11 + Math.floor(rnd() * 5), eye = ring(hx, hy, 1.35 * s, 14), all = []; for (let i = 0; i < n; i++) all.push(petal(TAU * i / n + (rnd() - 0.5) * 0.12, rp * (0.92 + 0.16 * rnd()), 0.72 * s, 1.25 * s)); all.forEach((q, i) => { const hide = [eye, ...all.slice(i + 1, i + 2).map(p => p.poly), ...(i === n - 1 ? [] : [])]; heads.push({ p: q.poly, c: true, pen: "key", hide, ink: edge }, { p: q.c.slice(2, 7), c: false, pen: "shade", hide }); }); heads.push({ p: eye, c: true, pen: "key" }); for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 1.05 * s * Math.sqrt(k / 9); heads.push({ p: ring(hx + r * Math.cos(a), hy + r * Math.sin(a), 0.17 * s, 6), c: true, pen: "shade" }); } solids.push(ring(hx, hy, rp + 1.1 * s, 18)); }
+    else if (kind === 1) { const bells = 4, sd = rnd() < 0.5 ? 1 : -1; for (let i = 0; i < bells; i++) { const q = st[Math.max(0, st.length - 1 - Math.round(i * 1.5))], z = (0.72 + 0.17 * i) * s, bx = q[0] + sd * (1 + 0.5 * i) * s, by = q[1] + (0.9 + 0.25 * i) * s, B = place([[-0.5, 0], [-1.25, 0.9], [-1.35, 2], [-1.9, 2.9], [-0.95, 2.55], [0, 3.1], [0.95, 2.55], [1.9, 2.9], [1.35, 2], [1.25, 0.9], [0.5, 0], [0, -0.25]], bx, by, -sd * 0.25, z); heads.push({ p: [[q[0], q[1]], [q[0] + sd * 0.6 * s, q[1] - 0.35 * s], [bx, by - 0.1 * s]], c: false, pen: "key" }, { p: chaikin(B, 1, true), c: true, pen: "key", ink: edge }); if (z > 1.05) for (const u of [-0.45, 0.35]) heads.push({ p: place([[u * 0.7, 0.6], [u * 1.3, 1.5], [u * 1.5, 2.3]], bx, by, -sd * 0.25, z), c: false, pen: "shade" }); solids.push(B); } }
+    else if (kind === 2) { const all = [petal(-0.62, rp * 1.55, 1.2 * s, 0), petal(0.62, rp * 1.55, 1.2 * s, 0), petal(-0.25, rp * 1.85, 1.35 * s, 0), petal(0.27, rp * 1.8, 1.35 * s, 0), petal(0, rp * 1.65, 1.5 * s, 0)]; all.forEach((q, i) => { const hide = all.slice(i + 1).map(p => p.poly); heads.push({ p: q.poly, c: true, pen: "key", hide, ink: edge }, { p: q.c.slice(2, 8), c: false, pen: "shade", hide }); }); solids.push(...all.map(q => q.poly)); }
+    else { const n = 7 + Math.floor(rnd() * 3); for (let i = 0; i < n; i++) { const a = -1.1 + 2.2 * i / (n - 1), e = T(Math.sin(a) * 4.2 * s, Math.cos(a) * 3.4 * s), m = T(Math.sin(a) * 1.5 * s, 2 * s); heads.push({ p: chaikin([[hx, hy], m, e], 2, false), c: false, pen: "shade" }); for (let k = 0; k < 6; k++) { const b = k * 1.05 + i, r = k ? 0.72 * s : 0; heads.push({ p: ring(e[0] + r * Math.cos(b), e[1] + r * Math.sin(b) * 0.8, 0.3 * s, 6), c: true, pen: k % 3 ? "shade" : "key" }); } } solids.push(place([[-4.8, -4.4], [-2.5, -5.2], [2.5, -5.2], [4.8, -4.4], [1, -1], [-1, -1]], hx, hy, up, s)); }
+    const front = leaves.map(l => l.poly), hs = kind === 1 ? [] : solids; for (const p of [stem.L, stem.R]) P.push({ p, c: false, pen: "key", hide: [...front, ...hs], ink: edge });
+    leaves.forEach((l, i) => { const hide = [...front.slice(i + 1), ...hs]; P.push({ p: l.L, c: false, pen: "key", hide, ink: edge }, { p: l.R, c: false, pen: "key", hide, ink: edge }, { p: l.c.slice(0, 9), c: false, pen: "shade", hide }); for (const j of [3, 5, 7]) for (const Q of [l.L, l.R]) P.push({ p: [l.c[j - 1], [l.c[j][0] * 0.35 + Q[j][0] * 0.65, l.c[j][1] * 0.35 + Q[j][1] * 0.65]], c: false, pen: "shade", hide, minLen: 0.5 }); });
+    P.push(...heads); return { P, solids: [...solids, ...front, [...stem.L, ...stem.R.slice().reverse()]] };
   };
+  const i0 = x => Math.round(x * 10);
   const mushroom = (x, yb, rnd, s) => {
     const a = s * (1.2 + 0.6 * rnd()), b = s * (0.8 + 0.4 * rnd()), hs = s * (1.4 + 1.0 * rnd()), ws = s * (0.32 + 0.13 * rnd()), lean = (rnd() - 0.5) * 0.5, T = pts => place(pts, x, yb, lean, 1);
     const cap = []; for (let i = 0; i <= 14; i++) { const th = Math.PI - Math.PI * i / 14; cap.push([a * Math.cos(th), -hs - b * Math.sin(th)]); }
     for (let i = 1; i < 12; i++) { const t = 1 - 2 * i / 12; cap.push([a * t, -hs + 0.22 * b * (1 - t * t)]); }
-    const stem = [[-ws * 0.85, -hs + 0.1 * b], [-ws, -hs * 0.5], [-ws * 1.6, -0.15 * s], [-ws * 1.9, 0], [ws * 1.9, 0], [ws * 1.6, -0.15 * s], [ws, -hs * 0.5], [ws * 0.85, -hs + 0.1 * b]];
-    const capT = T(cap), P = [{ p: capT, c: true, pen: "key" }, { p: T(chaikin(stem, 1, false)), c: false, pen: "key", hide: [capT] }];
+    const foot = X => mono ? yb : gY(X), side = q => T(chaikin([[q * ws * 0.85, -hs + 0.1 * b], [q * ws * 0.92, -hs * 0.62], [q * ws * 1.12, -hs * 0.34], [q * ws * 1.62, -0.24 * s], [q * ws * 1.66, 0.05 * s], [q * ws * 1.2, 0.45 * s]], 3)), above = p => { const o = []; for (const v of p) { if (v[1] > foot(v[0])) { const w = o.at(-1); if (w) { let lo = 0, hi = 1; for (let k = 0; k < 14; k++) { const f = (lo + hi) / 2, X = w[0] + (v[0] - w[0]) * f, Y = w[1] + (v[1] - w[1]) * f; if (Y > foot(X)) hi = f; else lo = f; } o.push([w[0] + (v[0] - w[0]) * lo, w[1] + (v[1] - w[1]) * lo]); } break; } o.push(v); } return o; };
+    const SL = above(side(-1)), SR = above(side(1)), stemP = [...SL.slice(0, -1), ...Array.from({ length: 9 }, (_, i) => { const X = SL.at(-1)[0] + (SR.at(-1)[0] - SL.at(-1)[0]) * i / 8; return [X, foot(X) - 0.3]; }), ...SR.slice(0, -1).reverse()], capT = T(cap), P = [{ p: capT, c: true, pen: "key" }, { p: SL, c: false, pen: "key", hide: [capT] }, { p: SR, c: false, pen: "key", hide: [capT] }];
+    { const rs = mulberry32(i0(x) + 31), A = SL.at(-1), B = SR.at(-1); for (let i = 0; i < 3; i++) { const q = [-0.3, 0.15, 0.55][i], m = T([[q * ws * 1.3, -0.3 * s]])[0], l = (0.2 + 0.2 * rs()) * hs, t = T([[q * ws, -0.3 * s - l]])[0]; P.push({ p: [m, t], c: false, pen: "shade", hide: [capT] }); }
+      const gx = [A[0] - 0.12 * s, A[0] + 0.1 * s, B[0] - 0.1 * s, B[0] + 0.12 * s]; for (const g0 of gx) { const X = g0 + (rs() - 0.5) * 0.1 * s, Y = foot(X), h = (0.22 + 0.2 * rs()) * s, d = (g0 < x ? -1 : 1) * (0.08 + 0.12 * rs()) * s; P.push({ p: chaikin([[X, Y], [X + d * 0.3, Y - h * 0.6], [X + d, Y - h]], 2), c: false, pen: "key" }); } }
     const ng = 5 + Math.floor(rnd() * 3); for (let i = 0; i < ng; i++) { const t = -0.85 + 1.7 * i / (ng - 1); P.push({ p: T([[t * a * 0.22, -hs + 0.04 * b], [t * a * 0.92, -hs + 0.19 * b * (1 - t * t * 0.85)]]), c: false, pen: "shade" }); }
-    const nsp = Math.floor(rnd() * 4); for (let i = 0; i < nsp; i++) { const th = 0.35 + 2.4 * rnd(), rr = 0.35 + 0.4 * rnd(); P.push({ p: T(ring(a * 0.6 * Math.cos(th), -hs - b * 0.6 * Math.sin(th), 0.28 * s, 6)), c: true, pen: "shade" }); }
-    return { P, solids: [capT, T(stem)] };
+    if (LN) { const cc = T([[0, -hs]])[0], top = T([[0, -hs - b]])[0], ux = top[0] - cc[0], uy = top[1] - cc[1]; for (const p of LINE.hatch(LINE.ball(cc[0], cc[1], a, b, lean, { axis: LINE.tilt(lean - 0.25, 0.7) }), { L: LT, pitch: Math.max(pitch, 0.8), cut: 0.5, minLen: 1, seed: i0(x), keep: (px, py) => inPoly(capT, px, py) && (px - cc[0]) * ux + (py - cc[1]) * uy > 0.12 * b * b })) P.push({ p, c: false, pen: "shade" }); }
+    const nsp = Math.floor(rnd() * 4); for (let i = 0; i < nsp; i++) { rnd(); rnd(); }
+    if (nsp) { const rw = mulberry32(i0(x) + 77), turn = (rw() - 0.5) * 0.5; for (const [lat, lons] of [[0.24, [-1.12, -0.42, 0.3, 1.02]], [0.66, [-0.8, 0.02, 0.84]], [1.12, [-0.5, 0.75]]]) for (const l0 of lons) { const l = l0 + turn + (rw() - 0.5) * 0.2, t = lat + (rw() - 0.5) * 0.12, w = a * (0.085 + 0.05 * rw()), X = a * Math.sin(l) * Math.cos(t), Y = -hs - b * Math.sin(t) * 0.97, q = T(blob(X, Y, w * Math.max(0.35, Math.cos(l)), w * (0.5 + 0.35 * Math.sin(t)), -0.35 * Math.sin(l) * -1, rw, 16, 0.09)), inner = growPoly(capT, -0.45); if (Math.abs(l) < 1.3 && q.every(([u, v]) => inPoly(inner, u, v))) P.push({ p: q, c: true, pen: "shade" }); } }
+    return { P, solids: [capT, stemP] };
   };
+  const clampT = v => Math.max(0, Math.min(1, v));
   const makeTree = (x, yb, rnd, tz) => {
-    const skyH = (yb - SY0) - (mono ? DYm : 0), Tr = 0.34 * skyH * Math.max(0.8, o.treesize), wb = 6 * sc * o.treesize, P = [], solids = [];
-    const cen = []; for (let j = 0; j <= 10; j++) { const t = j / 10; cen.push([x + Math.sin(t * 2.6 + rnd()) * 1.6 * sc * t, yb - Tr * t]); }
-    const hw = cen.map((_, j) => { const t = j / 10; return wb * (1 - 0.3 * t) + wb * 0.7 * Math.pow(Math.max(0, 1 - t / 0.2), 2); });
-    const [TL, TR] = tubeSides(cen, hw), trunk = [...TL, ...TR.slice().reverse()];
-    P.push({ p: TL, c: false, pen: "key" }, { p: TR, c: false, pen: "key" }); solids.push(trunk);
-    for (let k = 0; k < 9; k++) {
-      const u = -0.78 + 1.56 * (k + 0.5) / 9 + (rnd() - 0.5) * 0.12; let t0 = 0.02 + rnd() * 0.15;
-      for (let g = 0; g < 4 && t0 < 0.92; g++) { const t1 = Math.min(0.97, t0 + 0.15 + 0.3 * rnd()), p = []; for (let j = 0; j <= 14; j++) { const t = t0 + (t1 - t0) * j / 14, i = Math.min(9, Math.floor(t * 10)), fr = t * 10 - i, cx = cen[i][0] * (1 - fr) + cen[i + 1][0] * fr, cy = cen[i][1] * (1 - fr) + cen[i + 1][1] * fr, hh = hw[i] * (1 - fr) + hw[i + 1] * fr; p.push([cx + u * hh + Math.sin(t * 23 + k * 2) * 0.45 * sc, cy]); } P.push({ p, c: false, pen: "shade" }); t0 = t1 + 0.04 + 0.1 * rnd(); }
+    const skyH = (yb - SY0) - (mono ? DYm : 0), Tr = 0.34 * skyH * Math.max(0.8, o.treesize), wb = 5.6 * sc * o.treesize, P = [], solids = [], NT = 22;
+    const ph = rnd() * 3, cen = []; for (let j = 0; j <= NT; j++) { const t = j / NT; cen.push([x + Math.sin(t * 2.6 + ph) * 1.9 * sc * t - 0.2, yb + 0.5 - (Tr + 0.5) * t]); }
+    const fl = [0.9 + 0.35 * rnd(), 0.9 + 0.35 * rnd()], flare = (t, s) => wb * (0.92 - 0.24 * t + 0.1 * Math.max(0, t - 0.72) / 0.28) + wb * 1.15 * fl[s] * Math.pow(Math.max(0, 1 - t / 0.34), 2.7) + 0.28 * sc * Math.sin(t * 15 + s * 2 + ph);
+    const TL = cen.map((p, j) => [p[0] - flare(j / NT, 0), p[1]]), TR = cen.map((p, j) => [p[0] + flare(j / NT, 1), p[1]]), trunk = [...TL, ...TR.slice().reverse()], at0 = (t, u) => { const q = clampT(t) * NT, i = Math.min(NT - 1, Math.floor(q)), f = q - i, A = u < 0 ? TL : TR, c = [cen[i][0] * (1 - f) + cen[i + 1][0] * f, cen[i][1] * (1 - f) + cen[i + 1][1] * f], e = [A[i][0] * (1 - f) + A[i + 1][0] * f, A[i][1]]; return [c[0] + (e[0] - c[0]) * Math.abs(u), c[1]]; };
+    const lit = LN ? { weight: () => 0.44, side: 1, breaks: 0.2, wobble: 0.22, minRun: 5 } : undefined, dark = LN ? { weight: () => 0.84, side: 1 } : undefined;
+    P.push({ p: TL, c: false, pen: "key", ink: lit }, { p: TR, c: false, pen: "key", ink: dark }); solids.push(trunk);
+    const kn = { t: 0.5 + 0.16 * rnd(), u: -0.32 + 0.25 * rnd() }, K0 = at0(kn.t, kn.u), kr = 1.15 * sc * o.treesize, inKnot = (p, m = 1) => Math.hypot((p[0] - K0[0]) / (kr * m), (p[1] - K0[1]) / (kr * 1.55 * m)) < 1;
+    const nf = Math.max(9, Math.round(2 * wb / (0.98 * sc))), wob = (t, k) => 0.05 * Math.sin(t * 13 + k * 1.7) + 0.032 * Math.sin(t * 29 + k * 4.1);
+    for (let k = 0; k < nf; k++) {
+      const u0 = -0.9 + 1.82 * Math.pow((k + 0.5) / nf, 0.86); let t = 0.015 + 0.09 * rnd(), g = 0;
+      while (t < 0.95 && g++ < 9) { const l = (0.1 + 0.26 * rnd()) * (u0 > 0.2 ? 1.25 : 0.85), p = [], fk = rnd(); for (let j = 0; j <= 16; j++) { const v = t + l * j / 16; if (v > 0.985) break; let q = at0(v, Math.max(-0.96, Math.min(0.96, u0 + wob(v, k)))); if (inKnot(q, 1.7)) { const dx = q[0] - K0[0], dy = (q[1] - K0[1]) / 1.55, d = Math.hypot(dx, dy) || 1e-6, r = kr * 1.7 * (0.62 + 0.38 * d / (kr * 1.7)); q = [K0[0] + dx / d * Math.max(d, r), q[1]]; } p.push(q); }
+        if (p.length > 3) { P.push({ p, c: false, pen: u0 > 0.45 && fk < 0.55 ? "key" : "shade", minLen: 1 }); if (fk > 0.6 && p.length > 12) { const m = p[8], sd = rnd() < 0.5 ? -1 : 1; P.push({ p: [m, [m[0] + sd * 0.45 * sc, m[1] - 1.5 * sc], [m[0] + sd * 0.6 * sc, m[1] - 3 * sc]], c: false, pen: "shade" }); } }
+        t += l + (u0 < -0.25 ? 0.1 + 0.2 * rnd() : 0.03 + 0.06 * rnd()); }
     }
-    const top = cen.at(-1), tips = []; let HH = 0.6 * crownHW;
+    for (const [m, pen] of [[1, "key"], [0.55, "shade"]]) P.push({ p: Array.from({ length: 20 }, (_, i) => { const a = TAU * i / 20; return [K0[0] + kr * m * Math.cos(a) * (1 + 0.1 * Math.sin(3 * a + ph)), K0[1] + kr * 1.5 * m * Math.sin(a)]; }), c: true, pen, ink: edge });
+    for (const p of LINE.hatch(LINE.tube(cen, cen.map((_, j) => (flare(j / NT, 0) + flare(j / NT, 1)) / 2), { up: 0.55 }), { L: LT, pitch: Math.max(pitch * 1.05, 0.85), cut: 0.62, open: 1.1, ragged: 0.24, minLen: 1.1, maxLen: 5 * sc, seed: o.seed, keep: (X, Y) => inPoly(trunk, X, Y) && !inKnot([X, Y], 1.2) })) P.push({ p, c: false, pen: "shade" });
+    const top = cen.at(-1), tips = [], limbs = []; let HH = 0.6 * crownHW;
     const limb = (px, py, ang, len, wd, depth, par) => {
-      const n = Math.max(4, Math.round(len / 2.5)), pts = [[px, py]]; let a = ang, cx = px, cy = py;
-      for (let i = 0; i < n; i++) { a += (rnd() - 0.5) * 0.7 - a * 0.04; cx += Math.sin(a) * len / n; cy -= Math.cos(a) * len / n; pts.push([cx, cy]); }
-      const poly = tubePoly(pts, pts.map((_, i) => wd * (1 - 0.6 * i / n))); P.push({ p: poly, c: true, pen: "key", hide: [par] }); tips.push([cx, cy]);
-      if (depth < 1) { const q = pts[Math.floor(n * 0.55)]; limb(q[0], q[1], a + (rnd() < 0.5 ? -0.75 : 0.75), len * 0.6, wd * 0.55, depth + 1, poly); }
+      const n = Math.max(7, Math.round(len / 1.9)), pts = [[px, py]]; let a = ang, cx = px, cy = py; const cv = (rnd() - 0.5) * 0.9;
+      for (let i = 0; i < n; i++) { a += cv / n + (rnd() - 0.5) * 0.24 - a * 0.022; a = Math.max(-1.42, Math.min(1.42, a)); cx += Math.sin(a) * len / n; cy -= Math.cos(a) * len / n; pts.push([cx, cy]); }
+      const w = pts.map((_, i) => wd * (1 - 0.86 * Math.pow(i / n, 0.85)) + (i < 3 ? wd * 0.2 * (1 - i / 3) : 0)), [L, R] = tubeSides(pts, w), poly = [...L, ...R.slice().reverse()], me = limbs.length; limbs.push({ poly, par }); tips.push([cx, cy]);
+      P.push({ p: L, c: false, pen: "key", lb: me, ink: LN ? { weight: LW, breaks: -1, swell: 0, minRun: 1.4 } : undefined }, { p: R, c: false, pen: "key", lb: me, ink: LN ? { weight: LW, breaks: -1, swell: 0, minRun: 1.4 } : undefined });
+      if (wd > 1) for (const p of LINE.hatch(LINE.tube(pts, w, { up: 0.6 }), { L: LT, pitch: Math.max(pitch, 0.8), cut: 0.46, open: 1.3, minLen: 0.8, seed: 5 })) P.push({ p, c: false, pen: "shade", lb: me });
+      if (depth < 2 && len > 9 * sc) for (const [f, s] of depth ? [[0.5, rnd() < 0.5 ? -1 : 1]] : [[0.38, rnd() < 0.5 ? -1 : 1], [0.68, rnd() < 0.5 ? -1 : 1]]) { const i = Math.floor(n * f), q = pts[i]; limb(q[0], q[1], a * 0.6 + ang * 0.4 + s * (0.6 + 0.25 * rnd()), len * 0.52, w[i] * 0.72, depth + 1, poly); }
     };
-    [-1.25, -0.45, 0.45, 1.25].forEach(a0 => limb(top[0] + a0 * 1.5 * sc, top[1] + 1, a0 + (rnd() - 0.5) * 0.3, crownHW * (0.55 + 0.3 * rnd()), hw.at(-1) * 0.75, 0, trunk));
+    const tw = flare(1, 0); [[-1.2, -0.62, 0.62], [1.2, 0.62, 0.62], [-0.42, -0.2, 0.74], [0.45, 0.24, 0.7]].forEach(([a0, u, k]) => limb(top[0] + u * tw, top[1] + 2.4 * sc * Math.abs(u) + 0.6, a0 + (rnd() - 0.5) * 0.3, crownHW * (0.6 + 0.26 * rnd()), tw * k, 0, trunk));
+    for (const it of P) { const own = it.lb === undefined ? trunk : limbs[it.lb].poly; it.hide = [...(it.lb === undefined ? [] : [trunk]), ...limbs.filter((l, j) => j < it.lb || l.par === own).map(l => l.poly)]; }
     addItem(tz, P, solids);
     const ccx = x, ccy = top[1] - HH * 0.95, Rc = (8 + 3 * rnd()) * sc, dist = Rc * (1.5 - 0.6 * o.foliage), cl = tips.map(([px, py]) => [px, py - Rc * 0.5]);
 
@@ -789,7 +977,12 @@ function build(o) {
       for (let j = 0; j < 96; j++) { const th = TAU * j / 96; poly.push([px + R * 1.15 * Math.cos(th) * (0.86 + 0.16 * Math.abs(Math.sin(k * th / 2))) * (1 + 0.05 * Math.sin(3 * th + ph)), py + R * Math.sin(th) * (0.86 + 0.16 * Math.abs(Math.sin(k * th / 2))) * (1 + 0.05 * Math.sin(3 * th + ph))]); }
       const inset = growPoly(poly, -0.6), sp = Math.max(pitch * 1.7, 1.1), hp = [], a = 1.0, dx = Math.cos(a), dy = Math.sin(a);
       for (let t = -R * 1.4; t <= R * 1.4; t += sp) { const seg = []; for (let u = -R * 1.6; u <= R * 1.6; u += 0.4) seg.push([px - dy * t + dx * u, py + dx * t + dy * u]); runs(seg, false, seg.map(([sx, sy]) => inPoly(inset, sx, sy) && sy > py + 0.1 * R), 0.8, hp); }
-      addItem(tz + 1 + i * 0.5, [{ p: poly, c: true, pen: "key" }, ...hp.map(([hpp]) => ({ p: hpp, c: false, pen: "shade" }))], [poly]);
+      const leaf = (x, y, a, s) => { const q = []; for (let k = 0; k <= 7; k++) { const t = -1 + 2 * k / 7; q.push([x + s * (Math.cos(a) * t - Math.sin(a) * 0.75 * (1 - t * t)), y + s * (Math.sin(a) * t + Math.cos(a) * 0.75 * (1 - t * t))]); } return q; };
+      const marks = [], s0 = 0.95 * sc, near = poisson(px - R * 1.3, py - R * 1.2, px + R * 1.3, py + R * 1.2, Math.max(1.35, 1.7 * sc), (x, y) => inPoly(poly, x, y), rnd);
+      for (const [x, y] of near) { const u = (x - px) / (R * 1.15), v = (y - py) / R, edge = Math.hypot(u, v), tone = 0.34 + 0.5 * v + 0.26 * u + 0.25 * edge * edge; if (rnd() > tone) continue; marks.push({ p: leaf(x, y, Math.atan2(v, u) - Math.PI / 2 + (rnd() - 0.5) * 1.3, s0 * (0.75 + 0.5 * rnd())), c: false, pen: tone > 0.78 && rnd() < 0.45 ? "key" : "shade", tone }); }
+      for (let k = 0; k < 96; k += 3) if (rnd() < 0.66) { const [x, y] = poly[k], a = Math.atan2(y - py, x - px); marks.push({ p: leaf(x, y, a - Math.PI / 2 + (rnd() - 0.5) * 0.8, s0 * (0.85 + 0.5 * rnd())), c: false, pen: "key", tone: 0.5 + 0.42 * (Math.cos(a) * 0.6 + Math.sin(a) * 0.8) }); }
+      if (LN) for (let q = marks.length - 1; q >= 0; q--) { const v = marks[q].tone + 0.16 * (LINE.hash(q, i) - 0.5) + 0.22 * (py - ccy) / HH; if (v < 0.08) marks.splice(q, 1); else marks[q].pen = LINE.penFor(v - 0.04); }
+      addItem(tz + 1 + i * 0.5, marks, [growPoly(poly, -0.8)]);
     });
   };
   const PXr = () => PX0 + (PX1 - PX0) * rPl(), cf = core ? Math.min(1, 2.2 * (PX1 - PX0) / (SXb - SXa)) : 1;
@@ -829,7 +1022,8 @@ function build(o) {
 
   {
     const gp = []; for (let x = SXa; x <= SXb + 1e-6; x += 0.5) gp.push([Math.min(x, SXb), gY(Math.min(x, SXb))]);
-    addItem(-2, [{ p: gp, c: false, pen: "key", hide: hollows.filter(h => h.kind === "tunnel" || h.kind === "post").map(h => h.poly), minLen: 0.3 }]);
+    if (hill) molehill();
+    addItem(-2, [{ p: gp, c: false, pen: "key", ink: { weight: (x, y, nx) => 0.6 - 1.4 * nx * LT[0], side: -1, breaks: 0.3, wobble: 0.3, minRun: 4 }, hide: hollows.filter(h => h.kind === "tunnel" || h.kind === "post").map(h => h.poly), minLen: 0.3 }]);
   }
 
   if (mono) {
@@ -842,14 +1036,20 @@ function build(o) {
   const solidHit = (z, x, y) => { for (const s of solids) if (s.z > z && x >= s.bb[0] && x <= s.bb[2] && y >= s.bb[1] && y <= s.bb[3] && inPoly(s.P, x, y)) return true; return false; };
   const inFrame = (x, y) => x >= M + 0.8 && x <= W - M - 0.8 && y >= M + 0.8 && y <= SY1;
   for (const it of items) for (const pa of it.paths) {
-    const d = densify(pa.p, pa.c, 0.4);
-    runs(d, pa.c, d.map(([x, y]) => inFrame(x, y) && !(pa.hide && pa.hide.some(P => inPoly(P, x, y))) && !solidHit(it.z, x, y)), pa.minLen || 0.3, pa.pen === "key" ? key : shade);
+    for (const s of LN && pa.pen === "key" && (pa.ink || plen(pa.p, pa.c) > 16) ? strokes(pa.p, pa.c, pa.ink || { breaks: -1, swell: 0, heavyAt: 0.8, minRun: 1.4 }) : [{ pen: pa.pen, p: pa.p, closed: pa.c }]) {
+    const d = densify(s.p, s.closed, 0.4);
+    runs(d, s.closed, d.map(([x, y]) => inFrame(x, y) && !(pa.hide && pa.hide.some(P => inPoly(P, x, y))) && !solidHit(it.z, x, y)), pa.minLen || 0.3, penOut[s.pen]);
+    }
   }
 
   for (let k = 1; k < nL; k++) {
     const pts = [], okm = []; for (let i = 0; i < NS; i++) { const x = SXa + i * XI; pts.push([x, bArr[k][i]]); okm.push(bArr[k][i] - bArr[k - 1][i] >= 0.5 && x >= SXa + 0.7 && x <= SXb - 0.7 && !blockG.test(x, bArr[k][i])); }
-    const tmp = []; runs(pts, false, okm, 0.5, tmp); for (const q of tmp) { shade.push(q); catTex.push(q); }
+    const tmp = []; runs(pts, false, okm, 0.5, tmp);
+    if (LN) { for (const [p, c] of tmp) for (const s of strokes(p, c, { weight: (x, y, nx) => 0.46 - 1.2 * nx * LT[0], breaks: 0.27, wobble: 0.36, minRun: 4, heavyAt: 9 })) { const q = [simplify(s.p, 0.02), s.closed]; penOut[s.pen].push(q); catTex.push(q); } }
+    else for (const q of tmp) { shade.push(q); catTex.push(q); }
   }
+  const under = (k, p) => { const [x, y] = p[0]; return y - at(bArr[k], x) < 1.5 + 6 * LINE.noise(x / 9, k * 17 + 3); };
+  const thin = { breaks: 0.1, wobble: 0.45, minRun: 4, heavyAt: 9, swell: 0 };
   const dot = (x, y) => [ring(x, y, 0.27, 8), true];
   for (let k = 0; k < nL; k++) {
     const kind = texK[k], r = rndS(20 + k), keep = (x, y) => inLayer(k, x, y, 0.6) && !blockG.test(x, y);
@@ -858,21 +1058,22 @@ function build(o) {
     if (kind === "stipple") {
       const rad = Math.max(pitch * 2.6, 1.3) * (1 + 0.12 * k);
       for (const [x, y] of poisson(x0, y0, x1, y1, rad, keep, r)) out.push(dot(x, y));
-      for (const q of out) { shade.push(q); catTex.push(q); }
+      for (const q of out) { (LN && under(k, q[0]) ? key : shade).push(q); catTex.push(q); }
     } else if (kind === "dashes") {
       const s = Math.max(pitch * 3.6, 2.2);
       for (let cy = y0; cy < y1; cy += s) for (let cx = x0; cx < x1; cx += s) {
         if (r() < 0.15) continue; const x = cx + r() * s, y = cy + r() * s, L = 1.4 + 1.8 * r(), a = (r() - 0.5) * 0.7;
         out.push([[[x - Math.cos(a) * L / 2, y - Math.sin(a) * L / 2], [x, y + 0.1 * (r() - 0.5)], [x + Math.cos(a) * L / 2, y + Math.sin(a) * L / 2]], false]);
       }
-      emit(out, shade, keep, 0.5, catTex);
+      if (LN) { emit(out.filter(q => under(k, q[0])), key, keep, 0.5, catTex); emit(out.filter(q => !under(k, q[0])), shade, keep, 0.5, catTex); }
+      else emit(out, shade, keep, 0.5, catTex);
     } else if (kind === "lamination") {
       let tmax = 0; for (let i = 0; i < NS; i += 4) tmax = Math.max(tmax, bArr[k + 1][i] - bArr[k][i]);
       const sl = Math.max(pitch * 3.0, 2.0), nl = Math.max(1, Math.floor(tmax / sl)), nzl = mkNoise(o.seed * 41 + k), nzg = mkNoise(o.seed * 43 + k);
       for (let j = 0; j < nl; j++) {
         const f = (j + 0.5) / nl, pts = [], ok = [];
         for (let x = x0; x <= x1; x += 0.8) { const b0 = at(bArr[k], x), b1 = at(bArr[k + 1], x), y = b0 + f * (b1 - b0) + 0.35 * fbm(nzl, x * 0.09 + j * 7, 2); pts.push([x, y]); ok.push((b1 - b0) / nl >= pitch * 1.3 && nzg(x * 0.07 + j * 9.1) > -0.3 && keep(x, y)); }
-        const tmp = []; runs(pts, false, ok, 1.2, tmp); for (const q of tmp) { out.push(q); shade.push(q); catTex.push(q); }
+        const tmp = []; runs(pts, false, ok, 1.2, tmp); for (const q of tmp) { if (LN) { for (const s of strokes(q[0], q[1], { ...thin, weight: () => 0.32 })) { const v = [s.p, s.closed]; out.push(v); penOut[s.pen].push(v); catTex.push(v); } continue; } out.push(q); shade.push(q); catTex.push(q); }
       }
     } else if (kind === "crosshatch") {
       const sp = Math.max(pitch * 2.4, 1.6), base = 0.6 + (r() - 0.5) * 0.3;
@@ -894,10 +1095,12 @@ function build(o) {
         const pb = { x, y, r: rad * 1.2, P }; peb.push(pb); const kk = K(ci, cj); if (!cells.has(kk)) cells.set(kk, []); cells.get(kk).push(pb);
       }
       for (const pb of peb) {
-        const P = pb.P; shade.push([P, true]); catTex.push([P, true]);
+        const P = pb.P; if (LN) { for (const s of strokes(P, true, { breaks: -1, swell: 0, heavyAt: 9, keyAt: 0.55, wobble: 0.08, minRun: 1.5 })) { const v = [s.p, s.closed]; penOut[s.pen].push(v); catTex.push(v); } }
+        else { shade.push([P, true]); catTex.push([P, true]); }
         if (r() < 0.28 && pb.r > 1.7) {
           const inset = growPoly(P, -0.35), a = r() * Math.PI, dx = Math.cos(a), dy = Math.sin(a), sp = Math.max(pitch * 1.6, 0.9), tmp = [];
           for (let t = -pb.r; t <= pb.r; t += sp) { const seg = []; for (let s = -pb.r * 1.3; s <= pb.r * 1.3; s += 0.3) seg.push([pb.x - dy * t + dx * s, pb.y + dx * t + dy * s]); runs(seg, false, seg.map(([x, y]) => inPoly(inset, x, y)), 0.6, tmp); }
+          if (LN) { tmp.length = 0; for (const p of LINE.hatch(LINE.ball(pb.x, pb.y, pb.r, pb.r * 0.9, 0), { L: LT, pitch: Math.max(pitch, 0.75), cut: 0.5, minLen: 0.8, seed: Math.round(pb.x * 10), keep: (x, y) => inPoly(inset, x, y) })) tmp.push([p, false]); }
           for (const q of tmp) { shade.push(q); catTex.push(q); }
         }
       }
@@ -908,21 +1111,32 @@ function build(o) {
       for (let i = 0; i < rows.length; i++) { const p = []; for (let x = x0; x <= x1 + 0.5; x += 1.2) p.push([Math.min(x, x1), yRow(i, Math.min(x, x1))]); out.push([p, false]); }
       for (let i = 0; i + 1 < rows.length; i++) for (let x = x0 - r() * 14 * sc; x < x1; x += (9 + 11 * r()) * sc) { if (x < x0) continue; const jx = x + (r() - 0.5) * 2 * sc; out.push([[[x, yRow(i, x)], [(x + jx) / 2 + (r() - 0.5) * sc, (yRow(i, x) + yRow(i + 1, jx)) / 2], [jx, yRow(i + 1, jx)]], false]); }
       for (let c = 0, nc = 3 + Math.floor(r() * 4); c < nc; c++) { let x = x0 + r() * (x1 - x0), y = y0, a = 1.2 + 0.7 * r(); const p = [[x, y]]; for (let s = 0, ns = 5 + Math.floor(r() * 6); s < ns; s++) { a = 1.2 + 0.7 * r() + (s % 2 ? 0.4 : -0.4) * (r() - 0.2); const L = (2.5 + 2.5 * r()) * sc; x += Math.cos(a) * L; y += Math.sin(a) * L; p.push([x, y]); } out.push([p, false]); }
-      emit(out, shade, keep, 0.8, catTex);
+      if (LN) for (const [p] of out) for (const s of strokes(p, false, { ...thin, weight: () => 0.36 })) emit([[s.p, s.closed]], penOut[s.pen], keep, 0.8, catTex);
+      else emit(out, shade, keep, 0.8, catTex);
     }
   }
 
   for (const s of stones) {
+    if (LN) {
+      for (const q of strokes(s.P, true, { breaks: 0.04, heavyAt: 0.74, swell: Math.min(0.42, s.r * 0.08) })) penOut[q.pen].push([simplify(q.p, 0.02), q.closed]);
+      const xs = s.P.map(p => p[0]), ys = s.P.map(p => p[1]), rx = (Math.max(...xs) - Math.min(...xs)) / 2 + 0.3, ry = (Math.max(...ys) - Math.min(...ys)) / 2 + 0.3, ins = growPoly(s.P, -0.55);
+      for (const p of LINE.hatch(LINE.ball((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, rx, ry, 0, { axis: LINE.tilt(-0.9 + s.rot, 0.7) }), { L: LT, pitch: Math.max(pitch, 0.75), cut: 0.46, open: 1.2, minLen: 1, seed: Math.round(s.x * 10), keep: (x, y) => inPoly(ins, x, y) })) shade.push([simplify(p, 0.02), false]);
+      continue;
+    }
     key.push([s.P, true]);
-    const inset = growPoly(s.P, -0.45), a = -0.8 + (s.x * 0.013 % 0.4), dx = Math.cos(a), dy = Math.sin(a), nxx = 0.6, nyy = 0.8, sp = pitch * 1.9, tmp = [];
-    for (let t = -s.rr; t <= s.rr; t += sp) { const seg = []; for (let q = -s.rr * 1.4; q <= s.rr * 1.4; q += 0.3) seg.push([s.x - dy * t + dx * q, s.y + dx * t + dy * q]); runs(seg, false, seg.map(([x, y]) => inPoly(inset, x, y) && (x - s.x) * nxx + (y - s.y) * nyy > -0.15 * s.r), 0.8, tmp); }
+    const inset = growPoly(s.P, -0.6), h = q => { const v = Math.sin(s.x * 12.9 + s.y * 78.2 + q * 37.7) * 43758.5; return v - Math.floor(v); }, tmp = [];
+    const edgeAt = a => { let best = s.P[0], m = -9; for (const p of s.P) { const d = Math.atan2(p[1] - s.y, p[0] - s.x), c = Math.cos(d - a); if (c > m) { m = c; best = p; } } return best; };
+    const a0 = -0.55 - 0.35 * h(1), a1 = 2.15 + 0.4 * h(2), A = edgeAt(a0), B = edgeAt(a1), C = [s.x + s.r * (0.02 + 0.2 * h(3)), s.y + s.r * (-0.08 + 0.2 * h(4))], ridge = [A, C, B].flatMap((p, i, q) => i < 2 ? Array.from({ length: 8 }, (_, k) => { const t = k / 8; return [p[0] + (q[i + 1][0] - p[0]) * t, p[1] + (q[i + 1][1] - p[1]) * t + 0.05 * s.r * Math.sin(k * 1.9 + s.x)]; }) : [p]);
+    runs(densify(ridge, false, 0.3), false, densify(ridge, false, 0.3).map(([x, y]) => inPoly(inset, x, y)), 0.8, tmp);
+    { const dark = [A, C, B]; for (let k = 1; k < 9; k++) dark.push([s.x + Math.cos(a1 + (a0 - a1) * k / 9) * s.rr * 2, s.y + Math.sin(a1 + (a0 - a1) * k / 9) * s.rr * 2]); const inner = growPoly(dark, -0.4), sp = Math.max(pitch * 1.7, 1.25), dx = Math.cos(1.05), dy = Math.sin(1.05);
+      let n = 0; for (let t = -s.rr * 1.3; t <= s.rr * 1.3; t += sp, n++) { const seg = [], cut = 0.55 + 0.45 * h(10 + n); for (let q = -s.rr * 1.5; q <= s.rr * 1.5; q += 0.3) seg.push([s.x - dy * t + dx * q, s.y + dx * t + dy * q]); const ok = seg.map(([x, y]) => inPoly(inset, x, y) && inPoly(inner, x, y)), a = ok.indexOf(true), z = ok.lastIndexOf(true); if (a >= 0) runs(seg, false, ok.map((v, i) => v && i >= z - (z - a) * cut), 0.9, tmp); } }
+    if (s.r > 3 * sc) for (let k = 0; k < 2; k++) { const x = s.x - s.r * (0.3 + 0.35 * h(20 + k)), y = s.y + s.r * (-0.3 + 0.5 * h(30 + k)); if (inPoly(inset, x, y)) tmp.push([[[x, y], [x + 0.7, y + 0.15]], false]); }
     for (const q of tmp) shade.push(q);
-    if ((s.x * 7.13 + s.y) % 1 < 0.35) { const ang = (s.x * 3.1) % TAU, p = [[s.x + Math.cos(ang) * s.r * 0.3, s.y + Math.sin(ang) * s.r * 0.3]]; for (let j = 1; j < 4; j++) p.push([p[0][0] + Math.cos(ang) * j * s.r * 0.18 + Math.sin(j * 2.1) * 0.6, p[0][1] + Math.sin(ang) * j * s.r * 0.18 + Math.cos(j * 1.7) * 0.6]); const tp = []; runs(densify(p, false, 0.4), false, densify(p, false, 0.4).map(([x, y]) => inPoly(inset, x, y)), 0.6, tp); for (const q of tp) shade.push(q); }
   }
 
   for (const h of hollows) {
     const others = hollows.filter(g => g !== h);
-    for (const ol of h.outline) { const d = densify(ol.p, ol.c, 0.4), tmp = []; runs(d, ol.c, d.map(([x, y]) => y >= gY(x) - 0.02 && !others.some(g => inPoly(g.poly, x, y))), 0.3, tmp); for (const q of tmp) (ol.pen === "key" ? key : shade).push(q); }
+    for (const o0 of h.outline) for (const ol of LN && o0.pen === "key" ? strokes(o0.p, o0.c, { weight: h.kind === "worm" ? LW : (x, y, nx, ny) => 1 - LW(x, y, nx, ny), breaks: -1, swell: h.kind === "worm" ? 0 : 0.42 }).map(s => ({ p: s.p, c: s.closed, pen: s.pen })) : [o0]) { const d = densify(ol.p, ol.c, 0.4), tmp = []; runs(d, ol.c, d.map(([x, y]) => y >= gY(x) - 0.02 && !others.some(g => inPoly(g.poly, x, y))), 0.3, tmp); for (const q of tmp) penOut[ol.pen].push(q); }
     for (const l of h.life) (l.pen === "key" ? key : shade).push([l.p, l.c]);
   }
 
@@ -1053,7 +1267,8 @@ function build(o) {
       }
       const tip = c2.at(-1), prev = c2.at(-2), ang = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]); rootTips.push({ x: tip[0], y: tip[1] });
     }
-    emit(rootKey, key, soilKeep, 0.4, catRoot); emit(rootShade, shade, soilKeep, 0.3, catRoot);
+    if (LN) for (const [p, , hide] of rootKey) for (const s of strokes(p, false, { ring: true, weight: (x, y, nx, ny) => LW(x, y, nx, ny) + 0.12, breaks: 0.08, swell: 0 })) emit([[s.p, s.closed, hide]], penOut[s.pen], soilKeep, 0.4, catRoot);
+    else emit(rootKey, key, soilKeep, 0.4, catRoot); emit(rootShade, shade, soilKeep, 0.3, catRoot);
 
     const haloG = mkGrid(8); tightG = mkGrid(8); for (const P of haloPolys) haloG.add(P); for (const P of tightPolys) tightG.add(P);
     {
@@ -1066,7 +1281,7 @@ function build(o) {
         const tmp = []; runs(d, c, ok, 0.3, tmp); rep.set(p, tmp);
       }
       const swap = list => { const out = []; for (const q of list) { const r = rep.get(q[0]); if (r === undefined || r === null) out.push(q); else for (const z of r) out.push(z); } list.length = 0; for (const q of out) list.push(q); };
-      swap(shade); swap(catTex);
+      swap(shade); if (LN) { swap(key); swap(penOut.heavy); } swap(catTex);
     }
 
     if (o.myc > 0.01) {
@@ -1110,8 +1325,8 @@ function build(o) {
 
   if (core) {
     const remap = list => { const out = []; for (const [p, c] of list) { const d = densify(p, c, 0.5); for (const cr of cores) { const ok = d.map(([x, y]) => Math.abs(x - cr.cx) < cr.cw / 2 - 0.5 && y > cr.ya + 0.4 && y < cr.yb - 0.4), tmp = []; if (!ok.some(Boolean)) continue; runs(d, c, ok, 0.3, tmp); for (const [q, cl] of tmp) out.push([q.map(([x, y]) => { const u = (x - cr.cx) / (cr.cw / 2); return [x, y + cr.ry * Math.sqrt(Math.max(0, 1 - u * u))]; }), cl]); } } return out; };
-    const k2 = remap(key), s2 = remap(shade), c2 = remap(colour);
-    key.length = shade.length = colour.length = 0; key.push(...k2); shade.push(...s2); colour.push(...c2);
+    const h2 = remap(heavy), k2 = remap(key), s2 = remap(shade), c2 = remap(colour);
+    heavy.length = 0; heavy.push(...h2); key.length = shade.length = colour.length = 0; key.push(...k2); shade.push(...s2); colour.push(...c2);
     const rc = rndS(16), axX = SXa + 9.5 * sc, DG = { 0: [[[0, 0], [2, 0], [2, 4], [0, 4], [0, 0]]], 1: [[[1, 0], [1, 4]]], 2: [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 4], [2, 4]]], 3: [[[0, 0], [2, 0], [2, 4], [0, 4]], [[0, 2], [2, 2]]], 4: [[[0, 0], [0, 2], [2, 2]], [[2, 0], [2, 4]]], 5: [[[2, 0], [0, 0], [0, 2], [2, 2], [2, 4], [0, 4]]], 6: [[[2, 0], [0, 0], [0, 4], [2, 4], [2, 2], [0, 2]]], 7: [[[0, 0], [2, 0], [2, 4]]], 8: [[[0, 0], [2, 0], [2, 4], [0, 4], [0, 0]], [[0, 2], [2, 2]]], 9: [[[2, 2], [0, 2], [0, 0], [2, 0], [2, 4]]] };
     const yEnd = cores.at(-1).yb + cores.at(-1).ry; let lastD = 0;
     for (let d = 0; gy0 + d <= yEnd; d += 5) {
@@ -1150,9 +1365,9 @@ function build(o) {
   for (const [p, c] of catRoot) for (let i = 0; i < p.length - 1; i++) { const a = p[i], b = p[i + 1], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5)); for (let j = 0; j <= k; j++) { const x = a[0] + (b[0] - a[0]) * j / k, y = a[1] + (b[1] - a[1]) * j / k; nRoot++; minMargin = Math.min(minMargin, y - gY(x)); } }
   let nMycIn = 0, nMycS = 0, nMycOb = 0; if (tightG) { for (const [p, c] of catMyc) for (let i = 0; i < p.length - (c ? 0 : 1); i++) { const a = p[i], b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 0.5)); for (let j = 1; j < k; j++) { nMycS++; const qx = a[0] + (b[0] - a[0]) * j / k, qy = a[1] + (b[1] - a[1]) * j / k; if (tightG.test(qx, qy)) nMycIn++; if (chkG.test(qx, qy)) nMycOb++; } } }
   const order = l => orderPaths(l);
-  const R = { W, H, o, key: order(key), shade: order(shade), colour: order(colour), stones, hollows: hollows.length, notes };
-  const len = L => L.reduce((a, [p, c]) => a + plen(p, c), 0) / 1000, total = len(R.key) + len(R.shade) + len(R.colour);
-  let npts = 0; for (const L of [R.key, R.shade, R.colour]) for (const [p] of L) npts += p.length;
+  const R = { W, H, o, heavy: order(heavy), key: order(key), shade: order(shade), colour: order(colour), stones, hollows: hollows.length, notes };
+  const len = L => L.reduce((a, [p, c]) => a + plen(p, c), 0) / 1000, total = len(R.heavy) + len(R.key) + len(R.shade) + len(R.colour);
+  let npts = 0; for (const L of [R.heavy, R.key, R.shade, R.colour]) for (const [p] of L) npts += p.length;
   R.ms = performance.now() - t0; R.total = total; R.nRoot = nRoot; R.nStones = stones.length; R.texK = texK;
   const kb = Math.round(npts * 16 / 1024);
   R.gates = [
@@ -1174,15 +1389,15 @@ function draw(r) {
   cv.width = Math.round(r.W * k * devicePixelRatio); cv.height = Math.round(r.H * k * devicePixelRatio);
   cv.style.width = Math.round(r.W * k) + "px";
   const c = cv.getContext("2d"); c.setTransform(k * devicePixelRatio, 0, 0, k * devicePixelRatio, 0, 0);
-  c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineJoin = c.lineCap = "round";
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineJoin = c.lineCap = "round";
   const stroke = (paths, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const [p, cl] of paths) { p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); } c.stroke(); };
   const colr = r.o.colourpen === "water" ? "#2a6fb0" : "#a0522d";
-  stroke(r.shade, "#6b6356", 0.3); stroke(r.colour, colr, 0.3); stroke(r.key, "#26200f", 0.4);
+  stroke(r.shade, "#6b6356", 0.3); stroke(r.colour, colr, 0.3); stroke(r.key, "#26200f", 0.4); stroke(r.heavy, "#26200f", 0.6);
   const len = ps => ps.reduce((a, [p, cl]) => a + plen(p, cl), 0) / 1000;
-  $("stats").innerHTML = `key 0.4 pen: <b>${len(r.key).toFixed(1)} m</b>, ${r.key.length} paths · shade 0.3 pen: <b>${len(r.shade).toFixed(1)} m</b>, ${r.shade.length} paths · colour pen: <b>${len(r.colour).toFixed(1)} m</b>, ${r.colour.length} paths · ${r.nStones} stones, ${r.hollows} hollows · ${r.ms.toFixed(0)} ms<br>`
+  $("stats").innerHTML = (r.heavy.length ? `heavy 0.6 pen: <b>${len(r.heavy).toFixed(1)} m</b>, ${r.heavy.length} paths · ` : "") + `key 0.4 pen: <b>${len(r.key).toFixed(1)} m</b>, ${r.key.length} paths · shade 0.3 pen: <b>${len(r.shade).toFixed(1)} m</b>, ${r.shade.length} paths · colour pen: <b>${len(r.colour).toFixed(1)} m</b>, ${r.colour.length} paths · ${r.nStones} stones, ${r.hollows} hollows · ${r.ms.toFixed(0)} ms<br>`
     + (r.notes.length ? `<span class="note">note: ${r.notes.join("; ")}</span><br>` : "") + r.gates.map(([n, ok, v]) => `<span class="${ok ? "pass" : "fail"}">${ok ? "pass" : "FAIL"}</span> ${n}: ${v}`).join("<br>");
 }
-const penLayers = r => [{ name: "key", colour: "000000", w: 0.4, paths: r.key }, { name: "shade", colour: "555555", w: 0.3, paths: r.shade }, { name: "colour", colour: r.o.colourpen === "water" ? "2a6fb0" : "a0522d", w: 0.3, paths: r.colour }].filter(L => L.paths.length);
+const penLayers = r => [{ name: "heavy", colour: "000000", w: 0.6, paths: r.heavy }, { name: "key", colour: "000000", w: 0.4, paths: r.key }, { name: "shade", colour: "555555", w: 0.3, paths: r.shade }, { name: "colour", colour: r.o.colourpen === "water" ? "2a6fb0" : "a0522d", w: 0.3, paths: r.colour }].filter(L => L.paths.length);
 const cornerTicks = (W, H, a = 3, e = 1) => [[[e, e + a], [e, e], [e + a, e]], [[W - e - a, e], [W - e, e], [W - e, e + a]], [[W - e, H - e - a], [W - e, H - e], [W - e - a, H - e]], [[e + a, H - e], [e, H - e], [e, H - e - a]]].map(p => [p, false]);
 function toSVG(r, only = null, ticks = false) {
   const f = v => v.toFixed(3), group = L => `<g id="pen-${L.name}" stroke="#${L.colour}" stroke-width="${L.w}" stroke-linecap="round" stroke-linejoin="round">\n`

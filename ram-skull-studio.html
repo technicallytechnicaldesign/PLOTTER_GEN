@@ -103,6 +103,38 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
   .dock-say { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
 </style>
 <script id="studio-dock">(function dock() {
   if (typeof document === "undefined" || !document.querySelector) return;
@@ -304,7 +336,20 @@ aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62e
     refresh();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
-})();</script>
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
 
 <body>
 <header>
@@ -494,7 +539,10 @@ function skullLines(o, ss, unitsPerMm, rand) {
     const mx = q => q.map(([x, y]) => [s * x, y]);
 
     const rim = ell(s * 33, 48, 10.5, 13, 0, TAU, 40, s * 0.18), socket = ell(s * 34, 48.5, 6.5, 9.5, 0, TAU, 32, s * 0.18);
-    line(rim, true); line(socket, true); dark([socket], s > 0 ? 45 : 135); mid([rim, socket], s > 0 ? 60 : 120);
+    line(rim, true); line(socket, true); if (o.dark !== "off") {
+      dark([socket], s > 0 ? 45 : 135);
+      const nr = floor(62 / (hp * 1.7)); for (let k = 0; k < nr; k++) { const j = k / nr * 40, a = ell(s * 33, 48, 10.5, 13, 0, TAU, 40, s * 0.18), b = ell(s * 34, 48.5, 6.5, 9.5, 0, TAU, 40, s * 0.18), at = (q, v) => { const i = floor(v) % 40, f = v - floor(v), p = q[i], w = q[(i + 1) % 40]; return [lerp(p[0], w[0], f), lerp(p[1], w[1], f)]; }, p = at(b, j), q = at(a, j), e = 0.35 + 0.6 * (0.5 - 0.5 * cos((j / 40) * TAU - 3.9)); shade([p, [lerp(p[0], q[0], e), lerp(p[1], q[1], e)]]); }
+    }
 
     line(mx(curve(t => [35 - 12 * t, 62 + 28 * t - 4 * sin(PI * t)], 12)));
 
@@ -506,7 +554,13 @@ function skullLines(o, ss, unitsPerMm, rand) {
 
     line(mx(ell(11, 42, 1.4, 1.8, 0, TAU, 10)), true); line(mx(ell(13, 88, 1.1, 1.5, 0, TAU, 10)), true);
 
-    if (s > 0) { const edge = SKULL.filter(([x, y]) => x > 0 && y > 60 && y < 128); K_inside(SKULL, () => mid([[...edge, ...edge.slice().reverse().map(([x, y]) => [x - 10, y])]], 30), S, sc); }
+    if (o.dark !== "off") for (let y = 5, k = 0; y < 126; y += hp * 1.55, k++) {
+      if (y > 30 && y < 64) continue;
+      let xr = 0; for (let i = 0; i < SKULL.length; i++) { const a = SKULL[i], b = SKULL[(i + 1) % SKULL.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) xr = max(xr, a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); }
+      if (xr < 5) continue;
+      const len = xr * (s > 0 ? 0.46 : 0.2) * (0.62 + 0.38 * sin(y * 0.11 + 1)) * (k % 2 ? 0.6 : 1), q = []; for (let i = 0; i <= 8; i++) { const v = i / 8; q.push([s * (xr - 0.5 - len * v), y + 0.16 * len * sin(v * PI / 2)]); }
+      const nd = y > 104 ? 6.5 : y > 58 ? 7.5 : 0; const keep = q.filter(p => abs(p[0]) > nd); if (keep.length > 2) shade(keep);
+    }
   }
 
   line(curve(t => [0.9 * sin(t * 40) + 0.5 * (rand() - 0.5), 2 + 54 * t], 60));
@@ -638,7 +692,12 @@ function inkMount(o, M, k, ox, oy, rand, pens) {
 
     if (o.label !== "none") {
       const s = o.label === "latin" ? "OVIS ARIES" : o.label === "ram" ? `${2 ** min(M.A + 2, 12)} MB RAM` : `${M.A} YEAR${M.A > 1 ? "S" : ""}`, hh = 3.2, wd = s.length * hh * 1.0 + 9, py = oy + k * 146 * M.ss;
-      if (wd < k * 80 * M.ss) { push("line", [[ox - wd / 2, py - hh, zp], [ox + wd / 2, py - hh, zp], [ox + wd / 2, py + hh, zp], [ox - wd / 2, py + hh, zp]], true); for (const q of text(s, ox, py, hh * 0.9)) push("line", q.map(([x, y]) => [x, y, zp])); }
+      if (wd < k * 80 * M.ss) {
+        const w2 = wd / 2 + 2.6, h2 = hh + 0.9, zt = zp - 3 * k, c = 1.6, plate = d => [[-1, -1, PI], [1, -1, 1.5 * PI], [1, 1, 0], [-1, 1, PI / 2]].flatMap(([sx, sy, a0]) => Array.from({ length: 6 }, (_, i) => [ox + sx * (w2 - d - c) + c * cos(a0 + i / 5 * PI / 2), py + sy * (h2 - d - c) + c * sin(a0 + i / 5 * PI / 2)]));
+        Z.poly(plate(-0.5), () => zt); for (const d of [0, 0.8]) push("line", plate(d).map(([x, y]) => [x, y, zt]), true);
+        for (const sg of [-1, 1]) { const x = ox + sg * (w2 - 2.5); push("line", ell(x, py, 0.6, 0.6, 0, TAU, 10).map(([a, b]) => [a, b, zt]), true); push("line", [[x - 0.4, py + 0.25, zt], [x + 0.4, py - 0.25, zt]]); }
+        for (const q of text(s, ox, py, hh * 0.9)) push("line", q.map(([x, y]) => [x, y, zt]));
+      }
     }
   }
 
@@ -823,7 +882,7 @@ function draw(r) {
   const cv = $("cv"), maxW = min(760, max(200, cv.parentElement.clientWidth - 26)), k = min(maxW / r.W, max(1.2, (innerHeight - 90) / r.H));
   cv.width = round(r.W * k * devicePixelRatio); cv.height = round(r.H * k * devicePixelRatio); cv.style.width = round(r.W * k) + "px";
   const c = cv.getContext("2d"); c.setTransform(k * devicePixelRatio, 0, 0, k * devicePixelRatio, 0, 0);
-  c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, r.W, r.H); c.lineJoin = c.lineCap = "round";
+  c.fillStyle = "#ffffff"; c.fillRect(0, 0, r.W, r.H); c.lineJoin = c.lineCap = "round";
   for (const L of penLayers(r)) { c.strokeStyle = L.cut ? "#d0271c" : COL[L.name] || "#" + L.colour; c.lineWidth = L.cut ? 0.25 : L.w; c.setLineDash(L.cut ? [1.6, 1.1] : []); c.beginPath(); for (const [q, cl] of L.cut ? L.paths.slice(0, -1) : L.paths) { q.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (cl) c.closePath(); } c.stroke(); }
   c.setLineDash([]);
   const lenm = L => L.reduce((a, [q]) => a + pathLen(q), 0) / 1000;
@@ -845,7 +904,7 @@ const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +
 let last = null, pending = 0;
 function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
 const RECOLOUR = new Set(["ramcol"]);
-function run(k) { sync(); if (last && RECOLOUR.has(k)) { last.o = { ...last.o, ...read() }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
+function run(k) { sync(); if (last && RECOLOUR.has(k)) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "computing"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
 
 const BASE = { view: "one", age: 8, count: 4, layers: 4, seed: 7, curl: 400, tight: 0.2, hsize: 1, girth: 1, spread: 58, flare: 0.16, rise: 40, ridges: 1, plaque: "shield", part: "together", cut: "none", cutoff: 2, label: "age", ram: "none", ramcol: "green", dark: "cross", hp: 0.8, engrave: 28, page: "190x250", margin: 10 };
 const P = o => ({ ...BASE, ...o });

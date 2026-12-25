@@ -30,6 +30,7 @@
     "wing": "off",
     "moon": "crescent",
     "cross": "on",
+    "starshape": "sparkle",
     "ground": "dashes",
     "cpen": "feathers",
     "ccol": "7a4a1e",
@@ -37,7 +38,7 @@
     "page": "190x250",
     "ticks": "split"
   },
-  "sourceHash": "847d336beed5df90a89da2d9de6b1c87d84d77e3fe8a2afd40a2add63c58894e",
+  "sourceHash": "5a47bbb66fbdc64a6cb5bc00d61960a190e6442c966f98bfcfd6c6aa5f63e38e",
   "svg": "site/art/kiwi-night.svg",
   "image": "site/art/kiwi-night.webp",
   "page": "190x250",

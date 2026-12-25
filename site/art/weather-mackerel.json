@@ -38,9 +38,10 @@
     "seahatch": "shore",
     "frame": "on",
     "page": "250x190",
+    "lines": "plain",
     "ticks": "split"
   },
-  "sourceHash": "f4e5779f1f9f115e266bfcfe589533b3b15569e3831a8bb7f60a04cb5c9d2e7c",
+  "sourceHash": "2b5f7622c96f588e08c81f6fe12255dde536d8f61912d872d7810fb6d7c1ca9f",
   "svg": "site/art/weather-mackerel.svg",
   "image": "site/art/weather-mackerel.webp",
   "page": "250x190",

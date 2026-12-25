@@ -18,6 +18,7 @@
     "pitch": "0.8",
     "margin": "12",
     "view": "patent",
+    "build": "mixed",
     "flesh": "faint",
     "netkind": "circuit",
     "netpen": "colour",
@@ -33,7 +34,7 @@
     "page": "210x297",
     "ticks": "split"
   },
-  "sourceHash": "fc8e15377145cbf87b0ae2271112919b279af743f6feb80b307b6d67555bcd92",
+  "sourceHash": "331ad4334be31ed8ea1de8cfa1262f27ba060d109d6d203e408ed5cbfd7c5657",
   "svg": "site/art/meatsack-ocular.svg",
   "image": "site/art/meatsack-ocular.webp",
   "page": "210x297",
