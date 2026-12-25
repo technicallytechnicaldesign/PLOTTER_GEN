@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goose crimes studio</title>
+<style>
+:root {
+  --page:#f4efe3; --surface:#fbf7ec; --ink:#26200f; --ink-2:#5b5340; --muted:#736b56;
+  --grid:#e2d9c3; --ring:rgba(56,44,16,0.14); --accent:#7a5c00; --on-accent:#ffffff;
+  --accent-2:#275e39; --good:#2f7a2f; --warn:#a06a00; --crit:#b03a30;
+  --font-body:Georgia,"Times New Roman",serif; --font-head:Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Consolas,monospace; --radius:4px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; } }
+:root[data-theme="dark"] {
+  --page:#171410; --surface:#211d16; --ink:#f0e9d8; --ink-2:#c4baa2; --muted:#8b8168;
+  --grid:#383226; --ring:rgba(240,233,216,0.12); --accent:#d9a514; --on-accent:#171410;
+  --accent-2:#7fbf94; --good:#4caf50; --warn:#e0a828; --crit:#e07a6e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font-body); line-height:1.6; }
+header { padding:28px 24px 8px; max-width:1200px; margin:0 auto; }
+h1 { font-weight:normal; font-size:1.8rem; margin:0; }
+.sub { color:var(--muted); font-style:italic; font-size:0.92rem; margin:2px 0 0; max-width:75ch; }
+.wrap { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:16px 24px 48px; max-width:1200px; margin:0 auto; }
+@media (max-width:760px) { .wrap { grid-template-columns:1fr; padding:12px 16px 40px; } header { padding:20px 16px 4px; } }
+aside { background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius); padding:14px 16px; align-self:start; }
+fieldset { border:0; border-top:1px solid var(--grid); margin:12px 0 0; padding:10px 0 0; }
+fieldset:first-of-type { border-top:0; margin-top:0; padding-top:0; }
+legend { font-style:italic; color:var(--accent); font-size:0.9rem; padding:0; }
+label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:0.86rem; color:var(--ink-2); margin:6px 0 0; }
+label output { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink); }
+input[type=range] { grid-column:1 / -1; width:100%; accent-color:var(--accent); margin:2px 0 0; }
+select { font:inherit; font-size:0.86rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:2px 4px; max-width:170px; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+button { font:inherit; font-size:0.84rem; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.go { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+main { min-width:0; }
+.paper { background:#fbf7ec; border:1px solid var(--grid); border-radius:var(--radius); box-shadow:0 1px 0 var(--ring); display:flex; justify-content:center; padding:12px; }
+canvas { display:block; max-width:100%; height:auto; }
+.stats { font-family:var(--font-mono); font-size:0.78rem; color:var(--ink-2); margin-top:10px; line-height:1.7; }
+.stats b { font-weight:normal; color:var(--ink); }
+.pass { color:var(--good); } .note { color:var(--warn); } .fail { color:var(--crit); }
+.hint { color:var(--muted); font-size:0.78rem; font-style:italic; line-height:1.45; margin:8px 0 0; }
+.foot { color:var(--muted); font-size:0.85rem; font-style:italic; margin-top:14px; max-width:75ch; }
+code { font-family:var(--font-mono); font-size:0.85em; }
+</style>
+
+<style id="studio-dock-css">
+aside fieldset > legend { cursor:pointer; user-select:none; display:flex; align-items:center; gap:6px; width:100%; }
+aside fieldset > legend::before { content:"\25BE"; font-style:normal; font-size:0.8em; color:var(--muted); width:0.9em; display:inline-block; transition:transform .12s; }
+aside fieldset.dock-folded > legend::before { transform:rotate(-90deg); }
+aside fieldset > legend:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+aside fieldset.dock-folded:not(.dock-peek) > :not(legend) { display:none !important; }
+aside fieldset.dock-folded { padding-bottom:0; }
+aside fieldset > legend[data-changed]::after { content:attr(data-changed); margin-left:auto; font:0.68rem var(--font-mono, monospace); font-style:normal; color:var(--muted); }
+html:not([data-dock-all]) aside .dock-off { display:none !important; }
+html[data-dock-all] aside .dock-off { opacity:0.45; }
+aside .dock-hide { display:none !important; }
+aside fieldset { min-width:0; }
+aside input[type=range] { cursor:pointer; min-height:20px; }
+aside label { position:relative; }
+aside .dock-changed::after { content:""; position:absolute; left:-9px; top:0.62em; width:5px; height:5px; border-radius:50%; background:var(--accent); }
+.dock-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; padding:0 0 8px; border-bottom:1px solid var(--grid); font-size:0.78rem; color:var(--muted); }
+.dock-bar button { font-size:0.76rem; padding:2px 8px; }
+.dock-find { flex:1 1 120px; min-width:0; font:inherit; font-size:0.82rem; padding:4px 8px; background:var(--page); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); }
+.dock-find:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+.dock-none { font-style:italic; font-size:0.82rem; color:var(--muted); margin:8px 0 0; }
+.dock-keys { flex-basis:100%; font-size:0.76rem; line-height:1.6; color:var(--ink-2, var(--ink)); background:var(--page); border:1px solid var(--grid); border-radius:var(--radius); padding:6px 10px; margin:2px 0 0; }
+.dock-keys kbd { font:0.72rem var(--font-mono, monospace); border:1px solid var(--grid); border-bottom-width:2px; border-radius:3px; padding:0 4px; background:var(--surface); }
+.dock-actions { position:sticky; bottom:-14px; z-index:2; display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:14px 0 -14px; padding:9px 0 11px; background:var(--surface); border-top:1px solid var(--grid); box-shadow:0 -6px 12px -10px var(--ring); }
+.dock-actions button { font-size:0.8rem; padding:4px 10px; }
+.dock-actions button:disabled { opacity:0.4; cursor:default; }
+.dock-actions button:disabled:hover { border-color:var(--grid); }
+.dock-actions .dock-go { margin-left:auto; background:var(--accent); color:var(--on-accent, #fff); border-color:var(--accent); }
+.dock-say { flex-basis:100%; min-height:1.2em; font-size:0.74rem; font-style:italic; color:var(--muted); margin:0; }
+.dock-frame { position:relative; }
+.dock-size { position:absolute; top:6px; right:6px; z-index:3; font:inherit; font-size:0.72rem; line-height:1.2; padding:3px 8px; background:var(--surface); color:var(--ink); border:1px solid var(--grid); border-radius:var(--radius); opacity:0.88; cursor:pointer; }
+.dock-size:hover { opacity:1; border-color:var(--accent); }
+@media (min-width:761px) {
+  .wrap > aside { position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:thin; }
+  html:not([data-dock-img="wide"]) .dock-frame canvas { max-height:calc(100vh - 48px); width:auto; }
+}
+@media (max-width:760px) {
+  .wrap { display:flex !important; flex-direction:column; }
+  .wrap > main { display:contents; }
+  .wrap > main > * { order:2; min-width:0; }
+  .wrap > main > .dock-frame { order:0; }
+  .wrap > aside { order:1; }
+  .dock-frame { position:sticky; top:0; z-index:4; box-shadow:0 6px 14px -8px var(--ring), 0 1px 0 var(--grid); }
+  html[data-dock-img="off"] .dock-frame { position:relative; box-shadow:none; }
+  .dock-frame canvas { width:auto; max-height:42vh; }
+  html[data-dock-img="s"] .dock-frame canvas { max-height:26vh; }
+  html[data-dock-img="l"] .dock-frame canvas { max-height:62vh; }
+  html[data-dock-img="off"] .dock-frame canvas { max-height:none; width:100%; }
+  .dock-actions { bottom:0; flex-wrap:nowrap; gap:4px; padding:7px 0 8px; }
+  .dock-actions button { padding:5px 7px; font-size:0.76rem; white-space:nowrap; }
+  .dock-say { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { aside fieldset > legend::before { transition:none; } }
+
+
+html:root:root:root { --page:#f2f4f6; --surface:#fff; --ink:#111316; --ink-2:#454b54; --muted:#59616c; --grid:#cbd0d6; --ring:transparent; --accent:#e52b20; --on-accent:#fff; --accent-2:#111316; --good:#1d6b3c; --warn:#8a5a00; --crit:#c01f16; --yellow:#f7e31c; --font-body:Arial,Helvetica,sans-serif; --font-head:Arial,Helvetica,sans-serif; --font-mono:Consolas,'Courier New',monospace; --radius:0; color-scheme:light; }
+body header { max-width:none; margin:0; padding:20px 32px 16px; background:#fff; border-bottom:1px solid var(--ink); }
+body header h1 { font:700 clamp(1.7rem,3vw,2.5rem)/1.05 var(--font-head); letter-spacing:-.045em; }
+body header .sub { font-style:normal; font-size:.86rem; line-height:1.5; margin-top:8px; }
+.pg-home { display:inline-block; margin:0 0 12px; font:700 .74rem var(--font-mono); letter-spacing:.03em; color:var(--ink); text-underline-offset:4px; }
+.pg-home:hover { background:var(--yellow); }
+body .wrap { max-width:1500px; grid-template-columns:320px 1fr; padding-top:24px; }
+@media (max-width:760px) { body .wrap { grid-template-columns:1fr; } body header { padding:16px; } }
+body aside { border-color:var(--ink); }
+body aside legend { font:700 .72rem var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); }
+body aside label { font-size:.82rem; }
+body aside select, body aside input:not([type=range]):not([type=checkbox]) { background:#fff; }
+body aside input[type=range] { accent-color:var(--accent); }
+body button { background:#fff; font-size:.78rem; }
+body button:hover { border-color:var(--ink); background:var(--yellow); color:var(--ink); }
+body button.go, body .dock-actions .dock-go { background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+body button.go:hover, body .dock-actions .dock-go:hover { background:var(--accent); border-color:var(--accent); color:#fff; }
+body button[aria-pressed=true], body button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+body .paper { background:#fff; border-color:var(--ink); box-shadow:none; }
+body .hint, body .foot { font-style:normal; }
+body :focus-visible { outline:3px solid #245ce5; outline-offset:2px; }
+@media (max-width:760px) { body .dock-actions { flex-wrap:wrap; } body .dock-actions button { font-size:.72rem; padding:5px 6px; } body { overflow-x:clip; } }
+
+
+
+.ready { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:12px 0 0; padding:10px 12px; background:var(--surface); border:1px solid var(--grid); border-left:5px solid var(--good); font-size:.86rem; }
+.ready.bad { border-left-color:var(--crit); }
+.ready button { margin-left:auto; }
+.ready[hidden] { display:none; }
+
+</style>
+<script id="studio-dock">(function dock() {
+  if (typeof document === "undefined" || !document.querySelector) return;
+  const key = "plg-dock:" + location.pathname.split("/").pop();
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {} };
+  const phone = () => matchMedia("(max-width:760px)").matches;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+  const mod = mac ? "⌘" : "Ctrl";
+  const run = () => {
+    const aside = document.querySelector(".wrap > aside"), main = document.querySelector(".wrap > main");
+    if (!aside || !main || aside.dataset.dock) return;
+    aside.dataset.dock = "1";
+    const sets = [...aside.querySelectorAll("fieldset")].filter(f => f.querySelector(":scope > legend"));
+    const name = f => f.querySelector(":scope > legend").textContent.trim();
+    let st = load() || { folded: phone() ? sets.slice(1).map(name) : [], img: phone() ? "m" : "fit" };
+    const persist = () => { st.folded = sets.filter(f => f.classList.contains("dock-folded")).map(name); save(st); };
+    const setFold = (f, on) => { f.classList.toggle("dock-folded", on); f.querySelector(":scope > legend").setAttribute("aria-expanded", String(!on)); };
+    for (const f of sets) {
+      const lg = f.querySelector(":scope > legend");
+      lg.setAttribute("role", "button"); lg.tabIndex = 0; lg.title = "Fold or open this group";
+      setFold(f, st.folded.includes(name(f)));
+      const flip = () => { setFold(f, !f.classList.contains("dock-folded")); persist(); };
+      lg.addEventListener("click", flip);
+      lg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    const bar = document.createElement("div");
+    bar.className = "dock-bar";
+    bar.innerHTML = '<input type="search" class="dock-find" placeholder="Find a control" aria-label="Find a control" autocomplete="off" spellcheck="false"><button type="button" data-a="fold" title="Fold every group">Fold all</button><button type="button" data-a="open" title="Open every group">Open all</button><button type="button" data-a="keys" title="Keyboard shortcuts" aria-expanded="false">Keys</button>';
+    const findBox = bar.querySelector(".dock-find");
+    const keys = document.createElement("p");
+    keys.className = "dock-keys"; keys.hidden = true;
+    keys.innerHTML = `<kbd>/</kbd> find a control &nbsp; <kbd>Esc</kbd> clear it<br><kbd>${mod}</kbd>+<kbd>Z</kbd> undo &nbsp; <kbd>${mod}</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo<br><kbd>R</kbd> reroll &nbsp; <kbd>${mod}</kbd>+<kbd>S</kbd> export SVG<br>Double-click a slider to put it back.`;
+    bar.appendChild(keys);
+    bar.addEventListener("click", e => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === "keys") { keys.hidden = !keys.hidden; e.target.setAttribute("aria-expanded", String(!keys.hidden)); return; }
+      for (const f of sets) setFold(f, a === "fold"); persist();
+    });
+    aside.prepend(bar);
+    relevance(aside, sets, bar, st, save);
+    const none = document.createElement("p");
+    none.className = "dock-none"; none.hidden = true; none.textContent = "No control matches.";
+    bar.after(none);
+    const find = () => {
+      const q = findBox.value.trim().toLowerCase();
+      let any = false;
+      for (const f of sets) {
+        const lg = name(f).toLowerCase().includes(q), kids = [...f.children].filter(k => k.tagName !== "LEGEND");
+        let hit = 0;
+        for (const k of kids) { const show = !q || lg || k.textContent.toLowerCase().includes(q) || [...k.querySelectorAll("option")].some(o => o.textContent.toLowerCase().includes(q)); k.classList.toggle("dock-hide", !show); if (show) hit++; }
+        f.classList.toggle("dock-hide", !!q && !hit && !lg);
+        f.classList.toggle("dock-peek", !!q);
+        if (!q || hit || lg) any = true;
+      }
+      none.hidden = any;
+    };
+    findBox.addEventListener("input", find);
+    findBox.addEventListener("keydown", e => {
+      if (e.key === "Escape") { findBox.value = ""; find(); findBox.blur(); }
+      if (e.key === "Enter") { e.preventDefault(); const el = [...aside.querySelectorAll("input:not(.dock-find), select, textarea, button:not(.dock-bar button)")].find(x => x.offsetParent && !x.closest(".dock-actions")); if (el) el.focus(); }
+    });
+    const controls = () => [...aside.querySelectorAll("input, select, textarea")].filter(el => !el.closest(".dock-bar") && !["file", "button", "submit", "reset", "search"].includes(el.type));
+    const id = (el, i) => el.id || (el.name ? el.name + "=" + (el.type === "radio" ? el.value : "") : "#" + i);
+    const flag = el => el.type === "checkbox" || el.type === "radio";
+    const snap = () => { const o = {}; controls().forEach((el, i) => { o[id(el, i)] = flag(el) ? el.checked : el.value; }); return o; };
+    const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+    const fire = el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
+    let restoring = false;
+    const restore = s => {
+      restoring = true;
+      let n = 0;
+      for (let pass = 0; pass < 2; pass++) controls().forEach((el, i) => {
+        const k = id(el, i); if (!(k in s)) return;
+        if (flag(el)) { if (el.checked !== s[k]) { el.checked = s[k]; if (s[k] || el.type === "checkbox") fire(el); n++; } }
+        else if (el.value !== s[k]) { el.value = s[k]; if (el.value === s[k]) { fire(el); n++; } }
+      });
+      restoring = false;
+      return n;
+    };
+    const start = snap(), past = [start];
+    let at = 0;
+    const acts = document.createElement("div");
+    acts.className = "dock-actions";
+    const mk = (label, title, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.title = title; if (cls) b.className = cls; b.addEventListener("click", fn); acts.appendChild(b); return b; };
+    const say = document.createElement("p");
+    say.className = "dock-say"; say.setAttribute("role", "status"); say.setAttribute("aria-live", "polite");
+    let sayT = 0;
+    const tell = t => { say.textContent = t; clearTimeout(sayT); sayT = setTimeout(() => { say.textContent = ""; }, 2600); };
+    const own = re => [...document.querySelectorAll("aside button, main button")].find(b => !b.closest(".dock-actions, .dock-bar") && !b.classList.contains("dock-size") && re.test(b.textContent.trim()));
+    const exportBtn = own(/^(export|download|save)\b.*svg|^export svg|^download svg/i) || own(/^(export|download)\b/i);
+    const reroll = own(/reroll|re-roll|new seed|another seed|shuffle|randomi[sz]e|surprise|^new \w+$/i);
+    const undoB = mk("↶ Undo", `Undo the last change (${mod}+Z)`, () => undo());
+    const redoB = mk("↷ Redo", `Redo (${mod}+Shift+Z)`, () => redo());
+    const startB = mk("Start over", "Put every control back to how the page opened", () => { if (restore(start)) { record(true); tell("Back to how the page opened."); } });
+    let rerollB = null, exportB = null;
+    if (reroll) rerollB = mk("⟳ " + (/shuffle/i.test(reroll.textContent) ? "Shuffle" : "Reroll"), `${reroll.textContent.trim()} (R)`, () => reroll.click());
+    if (exportBtn) exportB = mk("Export SVG", `${exportBtn.textContent.trim()} (${mod}+S)`, () => exportBtn.click(), "dock-go");
+    acts.appendChild(say);
+    aside.appendChild(acts);
+    const marks = () => {
+      const now = controls();
+      now.forEach((el, i) => { const k = id(el, i), lab = el.closest("label") || el.parentElement; if (!lab || lab === aside || lab.tagName === "FIELDSET") return; const on = k in start && (flag(el) ? el.checked !== start[k] : el.value !== start[k]); if (el.type !== "radio") lab.classList.toggle("dock-changed", on); });
+      for (const f of sets) { const n = [...f.querySelectorAll(".dock-changed")].length, lg = f.querySelector(":scope > legend"); if (n) lg.dataset.changed = n + " changed"; else delete lg.dataset.changed; }
+      undoB.disabled = at === 0; redoB.disabled = at >= past.length - 1; startB.disabled = same(snap(), start);
+      if (exportB) exportB.disabled = exportBtn.disabled;
+      if (rerollB) rerollB.disabled = reroll.disabled;
+    };
+    const record = force => {
+      if (restoring) return;
+      const s = snap();
+      if (!force && same(s, past[at])) { marks(); return; }
+      past.splice(at + 1); past.push(s);
+      if (past.length > 80) past.shift();
+      at = past.length - 1; marks();
+    };
+    const undo = () => { if (at === 0) { tell("Nothing to undo."); return; } at--; restore(past[at]); marks(); tell("Undone."); };
+    const redo = () => { if (at >= past.length - 1) { tell("Nothing to redo."); return; } at++; restore(past[at]); marks(); tell("Redone."); };
+    let t = 0;
+    const later = () => { clearTimeout(t); t = setTimeout(() => record(false), 260); };
+    for (const ev of ["input", "change", "click", "keyup"]) { aside.addEventListener(ev, later, true); main.addEventListener(ev, later, true); }
+    aside.addEventListener("dblclick", e => {
+      const el = e.target;
+      if (el.tagName !== "INPUT" || el.type !== "range") return;
+      const k = id(el, controls().indexOf(el));
+      if (k in start && el.value !== start[k]) { el.value = start[k]; fire(el); tell("Slider put back."); }
+    });
+    document.addEventListener("keydown", e => {
+      const tg = e.target, typing = (tg.isContentEditable || /^(TEXTAREA|SELECT)$/.test(tg.tagName) || (tg.tagName === "INPUT" && !["range", "checkbox", "radio", "button", "color"].includes(tg.type)));
+      const ctl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      if (ctl && k === "z" && !typing) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      else if (ctl && k === "y" && !typing) { e.preventDefault(); redo(); }
+      else if (ctl && k === "s" && exportBtn) { e.preventDefault(); if (!exportBtn.disabled) exportBtn.click(); }
+      else if (!ctl && !e.altKey && !typing && e.key === "/") { e.preventDefault(); findBox.focus(); findBox.select(); }
+      else if (!ctl && !e.altKey && !typing && k === "r" && reroll && !reroll.disabled) { reroll.click(); }
+    });
+    marks();
+    const frame = main.firstElementChild;
+    if (!frame) return;
+    frame.classList.add("dock-frame");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "dock-size";
+    const modes = () => phone() ? ["s", "m", "l", "off"] : ["fit", "wide"];
+    const label = { s: "Image S", m: "Image M", l: "Image L", off: "Unpinned", fit: "Fit window", wide: "Full width" };
+    const apply = () => {
+      if (!modes().includes(st.img)) st.img = phone() ? "m" : "fit";
+      document.documentElement.dataset.dockImg = st.img;
+      btn.textContent = label[st.img];
+      btn.title = phone() ? "Image size while pinned: small, medium, large, or scroll with the page" : "Fit the drawing to the window, or let it run full width";
+    };
+    btn.addEventListener("click", () => { const m = modes(); st.img = m[(m.indexOf(st.img) + 1) % m.length]; apply(); save(st); });
+    frame.appendChild(btn);
+    apply();
+    matchMedia("(max-width:760px)").addEventListener("change", apply);
+  };
+  const relevance = (aside, sets, bar, st, save) => {
+    const rules = [...aside.querySelectorAll("[data-when]")].map(el => ({ el, cl: el.dataset.when.split(";").map(c => c.split(" or ").map(t => t.trim().match(/^(!?)([\w-]+)\s*(?:(!=|=|>|<)\s*(.*))?$/)).filter(Boolean)).filter(c => c.length) }));
+    if (!rules.length) return;
+    const val = id => { const e = document.getElementById(id); return !e ? null : e.type === "checkbox" ? e.checked : e.value; };
+    const test = ([, neg, id, op, rhs]) => {
+      const v = val(id);
+      if (v === null) return true;
+      if (!op) { const on = typeof v === "boolean" ? v : !["", "0", "none", "off"].includes(v); return neg ? !on : on; }
+      if (op === ">") return +v > +rhs;
+      if (op === "<") return +v < +rhs;
+      const hit = rhs.split("|").includes(String(v));
+      return op === "=" ? hit : !hit;
+    };
+    const holds = c => c.some(test);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.title = "Controls the current choices do not use are hidden; show them dimmed";
+    bar.insertBefore(btn, bar.querySelector("button"));
+    const refresh = () => {
+      for (const r of rules) if (r.el.tagName !== "FIELDSET") r.el.classList.toggle("dock-off", !r.cl.every(holds));
+      for (const f of sets) {
+        const own = f.dataset.when ? !rules.find(r => r.el === f).cl.every(holds) : false;
+        const kids = [...f.children].filter(k => k.tagName !== "LEGEND" && !k.hidden);
+        f.classList.toggle("dock-off", own || (kids.length > 0 && kids.every(k => k.classList.contains("dock-off"))));
+      }
+      const n = aside.querySelectorAll(".dock-off :is(input:not([type=file]), select)").length;
+      document.documentElement.toggleAttribute("data-dock-all", !!st.all);
+      btn.textContent = st.all ? "Hide unused" : `Show unused (${n})`;
+      btn.disabled = !n && !st.all;
+    };
+    btn.addEventListener("click", () => { st.all = !st.all; save(st); refresh(); });
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; queueMicrotask(() => { queued = false; refresh(); }); } };
+    for (const id of new Set(rules.flatMap(r => r.cl.flat().map(t => t[2])))) {
+      const e = document.getElementById(id);
+      if (!e) continue;
+      for (const key of ["value", "checked", "selectedIndex"]) {
+        const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), key);
+        if (d && d.set) Object.defineProperty(e, key, { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); later(); } });
+      }
+    }
+    aside.addEventListener("input", later);
+    aside.addEventListener("change", later);
+    refresh();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
+(() => { const run = () => { const h = document.querySelector("header"); if (!h || h.querySelector(".pg-home")) return; const a = document.createElement("a"); a.className = "pg-home"; a.href = "index.html#explore"; a.textContent = "P/G \u2197 All studios"; h.prepend(a); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+
+(() => { const run = () => {
+  const s = document.getElementById("stats"); if (!s || document.querySelector(".ready")) return;
+  const bar = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"), more = document.createElement("button");
+  bar.className = "ready"; bar.setAttribute("role", "status"); more.type = "button"; more.textContent = "Show measurements"; more.setAttribute("aria-expanded", "false"); bar.append(b, t, more); s.before(bar); s.hidden = true;
+  more.onclick = () => { s.hidden = !s.hidden; more.textContent = s.hidden ? "Show measurements" : "Hide measurements"; more.setAttribute("aria-expanded", String(!s.hidden)); };
+  const up = () => { const bad = [...s.querySelectorAll(".fail")].map(e => e.textContent.trim()).filter(Boolean), busy = !s.querySelector(".pass, .fail"); if (busy && s.textContent.trim().length > 12) { bar.hidden = true; s.hidden = false; } else if (bar.hidden) { bar.hidden = false; s.hidden = true; more.textContent = "Show measurements"; } bar.classList.toggle("bad", bad.length > 0); b.textContent = bad.length ? "Not ready to plot" : busy ? "Drawing" : "Ready to plot"; t.textContent = bad.length ? bad[0] + (bad.length > 1 ? ` (and ${bad.length - 1} more)` : "") : ""; };
+  new MutationObserver(up).observe(s, { childList: true, subtree: true, characterData: true }); up();
+}; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run(); })();
+
+</script>
+
+</head>
+<body>
+<header>
+  <h1>Goose crimes studio</h1>
+  <p class="sub">One goose, many offences. Pick what it stole, how it is standing and how cross it is, then cut the evidence from one colour of vinyl.</p>
+</header>
+<div class="wrap">
+<aside>
+  <fieldset><legend>Presets</legend>
+    <div class="row"><button data-preset="armed">Armed</button><button data-preset="honk">Honk</button><button data-preset="charge">Coming at you</button><button data-preset="swagger">Off with the bread</button><button data-preset="sneak">Sausage job</button><button data-preset="mug">Mugshot</button><button data-preset="farmyard">Farmyard knife</button><button data-preset="swag">Loot bag</button><button data-preset="whitehonk">White honk</button><button data-preset="wanted">Carved block</button><button data-preset="phone">Lost phone</button><button data-preset="sheet">Four suspects</button></div>
+  </fieldset>
+  <fieldset><legend>The crime</legend>
+    <label>Pose <select id="comp"><option value="loom" selected>standing over you</option><option value="honk">honk, wings up</option><option value="charge">neck-down charge</option><option value="swagger">smug walk-off</option><option value="sneak">sneaking</option><option value="mug">mugshot</option><option value="mix">a mix (sheets)</option></select></label>
+    <label>Stolen <select id="loot"><option value="knife" selected>a knife</option><option value="baguette">a baguette</option><option value="sandwich">your sandwich</option><option value="keys">your keys</option><option value="sausages">a string of sausages</option><option value="sock">one sock</option><option value="phone">your phone</option><option value="bag">a bag of loot</option><option value="none">nothing yet</option><option value="mix">a mix (sheets)</option></select></label>
+    <label>Anger <output id="o-anger"></output><input type="range" id="anger" min="0" max="1" step="0.05" value="0.8"></label>
+    <label>Chaos <output id="o-chaos"></output><input type="range" id="chaos" min="0" max="1" step="0.05" value="0.6"></label>
+    <label>Cutting <select id="detail"><option value="easy" selected>easy to weed</option><option value="fine">all the feathers, fiddly</option></select></label>
+    <label>Goose <select id="breed"><option value="canada" selected>Canada, solid</option><option value="white">farmyard, outline</option></select></label>
+    <label>Facing <select id="flip"><option value="right" selected>right</option><option value="left">left</option></select></label>
+    <label>Honk lines <output id="o-noise"></output><input type="range" id="noise" min="0" max="1" step="0.05" value="0.6"></label>
+    <label>Charge sheet <select id="caption"><option value="none" selected>no words</option><option value="charge">the charge</option><option value="own">your own words</option></select></label>
+    <label data-when="caption=own">Your words <input type="text" id="words" maxlength="34" value="HONK"></label>
+    <label>Frame <select id="frame"><option value="none" selected>none, die-cut</option><option value="moon">full moon behind</option><option value="border">square border</option><option value="bcircle">carved block, round</option><option value="bsquare">carved block, square</option></select></label>
+    <label>Seed <output id="o-seed"></output><input type="range" id="seed" min="1" max="999" step="1" value="13"></label>
+    <div class="row"><button id="reroll">New seed</button><button id="offence">Random offence</button></div>
+    <p class="hint">Honk lines and the open bill need an empty mouth: pick "nothing yet".</p>
+  </fieldset>
+  <fieldset><legend>Carving</legend>
+    <label>Cut style <select id="style"><option value="engraved">engraved: tonal hatching</option><option value="rough">rough: all of it, heavy</option><option value="knife" selected>knife: facets, V-cuts, chips</option><option value="clean">clean: smooth gouges</option></select></label>
+    <label>Cut density <output id="o-density"></output><input type="range" id="density" min="0.4" max="1.6" step="0.05" value="1"></label>
+    <label>Gouge width <output id="o-gouge"></output><input type="range" id="gouge" min="0.6" max="1.6" step="0.05" value="1"></label>
+    <label>Hand wobble (mm) <output id="o-wobble"></output><input type="range" id="wobble" min="0" max="0.8" step="0.05" value="0.2"></label>
+    <label>Halo cut round figures (mm) <output id="o-halo"></output><input type="range" id="halo" min="0.8" max="4" step="0.1" value="1.4"></label>
+    <label>Scraps left round the edges <output id="o-scraps"></output><input type="range" id="scraps" min="0" max="1" step="0.05" value="0"></label>
+    <label data-when="frame=border|bcircle|bsquare">Frame band (mm) <output id="o-band"></output><input type="range" id="band" min="1.5" max="8" step="0.25" value="3"></label>
+    <label>Background chatter <output id="o-chatter"></output><input type="range" id="chatter" min="0" max="1" step="0.05" value="0.4"></label>
+  </fieldset>
+  <fieldset><legend>Decal</legend>
+    <label>Size, longest side (mm) <output id="o-size"></output><input type="range" id="size" min="40" max="260" step="5" value="150"></label>
+    <label>Layout <select id="layout"><option value="single" selected>one decal</option><option value="sheet">a sheet of copies</option></select></label>
+    <label data-when="layout=sheet">Copies on a sheet <output id="o-copies"></output><input type="range" id="copies" min="2" max="16" step="1" value="6"></label>
+    <label>Vinyl <select id="vinyl"><option value="adhesive" selected>adhesive (as seen)</option><option value="iron">iron-on (cut mirrored)</option></select></label>
+    <label>Weeding box <select id="weed"><option value="on" selected>on, own layer</option><option value="off">off</option></select></label>
+    <label>Weeding box margin (mm) <output id="o-weedm"></output><input type="range" id="weedm" min="1" max="10" step="0.5" value="3"></label>
+  </fieldset>
+  <fieldset><legend>Vinyl rules</legend>
+    <label>Thinnest vinyl (mm) <output id="o-minw"></output><input type="range" id="minw" min="0.4" max="2" step="0.05" value="1"></label>
+    <label>Thinnest weeded gap (mm) <output id="o-mingap"></output><input type="range" id="mingap" min="0.3" max="1.5" step="0.05" value="0.8"></label>
+    <label>Smallest vinyl piece (mm&sup2;) <output id="o-minisle"></output><input type="range" id="minisle" min="0.5" max="10" step="0.5" value="10"></label>
+    <label>Smallest weeded hole (mm&sup2;) <output id="o-minhole"></output><input type="range" id="minhole" min="0.3" max="6" step="0.1" value="4"></label>
+    <p class="hint">Anything thinner, narrower or smaller is cleaned away before the outline is traced, so tips of gouges blunt and specks drop out. These sizes are guesses until a weeding test is cut.</p>
+  </fieldset>
+  <fieldset><legend>Preview</legend>
+    <label>Show <select id="view"><option value="vinyl" selected>the decal, applied</option><option value="cut">the cut lines</option></select></label>
+    <label data-when="view=vinyl">Vinyl colour <select id="colour"><option value="black" selected>black</option><option value="white">white</option><option value="bone">bone</option><option value="red">blood red</option><option value="gold">gold</option></select></label>
+    <label data-when="view=vinyl">On <select id="surface"><option value="backing" selected>the backing sheet</option><option value="glass">a dark window</option><option value="laptop">a laptop lid</option><option value="kraft">kraft card</option></select></label>
+  </fieldset>
+  <fieldset><legend>Mat and export</legend>
+    <label>Page <select id="page"><option value="280x280" selected>280 x 280 (12 x 12 mat)</option><option value="190x250">190 x 250 (A4 / Letter safe)</option><option value="250x190">250 x 190 landscape</option><option value="300x600">300 x 600 (12 x 24 mat)</option></select></label>
+    <label>Margin (mm) <output id="o-margin"></output><input type="range" id="margin" min="4" max="30" step="1" value="10"></label>
+    <div class="row"><button class="go" id="export">Export SVG</button><button id="split">Export decal and box separately</button></div>
+    <div class="row"><button id="loadbtn">Load settings from an SVG</button><input type="file" id="loadsvg" accept=".svg,image/svg+xml" hidden></div>
+    <p class="hint">The decal is one filled path with holes (even-odd), so Design Space reads it as one cut image. The weeding box sits in its own group; in Design Space select both and Attach so they cut together.</p>
+  </fieldset>
+</aside>
+<main>
+  <div class="paper"><canvas id="cv" width="760" height="760"></canvas></div>
+  <div class="stats" id="stats">computing</div>
+  <p class="foot">How it is made: the neck is one line with a width along it, and the head, bill, wings and legs hang off the pose. The bill is drawn in two halves with the loot clamped between them. The drawing is then cleaned to the vinyl rules and traced into one outline, the same way as the lino decals. The vinyl sizes are guesses until a weeding test is cut. Same seed, same goose.</p>
+</main>
+</div>
+
+<script>
+"use strict";
+const { sqrt, min, max, floor, ceil, cos, sin, atan2, hypot, round, abs, PI, pow } = Math, INF = Infinity, imul = Math.imul;
+const $ = id => document.getElementById(id);
+const TAU = PI * 2, D2R = PI / 180;
+const clamp = (v, a, b) => max(a, min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = imul(s ^ s >>> 15, 1 | s); t = t + imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+function hash2(i, j, s) { let n = imul(i, 374761393) + imul(j, 668265263) + imul(s, 1442695041) | 0; n = imul(n ^ n >>> 13, 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const ix = floor(x), iy = floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy, s), b = hash2(ix + 1, iy, s), c = hash2(ix, iy + 1, s), d = hash2(ix + 1, iy + 1, s);
+  return (a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy) * 2 - 1;
+}
+const fbm = (x, y, s) => vnoise(x, y, s) * 0.65 + vnoise(x * 2.3 + 5.1, y * 2.3 - 3.7, s + 7) * 0.35;
+
+function curve(pts, closed = true, step = 0.7) {
+  const n = pts.length, out = [], P = i => pts[(i % n + n) % n];
+  const segs = closed ? n : n - 1;
+  for (let i = 0; i < segs; i++) {
+    const p1 = P(i), p2 = P(i + 1);
+    const p0 = (!closed && i === 0) || p1[2] ? p1 : P(i - 1);
+    const p3 = (!closed && i + 1 === n - 1) || p2[2] ? p2 : P(i + 2);
+    const k = max(2, ceil(hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let s = 0; s < k; s++) {
+      const t = s / k, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3)));
+    }
+  }
+  if (!closed) out.push([P(n - 1)[0], P(n - 1)[1]]);
+  return out;
+}
+const PROF = {
+  lens: t => pow(max(0, sin(PI * t)), 0.55),
+  nib: t => pow(min(1, t / 0.35), 0.6) * (t > 0.8 ? sqrt(max(0, 1 - ((t - 0.8) / 0.2) ** 2)) : 1),
+  even: () => 1,
+  taper: t => 1 - 0.6 * t,
+  finger: t => 1 - 0.5 * pow(t, 1.3),
+  spike: t => pow(max(0, 1 - t), 0.6),
+  wedge: t => t < 0.7 ? pow(t / 0.7, 0.85) : pow((1 - t) / 0.3, 0.6),
+};
+function stroke(line, w, prof = "lens") {
+  const n = line.length; if (n < 2) return [];
+  const L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+  const tot = L[n - 1] || 1e-9, f = PROF[TEX.knife && prof === "lens" ? "wedge" : prof], lf = [], rt = [];
+  for (let i = 0; i < n; i++) {
+    const a = line[max(0, i - 1)], b = line[min(n - 1, i + 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const l = hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const hw = w / 2 * f(L[i] / tot);
+    lf.push([line[i][0] - dy * hw, line[i][1] + dx * hw]); rt.push([line[i][0] + dy * hw, line[i][1] - dx * hw]);
+  }
+  return lf.concat(rt.reverse());
+}
+const quad = (a, c, b, n = 18) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+function gouge(x0, y0, x1, y1, w, bend = 0, prof = "lens") {
+  const dx = x1 - x0, dy = y1 - y0;
+  return stroke(quad([x0, y0], [(x0 + x1) / 2 - dy * bend, (y0 + y1) / 2 + dx * bend], [x1, y1]), w, prof);
+}
+function ell(cx, cy, rx, ry = rx, rot = 0, n = 0) {
+  n = n || max(16, ceil(TAU * max(rx, ry) / 0.6));
+  const c = cos(rot), s = sin(rot);
+  return Array.from({ length: n }, (_, i) => { const a = TAU * i / n, x = rx * cos(a), y = ry * sin(a); return [cx + x * c - y * s, cy + x * s + y * c]; });
+}
+function cup(cx, cy, r, ang, w, span = 150) {
+  const n = 14, a0 = (ang - span / 2) * D2R, a1 = (ang + span / 2) * D2R;
+  return stroke(Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [cx + r * cos(a), cy + r * sin(a)]; }), w, "lens");
+}
+function bar(line, w, prof = "even") { const f = PROF[prof]; return [stroke(line, w, prof), ell(line[0][0], line[0][1], w / 2 * f(0)), ell(line.at(-1)[0], line.at(-1)[1], w / 2 * f(1))]; }
+function inside(poly, x, y) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+const along = (line, t) => {
+  const L = [0]; for (let i = 1; i < line.length; i++) L.push(L[i - 1] + hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+  const want = t * L.at(-1); let i = 1; while (i < line.length - 1 && L[i] < want) i++;
+  const u = (want - L[i - 1]) / ((L[i] - L[i - 1]) || 1);
+  return [lerp(line[i - 1][0], line[i][0], u), lerp(line[i - 1][1], line[i][1], u)];
+};
+const mirrorPts = pts => pts.map(([x, y, k]) => [100 - x, y, k]);
+const sym = half => half.concat(mirrorPts(half.slice(1, -1)).reverse());
+
+const polys = ps => { const out = []; const walk = x => { if (!x || !x.length) return; if (typeof x[0][0] === "number") { if (x.length > 2) out.push(x); } else x.forEach(walk); }; ps.forEach(walk); return out; };
+class Art {
+  constructor() { this.ops = []; this.sil = []; }
+  ink(...ps) { const q = polys(ps); this.ops.push(["ink", q]); this.sil.push(...q); return this; }
+  carve(...ps) { const q = polys(ps); this.ops.push(["carve", q]); return this; }
+  map(f) { const a = new Art(); a.ops = this.ops.map(([k, ps]) => [k, ps.map(p => p.map(f))]); a.sil = this.sil.map(p => p.map(f)); return a; }
+  add(b) { this.ops.push(...b.ops); this.sil.push(...b.sil); return this; }
+}
+const xform = (s, tx, ty, rot = 0, cx = 50, cy = 50, flip = false) => { const c = cos(rot * D2R), sn = sin(rot * D2R); return ([x, y]) => { let dx = (flip ? cx - (x - cx) : x) - cx, dy = y - cy; return [tx + s * (dx * c - dy * sn), ty + s * (dx * sn + dy * c)]; }; };
+
+const STYLES = {
+  clean: { knife: false, hatch: false, chips: 0, fringe: 0, facet: 0 },
+  knife: { knife: true, hatch: false, chips: 1, fringe: 1, facet: 1 },
+  engraved: { knife: true, hatch: true, chips: 0.5, fringe: 0.7, facet: 0.6 },
+  rough: { knife: true, hatch: true, chips: 1.6, fringe: 1.4, facet: 1.4 },
+};
+let TEX = STYLES.clean;
+const segLens = (p, closed) => { const n = p.length, L = [0]; for (let i = 1; i < n + (closed ? 1 : 0); i++) { const a = p[i - 1], b = p[i % n]; L.push(L[i - 1] + hypot(b[0] - a[0], b[1] - a[1])); } return L; };
+function atLen(p, L, s, closed) {
+  const n = p.length; let lo = 0, hi = L.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= s) lo = m; else hi = m; }
+  const a = p[lo], b = p[closed ? hi % n : min(hi, n - 1)], d = (L[hi] - L[lo]) || 1e-9, u = clamp((s - L[lo]) / d, 0, 1), tx = (b[0] - a[0]) / d, ty = (b[1] - a[1]) / d;
+  return [[lerp(a[0], b[0], u), lerp(a[1], b[1], u)], tx, ty];
+}
+function resample(p, step, closed = false) {
+  const L = segLens(p, closed), tot = L.at(-1), n = max(2, ceil(tot / step)), out = [];
+  for (let i = 0; i < (closed ? n : n + 1); i++) out.push(atLen(p, L, tot * i / n, closed)[0]);
+  return out;
+}
+function outSide(poly) { let a = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] - poly[i][0]) * (poly[j][1] + poly[i][1]); return a > 0 ? -1 : 1; }
+function facet(poly, rnd, amt) {
+  if (amt <= 0) return poly;
+  const n = poly.length, L = segLens(poly, true), tot = L[n], keep = [];
+  for (let i = 0; i < n; i++) {
+    const a = poly[(i - 1 + n) % n], b = poly[i], c = poly[(i + 1) % n];
+    const t = abs(atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])));
+    if (t > 0.7) keep.push(L[i]);
+  }
+  const lo = 0.9 + 1.2 * amt, hi = 1.8 + 2.6 * amt, pos = keep.map(s => [s, true]);
+  for (let s = rnd() * lo; s < tot; s += lo + rnd() * (hi - lo)) if (!keep.some(k => abs(k - s) < lo * 0.45)) pos.push([s, false]);
+  pos.sort((a, b) => a[0] - b[0]);
+  return pos.map(([s, corner]) => { const [[x, y], tx, ty] = atLen(poly, L, s, true), d = corner ? 0 : (rnd() - 0.5) * 0.6 * amt; return [x - ty * d, y + tx * d]; });
+}
+function fringe(poly, rnd, sel, period, depth, lean = 0.6) {
+  if (depth <= 0) return poly;
+  const side = outSide(poly), pts = resample(poly, period / 2, true), n = pts.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i + 1) % n], r = pts[(i - 1 + n) % n], dx = q[0] - r[0], dy = q[1] - r[1], l = hypot(dx, dy) || 1, tx = dx / l, ty = dy / l;
+    if (i % 2 === 0 && sel(p[0], p[1])) { const d = depth * (0.5 + rnd() * 0.9); out.push([p[0] - ty * d * side + tx * d * lean, p[1] + tx * d * side + ty * d * lean, 1]); }
+    else out.push([p[0], p[1]]);
+  }
+  return out;
+}
+function chips(poly, rnd, count, size, sel = () => true) {
+  const side = outSide(poly), L = segLens(poly, true), out = [];
+  for (let k = 0, tries = 0; k < count && tries < count * 8; tries++) {
+    const [[x, y], tx, ty] = atLen(poly, L, rnd() * L.at(-1), true);
+    if (!sel(x, y)) continue;
+    k++;
+    const nx = -ty * side, ny = tx * side, b = size * (0.35 + 0.35 * rnd()), d = size * (0.8 + 0.9 * rnd()), sk = (rnd() - 0.5) * b * 1.4;
+    out.push([[x + tx * b + nx * 0.5, y + ty * b + ny * 0.5], [x - tx * b + nx * 0.5, y - ty * b + ny * 0.5], [x - nx * d + tx * sk, y - ny * d + ty * sk]]);
+  }
+  return out;
+}
+const distEdge = (poly, x, y) => {
+  let d = INF;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j], [bx, by] = poly[i], dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9), 0, 1);
+    const e = hypot(x - ax - t * dx, y - ay - t * dy); if (e < d) d = e;
+  }
+  return d;
+};
+function strokeW(line, ws) {
+  const n = line.length, lf = [], rt = [];
+  for (let i = 0; i < n; i++) {
+    const a = line[max(0, i - 1)], b = line[min(n - 1, i + 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const l = hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const hw = ws[i] / 2;
+    lf.push([line[i][0] - dy * hw, line[i][1] + dx * hw]); rt.push([line[i][0] + dy * hw, line[i][1] - dx * hw]);
+  }
+  return lf.concat(rt.reverse());
+}
+const LIGHT = (() => { const v = [-0.62, -0.68, 0.42], l = hypot(...v); return v.map(x => x / l); })();
+function dome(cx, cy, rx, ry, rot = 0, lo = 0.3, hi = 0.92) {
+  const c = cos(-rot * D2R), s = sin(-rot * D2R), Lx = LIGHT[0] * cos(rot * D2R) + LIGHT[1] * sin(rot * D2R), Ly = -LIGHT[0] * sin(rot * D2R) + LIGHT[1] * cos(rot * D2R);
+  return (x, y) => {
+    const u = ((x - cx) * c - (y - cy) * s) / rx, v = ((x - cx) * s + (y - cy) * c) / ry, z = sqrt(max(0, 1 - u * u - v * v));
+    return clamp(((u * Lx + v * Ly + z * LIGHT[2]) - lo) / (hi - lo), 0, 1);
+  };
+}
+const ringLines = (cx, cy, r0, r1, sp, ratio = 1, rot = 0) => { const out = []; for (let r = r0; r <= r1; r += sp) { const pts = ell(cx, cy, r, r * ratio, rot * D2R, max(24, ceil(TAU * r / 0.6))); pts.push(pts[0]); out.push(pts); } return out; };
+const flowLines = (guide, sp, n) => {
+  const g = resample(guide, 0.6), out = [];
+  for (let k = -n; k <= n; k++) out.push(g.map((p, i) => { const a = g[max(0, i - 1)], b = g[min(g.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = hypot(dx, dy) || 1; return [p[0] - dy / l * k * sp, p[1] + dx / l * k * sp]; }));
+  return out;
+};
+const parLines = (ang, sp, box, wave = 0) => {
+  const [x0, y0, x1, y1] = box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = hypot(x1 - x0, y1 - y0) / 2, c = cos(ang * D2R), s = sin(ang * D2R), out = [];
+  for (let d = -R; d <= R; d += sp) { const pts = []; for (let t = -R; t <= R; t += 0.6) { const w = wave * sin(t / 7 + d / 5); pts.push([cx + t * c - (d + w) * s, cy + t * s + (d + w) * c]); } out.push(pts); }
+  return out;
+};
+function hatch(c, region, h) {
+  const out = [], fl = c.floorU, ex = h.exclude || [], inset = h.inset ?? 1.2, rnd = c.rnd, ns = floor(rnd() * 1e4), jit = h.jitter ?? 0.22;
+  for (const line of h.lines) {
+    const pts = resample(line, 0.45), off = rnd(), nudge = (rnd() - 0.5) * jit;
+    let run = [], ws = [];
+    const flush = () => {
+      if (run.length >= 5) { const k = run.length, m = min(7, k / 2); for (let i = 0; i < k; i++) ws[i] *= pow(min(1, (i + 0.5) / m, (k - i - 0.5) / m), 0.7); out.push(strokeW(run, ws)); }
+      run = []; ws = [];
+    };
+    let s = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x, y] = pts[i]; if (i) s += hypot(x - pts[i - 1][0], y - pts[i - 1][1]);
+      let w = 0;
+      if (inside(region, x, y) && !ex.some(e => inside(e, x, y)) && distEdge(region, x, y) > inset) {
+        w = h.wmax * pow(clamp(h.tone(x, y) + nudge + jit * fbm(x / 7, y / 7, ns), 0, 1), h.gamma ?? 1);
+        if (h.dash && ((s / h.dash[0] + off) % 1) > 1 - h.dash[1]) w = 0;
+      }
+      if (w >= fl) { run.push([x, y]); ws.push(w); } else flush();
+    }
+    flush();
+  }
+  return out;
+}
+const pitch = (c, wmax, want) => max(want, wmax + c.minwU * 1.25);
+const scalePoly = (p, s, cx, cy) => p.map(([x, y]) => [cx + (x - cx) * s, cy + (y - cy) * s]);
+const centroid = p => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
+function rimFlicks(c, rim, from, count, len, w, lit = () => 1) {
+  const { rnd } = c, out = [], [cx, cy] = from, L = segLens(rim, true);
+  for (let k = 0; k < count; k++) {
+    const [[x, y]] = atLen(rim, L, (k + rnd() * 0.6) / count * L.at(-1), true), dx = x - cx, dy = y - cy, l = hypot(dx, dy) || 1;
+    if (rnd() > 0.35 + 0.65 * lit(x, y)) continue;
+    const e = len * (0.5 + rnd() * 0.8), a = (rnd() - 0.5) * 0.4, ux = dx / l * cos(a) - dy / l * sin(a), uy = dx / l * sin(a) + dy / l * cos(a);
+    out.push(gouge(x - ux * 0.8, y - uy * 0.8, x + ux * e, y + uy * e, w, (rnd() - 0.5) * 0.1, "wedge"));
+  }
+  return out;
+}
+
+const SCENES = ["loom", "honk", "charge", "swagger", "sneak", "mug"];
+const LOOT = ["knife", "baguette", "sandwich", "keys", "sausages", "sock", "phone", "bag"];
+const CHARGE = { knife: "ARMED AND HONKING", baguette: "GRAND THEFT BAGUETTE", sandwich: "IT WAS MY SANDWICH", keys: "YOU WALK HOME NOW", sausages: "THE MISSING LINKS", sock: "ONLY EVER THE LEFT", phone: "NEW PHONE WHO HONK", bag: "HONK AND RUN", none: "NO REGRETS" };
+
+function grow(poly, d) {
+  const n = poly.length, side = outSide(poly), out = [];
+  for (let i = 0; i < n; i++) {
+    const a = poly[(i - 1 + n) % n], b = poly[i], c = poly[(i + 1) % n];
+    let ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1]; const lu = hypot(ux, uy) || 1, lv = hypot(vx, vy) || 1;
+    ux /= lu; uy /= lu; vx /= lv; vy /= lv;
+    let nx = -(uy + vy) * side, ny = (ux + vx) * side; const l = hypot(nx, ny);
+    if (l < 1e-6) { nx = -uy * side; ny = ux * side; } else { nx /= l; ny /= l; }
+    const k = d / max(0.5, nx * -uy * side + ny * ux * side);
+    out.push([b[0] + nx * k, b[1] + ny * k]);
+  }
+  return out;
+}
+const turn = (deg, cx, cy) => { const c = cos(deg * D2R), s = sin(deg * D2R); return ([x, y, k]) => { const q = [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]; if (k) q.push(k); return q; }; };
+
+const GLYPH = {
+  A: "06 01 10 30 41 46|03 43", B: "00 06 36 45 44 33 03|33 42 41 30 00", C: "41 30 10 01 05 16 36 45", D: "00 06 26 44 42 20 00", E: "40 00 06 46|03 33", F: "40 00 06|03 33", G: "41 30 10 01 05 16 36 45 43 23",
+  H: "00 06|40 46|03 43", I: "00 06", J: "40 45 36 16 05", K: "00 06|40 03 46", L: "00 06 46", M: "06 00 23 40 46", N: "06 00 46 40", O: "10 30 41 45 36 16 05 01 10", P: "06 00 30 41 42 33 03", Q: "10 30 41 45 36 16 05 01 10|24 46",
+  R: "06 00 30 41 42 33 03|23 46", S: "41 30 10 01 02 13 33 44 45 36 16 05", T: "00 40|20 26", U: "00 05 16 36 45 40", V: "00 26 40", W: "00 16 23 36 40", X: "00 46|40 06", Y: "00 23 40|23 26", Z: "00 40 06 46",
+  0: "10 30 41 45 36 16 05 01 10", 1: "01 10 16", 2: "01 10 30 41 42 06 46", 3: "00 40 23 33 44 45 36 16 05", 4: "36 30 04 44", 5: "40 00 03 33 44 45 36 16 05", 6: "41 30 10 01 05 16 36 45 44 33 03", 7: "00 40 16", 8: "10 30 41 42 33 13 02 01 10|13 04 05 16 36 45 44 33", 9: "43 13 02 01 10 30 41 45 36 16 05",
+  "Æ": "06 02 20 50|04 24|20 26 56|23 43", "Ø": "10 30 41 45 36 16 05 01 10|06 40", "Å": "06 02 20 42 46|04 44", "-": "03 23", "'": "00 01", "!": "00 04", "?": "01 10 30 41 42 23 24", "&": "46 11 10 20 21 04 05 16 26 44", ".": "", ":": "",
+};
+const DOTS = { "Å": [[2, -1.7]], "!": [[0, 6]], "?": [[2, 6]], ".": [[0, 6]], ":": [[0, 2], [0, 5]] };
+const glyphW = ch => ch === " " ? 2.2 : max(0, ...(GLYPH[ch] || "").split(/[ |]/).filter(Boolean).map(p => +p[0]));
+const cleanWords = t => String(t || "").toUpperCase().split("").filter(ch => ch === " " || ch in GLYPH).join("").replace(/ +/g, " ").trim();
+function wrapWords(t, most) {
+  t = cleanWords(t); if (!t) return [];
+  if (t.length <= most || !t.includes(" ")) return [t];
+  let best = null; const w = t.split(" ");
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), m = max(a.length, b.length); if (!best || m < best[0]) best = [m, [a, b]]; }
+  return best[1];
+}
+function letters(c, lines, cx, y, wide, tall) {
+  const T = 1.45, gap = 2.3, W = l => [...l].reduce((s, ch) => s + glyphW(ch) + gap, -gap) + T, out = [];
+  if (!lines.length) return { polys: out, bottom: y };
+  const u = min(tall / (6 + T), wide / max(...lines.map(W)));
+  for (const l of lines) {
+    let x = cx - W(l) * u / 2 + T * u / 2; const y0 = y + T * u / 2;
+    for (const ch of l) {
+      const at = p => [x + p[0] * u, y0 + p[1] * u];
+      for (const part of (GLYPH[ch] || "").split("|").filter(Boolean)) {
+        const p = part.split(" ").map(q => at([+q[0], +q[1]]));
+        for (let i = 1; i < p.length; i++) {
+          const [a, b] = [p[i - 1], p[i]], L = hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / L * T * u / 2, ey = (b[1] - a[1]) / L * T * u / 2, dg = abs(ex) > 1e-6 && abs(ey) > 1e-6 ? 0.45 : 1;
+          out.push([[a[0] - ex * dg - ey, a[1] - ey * dg + ex], [b[0] + ex * dg - ey, b[1] + ey * dg + ex], [b[0] + ex * dg + ey, b[1] + ey * dg - ex], [a[0] - ex * dg + ey, a[1] - ey * dg - ex]]);
+        }
+      }
+      for (const d of DOTS[ch] || []) { const [dx, dy] = at(d), h = T * u / 2 * 1.1; out.push([[dx - h, dy - h], [dx + h, dy - h], [dx + h, dy + h], [dx - h, dy + h]]); }
+      x += (glyphW(ch) + gap) * u;
+    }
+    y += (6 + T) * u + 2.4 * u;
+  }
+  return { polys: out, bottom: y - 2.4 * u, u };
+}
+
+function loot(c, kind) {
+  const { rnd } = c, j = (v, a) => v + (rnd() - 0.5) * a, k = p => facet(curve(p), rnd, TEX.facet * 0.5), cut = (...a) => gouge(...a);
+  if (kind === "knife") return { tilt: 0, line: [],
+    solid: [k([[0, -2.5, 1], [17, -2.7, 1], [17, 2.6, 1], [12, 2.2], [5, 2.4, 1]]), [[17, -3.4], [36, -3.2], [44, -2.2], [51, 0.4], [44, 4.4], [36, 6.9], [27, 8.2], [18.4, 8.4], [18.4, 3], [17, 3]]],
+    carve: [ell(11.2, 0, 1.15), ell(14.6, 0, 1.15), stroke([[17.9, -3.8], [17.9, 3]], c.cw(0.8), "even"), stroke(curve([[20.6, 5.6], [28, 5.4], [36, 4.2], [45, 1.2]], false), c.cw(1.5), "lens"), cut(21.6, -0.6, 33, -0.8, c.cw(0.9))] };
+  if (kind === "baguette") {
+    const b = k([[-19, 1.4], [-16.5, -2.8], [-6, -4.4], [8, -4.4], [18, -3], [21.5, 0.8], [18.6, 3.6], [6, 4.6], [-8, 4.6], [-16.6, 3.6]]);
+    return { tilt: 58, along: 10, solid: [b], line: [], carve: [-13, -6.6, 5.6, 11.6, 16.6].map(x => cut(x - 2.2, 2.4, x + 2.2, -2.6, c.cw(1.7), 0.14)) };
+  }
+  if (kind === "sandwich") {
+    const wav = []; for (let i = 0; i <= 12; i++) wav.push([lerp(-10.6, 18.6, i / 12), lerp(18.4, 15.4, i / 12) + (i % 2 ? 1.5 : -0.5)]);
+    return { tilt: 0, solid: [], line: [[[3, 0.6], [17.4, 9], [-9.4, 12]], [[-9.4, 12], [17.4, 9], [17.4, 11.8], [-9.4, 14.8]], [[-9.4, 20.6], [17.4, 17.6], [17.4, 20.8], [-9.4, 23.8]]],
+      ink: [[[-10.4, 15.8], [18.4, 12.8], ...wav.reverse()]], carve: [ell(4.4, 6.4, c.cw(0.9) * 0.5), ell(-1.4, 9.6, c.cw(0.9) * 0.5), ell(9.4, 8, c.cw(0.9) * 0.5)] };
+  }
+  if (kind === "keys") {
+    const key = (a, l) => { const t = turn(a, 0, 8), q = p => p.map(t); return { s: [q(ell(0, 13, 3.7)), q([[-1.1, 15], [1.1, 15], [1.1, 15 + l], [0, 16.4 + l], [-1.1, 15 + l]]), q([[1, 12 + l], [4, 12 + l], [4, 13.7 + l], [1, 13.7 + l]]), q([[1, 9 + l], [3.4, 9 + l], [3.4, 10.7 + l], [1, 10.7 + l]])], h: q(ell(0, 12.4, 1.5)) }; };
+    const a = key(j(24, 6), 11), b = key(j(-16, 6), 13);
+    return { tilt: 0, solid: [], ring: [0, 5.4, 5.2], line: [], layers: [a, b] };
+  }
+  if (kind === "sausages") {
+    const at = [[1, 8.4, 86], [1.4, 25, 92], [-3.4, 40.6, 122]], solid = [], carve = [];
+    for (const [x, y, a] of at) { const t = turn(j(a, 6), x, y); solid.push(facet(curve([[x - 7.2, y - 0.4], [x - 5.4, y - 3.7], [x, y - 3.4], [x + 5.4, y - 3.7], [x + 7.2, y - 0.4], [x + 5.8, y + 3.2], [x, y + 4.2], [x - 5.8, y + 3.2]].map(t)), rnd, TEX.facet * 0.4)); solid.push([[x - 8.4, y - 1.3], [x - 6, y], [x + 6, y], [x + 8.4, y - 1.3], [x + 8.2, y + 1.3], [x - 8.2, y + 1.3]].map(t)); carve.push(stroke([[x - 4.4, y - 0.9], [x, y - 0.4], [x + 4.4, y - 0.9]].map(t), c.cw(1.7), "lens")); }
+    return { tilt: 0, solid, line: [], carve };
+  }
+  if (kind === "sock") return { tilt: 6, solid: [k([[-3.6, -1, 1], [4.2, -1.4, 1], [4.6, 7], [4.8, 13], [9, 16.4], [14.4, 19.4], [15.6, 23], [12.6, 25.6], [7, 24.8], [0.4, 21.4], [-3.6, 16.6], [-3.8, 8]])], line: [],
+    carve: [stroke([[-5, 3.6], [6, 3.2]], c.cw(1.3), "even"), stroke([[-5, 6.6], [6, 6.2]], c.cw(1.3), "even"), stroke(quad([-4.6, 17.8], [1.4, 16.4], [2.6, 23.4]), c.cw(1.1), "even"), stroke(quad([9.6, 15.6], [8.4, 20], [10.4, 26]), c.cw(1.1), "even")] };
+  if (kind === "phone") return { tilt: 14, solid: [k([[-5.6, -4.4, 1], [6.4, -4.4, 1], [6.8, 17.6, 1], [-6, 17.6, 1]])], line: [], carve: [[[-4, 0.6], [5, 0.6], [5.2, 13.6], [-4.2, 13.6]], ell(0.4, 15.6, c.cw(1.1) / 1.6)],
+    ink: [stroke([[-4.4, 4.2], [-1, 6], [0.6, 9.4], [5.4, 11.4]], c.iw(0.8), "even"), stroke([[-1, 6], [2.4, 0.4]], c.iw(0.8), "even"), stroke([[0.6, 9.4], [-2.4, 14]], c.iw(0.8), "even")] };
+  if (kind === "bag") {
+    const t = letters(c, ["LOOT"], 0.6, 14.6, 22.5, 9);
+    return { tilt: -8, size: 0.86, solid: [k([[-3.4, -2.6, 1], [0.4, -0.8], [4.4, -3, 1], [3.4, 2.6], [5, 6], [12, 12], [15, 20.4], [12.4, 28], [4, 31], [-6, 30.4], [-13, 26.4], [-13.6, 18.4], [-9.4, 11], [-3, 6], [-1.8, 2.6]])], line: [], carve: [stroke([[-3.4, 4.2], [5, 4]], c.cw(1.1), "lens"), t.polys.map(p => p.map(([x, y]) => [x, 14.6 + (y - 14.6) * 1.5]))] };
+  }
+  return null;
+}
+
+const POSE = {
+  loom: { body: -6, neck: [[58, 64], [67, 51], [62, 36], [58, 20], [65, 6]], head: 11, gape: 0, wing: "folded", legs: [[36, 76, 33, 94, 0], [54, 76, 59, 95, 0]] },
+  honk: { body: -14, neck: [[56, 61], [64.6, 49], [65.4, 35], [65, 21], [70, 11.4]], head: -20, gape: 34, wing: "up", legs: [[36, 77, 31, 94, 0], [52, 75, 56, 95, 0]] },
+  charge: { body: 5, neck: [[56, 60], [69, 58.4], [80, 52], [91, 51], [101, 56]], head: 9, gape: 30, wing: "back", legs: [[38, 76, 25, 90, 38], [52, 76, 63, 94, -14]] },
+  swagger: { body: -9, neck: [[57, 63], [66.4, 53], [63.4, 39], [56, 27], [57.6, 15]], head: -13, gape: 0, wing: "folded", legs: [[40, 77, 32, 94, 14], [52, 76, 64, 90, -22]] },
+  sneak: { body: 3, neck: [[57, 63], [67, 62], [73.6, 52], [80, 44.4], [90, 45]], head: 8, gape: 0, wing: "folded", legs: [[40, 77, 34, 93, 24], [53, 77, 65, 88, 12]] },
+  mug: { body: 0, neck: [[50, 84], [53, 66], [50, 48], [46.4, 31], [51, 18]], head: 0, gape: 0, wing: "none", legs: [] },
+};
+
+function goose(c, pose, kind) {
+  const { rnd, cw, iw, o } = c, j = (v, a = 0.6) => v + (rnd() - 0.5) * a, P = POSE[pose], white = o.breed === "white", rage = o.anger, easy = o.detail === "easy", mess = o.chaos;
+  const lw = iw(easy ? 2.1 : 1.7), gap = max(1.25, c.floorU * 1.15), A = new Art(), fc = TEX.facet * 0.7;
+  const layer = (parts, asLine = white, clear = true) => { const e = asLine ? parts.map(p => grow(p, lw)) : parts; if (clear) A.carve(e.map(p => grow(p, gap))); A.ink(e); if (asLine) A.carve(parts); };
+  const mark = (...p) => white ? A.ink(...p) : A.carve(...p);
+  const mw = w => white ? iw(w * 0.95) : cw(w);
+  const B = turn(P.body, 46, 62), fat = 1;
+
+  const fan = (sx, sy, a0, a1, n, len, s) => {
+    const parts = [], cuts = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1), a = (lerp(a0, a1, t) + j(0, 4)) * D2R, L = len * (0.74 + 0.26 * sin(PI * (0.18 + 0.72 * t))) * j(1, 0.1), w = 4.1 * s, ux = cos(a), uy = sin(a), pt = (d, q) => [sx + ux * d - uy * q, sy + uy * d + ux * q];
+      parts.push([pt(4 * s, -w * 0.6), pt(L * 0.6, -w), pt(L * 0.9, -w * 0.72), pt(L, w * 0.1), pt(L * 0.84, w * 0.94), pt(L * 0.5, w), pt(4 * s, w * 0.6)]);
+      if (!easy) cuts.push(gouge(...pt(L * 0.5, 0), ...pt(L * 0.86, 0.1), mw(1.05), j(0, 0.05)));
+      if (i < n - 1) { const b = (lerp(a0, a1, (i + 0.5) / (n - 1))) * D2R; const c0 = easy ? 0.42 : 0.36, c1 = easy ? (white ? 0.9 : 0.72) : 0.62; cuts.push(gouge(sx + cos(b) * len * c0, sy + sin(b) * len * c0, sx + cos(b) * len * c1, sy + sin(b) * len * c1, mw(easy ? 1.9 : 1.25), 0, easy && white ? "nib" : "wedge")); }
+    }
+    const arm = []; for (let i = 0; i <= 8; i++) { const a = lerp(a0 - 14, a1 + 14, i / 8) * D2R, r = len * 0.36 * (1 + 0.1 * sin(i * 2.4)); arm.push([sx + cos(a) * r, sy + sin(a) * r]); }
+    arm.push([sx - 7 * s, sy + 6 * s], [sx + 5 * s, sy + 7 * s]);
+    parts.push(facet(curve(arm), rnd, fc));
+    if (easy && !white) { const q = []; for (let i = 0; i <= 14; i++) { const a = lerp(a0 + 4, a1 - 4, i / 14) * D2R, d = len * (0.27 + 0.022 * abs(sin(i / 14 * PI * 3))); q.push([sx + cos(a) * d, sy + sin(a) * d]); } cuts.push(stroke(q, cw(1.7), "lens")); }
+    if (!easy) for (let r = 0; r < 2; r++) for (let i = 0; i < n - 1; i++) { const a = lerp(a0, a1, (i + 0.3 + r * 0.4) / (n - 1)) * D2R, d = len * (0.15 + r * 0.12); cuts.push(cup(sx + cos(a) * d, sy + sin(a) * d, 1.9 * s, a / D2R, mw(0.95), 130)); }
+    return { parts, cuts };
+  };
+  let near = null;
+  if (P.wing === "up") { const f = fan(62, 54, -8, -62, 5, 37, 0.92); layer(f.parts); mark(f.cuts); near = fan(43, 53, -104, -188, 7, 45, 1.05); }
+  if (P.wing === "back") { const f = fan(50, 60, -70, -122, 6, 48, 1); layer(f.parts); mark(f.cuts); near = fan(41, 54, -112, -170, 6, 44, 1); }
+
+  const leg = ([hx, hy, ax, ay, fr]) => {
+    const [x, y] = B([hx, hy]), kx = lerp(x, ax, 0.5) - 1.6, ky = lerp(y, ay, 0.46), t = turn(fr, ax, ay), w = iw(3.1);
+    const foot = [[ax - 2.4, ay - 1.2], [ax + 2, ay - 1.8, 1], [ax + 7, ay + 0.6], [ax + 14.6, ay + 3.4, 1], [ax + 10.6, ay + 3.7], [ax + 8.8, ay + 5.6, 1], [ax + 4.6, ay + 4.3], [ax + 1, ay + 6, 1], [ax - 0.6, ay + 3.2], [ax - 5, ay + 2.6, 1]].map(([x, y, k]) => [ax + (x - ax) * 1.22, ay + (y - ay) * 1.22, k]).map(t);
+    A.ink(stroke([[x, y - 5], [kx, ky], [ax, ay]], w, "even"), stroke([[x + 0.6, y - 3], [lerp(x, kx, 0.75), lerp(y, ky, 0.75)]], w * 2.7, "taper"), ell(kx, ky, w * 0.62), curve(foot));
+    if (easy) A.carve(gouge(...t([ax + 3.2, ay + 1.2]), ...t([ax + 11.4, ay + 3.7]), cw(1.5), 0, "nib")); else A.carve(gouge(...t([ax + 3.4, ay + 0.6]), ...t([ax + 9.6, ay + 2.7]), cw(0.75)), gouge(...t([ax + 1.2, ay + 0.9]), ...t([ax + 3.8, ay + 4]), cw(0.75)));
+  };
+  const back = curve([[70, 60], [68, 68.6], [60, 76.4], [48, 80.6], [35, 79.6], [23, 74], [13, 66.6], [5.4, 60.4], [-1.4, 53.4, 1], [2.6, 52.6], [2.4, 49.6, 1], [10, 50.6], [20, 52], [31, 49.4], [43, 47.4], [56, 47.4], [66, 52]].map(B));
+  const bust = curve([[20, 100, 1], [22.6, 88], [31, 77], [44, 70], [57, 69], [70, 75], [79, 87], [81, 100, 1]]);
+  const body = facet(pose === "mug" ? bust : back, rnd, fc);
+  const line = curve(P.neck.map(([x, y], i) => [i ? x + (rnd() - 0.5) * 1.2 : x, y]), false), nl = segLens(line, false), nw = resample(line, 1.4), NL = nl.at(-1);
+  const wide = t => lerp(pose === "mug" ? 21 : 18, pose === "mug" ? 12 : 10.4, pow(clamp(t * 1.35, 0, 1), 0.62)) * fat;
+  const neck = strokeW(nw, nw.map((_, i) => wide(i / (nw.length - 1))));
+
+  const [hx, hy] = line.at(-1), hr = P.head + j(0, 4) - (kind === "knife" ? (pose === "loom" ? 15 : 5) : 0), hs = pose === "mug" ? 2 : 1.84, th = turn(hr, 0, 0);
+  const H = ([x, y, k]) => { const [a, b] = th([x * hs, y * hs]); return k ? [hx + a, hy + b, k] : [hx + a, hy + b]; };
+  const held = !!kind && kind !== "none", gape = held ? 13 : P.gape * (0.75 + 0.35 * rage), up = turn(held ? -4 : -gape * 0.42, 4.6, 1), dn = turn(held ? gape * 0.7 : gape * 0.58, 4.6, 1.6);
+  const skull = facet(curve([[-5.2, 1.6], [-5, -2.8], [-1.8, -5.6], [2.6, -5.7], [6, -3.7], [7.2, -0.6], [6.6, 2.8], [3.6, 5], [-0.6, 5.6]].map(H)), rnd, fc * 0.7);
+  const upper = curve([[5.4, -3.6], [8.6, -2.9], [12.6, -1.2], [16.8, 0.2], [18.4, 1.7, 1], [16.6, 2.5], [11, 1.7], [5.6, 1.7]].map(p => H(up(p))));
+  const lower = curve([[4.6, 1.8], [10.6, 2.4], [15.4, 2.7, 1], [13.8, 4.2], [9.4, 4.9], [4.4, 4.5]].map(p => H(dn(p))));
+  const ruff = [], nS = round(mess * 5);
+  for (let i = 0; i < nS; i++) {
+    const t = lerp(0.34, 0.86, (i + 0.5) / nS), [[x, y], tx, ty] = atLen(line, nl, t * NL, false), w = wide(t), L = (3 + 5 * mess * (0.5 + 0.5 * rage)) * j(1, 0.5), nx = ty, ny = -tx;
+    ruff.push([[x + tx * 3.4, y + ty * 3.4], [x + nx * (w / 2 + L) - tx * L * 0.7, y + ny * (w / 2 + L) - ty * L * 0.7], [x - tx * 3.2, y - ty * 3.2]]);
+  }
+  if (mess > 0.15) for (const [x, y, a, l] of [[-3.4, -3.2, 206, 0.8], [-1.6, -4.4, 232, 1], [0.6, -4.8, 256, 0.75]]) { const q = (a + j(0, 16)) * D2R, L = (2.4 + 4 * mess) * l; ruff.push([[x - 1.2, y + 1.2], [x + cos(q) * L, y + sin(q) * L], [x + 1.5, y + 0.2]].map(H)); }
+  const mass = [body, neck, skull, ...ruff];
+  A.carve(mass.map(p => grow(p, (white ? lw : 0) + gap)));
+  P.legs.forEach(leg);
+  layer(mass, white, false);
+
+  const bodyIn = p => inside(body, p[0], p[1]);
+  if (pose !== "mug") {
+    if (easy) {
+      if (P.wing === "folded") {
+        const edge = curve([[57, 51.4], [61, 59], [56, 66.6], [44, 70.4], [30, 69], [18, 62.6]].map(B), false);
+        mark(stroke(edge, mw(2.3), "nib"));
+        for (let k = 0; k < 3; k++) mark(white ? gouge(...B([24 + k * 8.6, 66.8 + k * 1.5]), ...B([33 + k * 6.4 + j(0, 1.2), 55.4 + k * 1.2]), mw(2.1), 0.1, "nib") : gouge(...B([44 - k * 2 + j(0, 2), 54 + k * 4.6]), ...B([15 + k * 6, 54.2 + k * 3.9]), mw(2.1), -0.02, "nib"));
+      }
+      if (!white) for (let i = 0; i < 2; i++) { const a = 24 + i * 32, q = B([47 + 17 * cos(a * D2R), 60.5 + 14.4 * sin(a * D2R)]), d = (a + 98 + P.body) * D2R; mark(gouge(q[0], q[1], q[0] + cos(d) * 7.4, q[1] + sin(d) * 7.4, mw(1.8), 0.1)); }
+    } else {
+    if (P.wing === "folded") {
+        const edge = curve([[58, 52.4], [61.6, 59], [57, 66.4], [45, 70.4], [31, 69.4], [19, 63.6], [8.6, 56.4]].map(B), false);
+        mark(stroke(edge, mw(1.7), "nib"));
+        for (let k = 0; k < 4; k++) { const y = 54.4 + k * 3.5; mark(gouge(...B([39 - k * 1.2 + j(0, 1.4), y + 0.6]), ...B([15.4 + k * 4.4, y - 0.5 + k * 0.9]), mw(1.35), j(-0.045, 0.03), "nib")); }
+        for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) mark(cup(...B([44.4 + r * 4.6 + j(0, 0.7), 54.8 + i * 4.3 + (r % 2) * 1.8]), 2.1, 28 + P.body + 90 + j(0, 14), mw(1), 135));
+      }
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 4 + r; i++) { const a = lerp(2, 78, (i + (r ? 0.1 : 0.4)) / 4.6), q = B([47 + (19.4 - r * 4) * cos(a * D2R), 60.5 + (16.6 - r * 3.6) * sin(a * D2R)]), d = (a + 98 + P.body) * D2R; if (P.wing === "folded" && r) continue; if (bodyIn(q)) mark(gouge(q[0], q[1], q[0] + cos(d) * 4, q[1] + sin(d) * 4, mw(1.05), 0.08)); }
+    }
+    if (!white) A.carve(stroke(curve([[8.2, 51.6], [11.8, 57], [17.4, 66.4]].map(B), false), cw(1.6), "lens"));
+  } else if (easy) { if (!white) for (let i = 0; i < 4; i++) mark(gouge(33 + i * 11.4, 79 + (i % 2) * 3, 32 + i * 12, 87 + (i % 2) * 3, mw(2), 0.05)); }
+  else for (let r = 0; r < 2; r++) for (let i = 0; i < 6 + r; i++) mark(gouge(36 + i * 5.6 - r * 2.8, 76.4 + r * 5.4, 35.4 + i * 5.8 - r * 2.8, 80 + r * 5.4, mw(1.2), 0.06));
+  const nF = easy ? (white ? 0 : 3) : round(4 + 3 * rage), fl = easy ? 1.9 : 1;
+  for (let k = 0; k < nF; k++) {
+    const t = lerp(0.3, 0.76, k / (nF - 1)), [[x, y], tx, ty] = atLen(line, nl, t * NL, false), w = wide(t), q = (k % 2 ? 0.2 : -0.16) * w;
+    mark(gouge(x - ty * (q - 1) - tx * 2 * fl, y + tx * (q - 1) - ty * 2 * fl, x - ty * (q + 1) + tx * 2.6 * fl, y + tx * (q + 1) + ty * 2.6 * fl, mw(easy ? 1.8 : 1), 0.05));
+  }
+  if (near) { layer(near.parts); mark(near.cuts); }
+
+  if (!white) A.carve(facet(curve([[-3.9, -0.7], [-2.5, -0.3], [-0.9, 2], [2.8, 3], [1, 3.9], [-2.2, 3.7], [-3.9, 1.6]].map(H)), rnd, fc * 0.4));
+  const smug = pose === "swagger", shifty = pose === "sneak", e = [1.5, -1.6], er = (shifty ? 2.6 : 2.4) * (0.94 + 0.12 * rage), E = H(e), R = er * hs;
+  if (white) { A.ink(ell(E[0], E[1], R + iw(1) * 0.85)); }
+  A.carve(ell(E[0], E[1], R));
+  const look = shifty ? [-0.75, 0.1] : smug ? [-0.5, 0.35] : [0.4, 0.3], need = sqrt(o.minisle * 1.35 / PI) * c.minwU / o.minw, pr = min(R * 0.58, max(iw(1.5) * 0.62, need, R * lerp(0.52, 0.36, rage))), loose = pr >= need;
+  const pu = H([e[0] + look[0], e[1] + look[1]]); A.ink(ell(pu[0], pu[1], pr));
+  if (!loose) A.ink(stroke([pu, H([e[0] + look[0] * 0.5, e[1] - er * 1.3])], pr * 1.7, "even"));
+  const slope = smug ? 0.06 : shifty ? -0.2 : lerp(-0.12, 0.62, rage), low = smug ? 0.1 : lerp(1.75, 0.95, rage);
+  if (!shifty) {
+    const by = x => e[1] - er * low * 0.62 + (x - e[0]) * slope, lid = [[e[0] - er * 1.7, by(e[0] - er * 1.7)], [e[0] + er * 1.55, by(e[0] + er * 1.55)], [e[0] + er * 1.4, e[1] - er * 1.75], [e[0] - er * 1.4, e[1] - er * 1.9]].map(H);
+    if (white) A.ink(stroke([lid[0], lid[1]], iw(1.9), "even"), lid); else A.ink(lid);
+  }
+
+  const teeth = (n, q0, q1, dir, f) => Array.from({ length: n }, (_, i) => { const x = lerp(q0, q1, i / (n - 1)); return [[x - 1, dir > 0 ? 1.4 : 2.9], [x + 1, dir > 0 ? 1.4 : 2.9], [x + 0.1, (dir > 0 ? 1.4 : 2.9) + dir * 2.1]].map(p => H(f(p))); });
+  const wide2 = !held && gape > 16;
+  if (wide2) A.carve(grow(curve([H([5, 1.6]), H(up([13, 1.9])), H(dn([12, 2.4]))]), 0.2));
+  const clamp2 = kind === "knife"; if (!clamp2) layer([lower], false);
+  if (wide2) { A.ink(stroke([H([5.6, 2]), H([9.4, 2.1]), H([13.2, 0.6])], iw(1.2), "taper")); if (rage > 0.55) A.ink(teeth(3, 8.4, 13, -1, dn)); }
+  if (held) {
+    const g = loot(c, kind), [gx, gy] = H([12.4, 2.3 + (g.drop || 0)]), hang = ["keys", "sausages", "sock", "phone", "bag", "sandwich"].includes(kind), s = (pose === "mug" ? 1.3 : 1.14) * (g.size || 1), tl = turn((g.tilt || 0) + (clamp2 ? hr + 5 : hang ? 0 : hr * 0.5), 0, 0);
+    const G = p => { const [a, b] = tl([(p[0] + (g.along || 0)) * s, p[1] * s]); return [gx + a, gy + b]; }, M = l => (l || []).flat(9).length ? polys([l]).map(p => p.map(G)) : [];
+    if (g.ring) {
+      const [rx, ry, rr] = g.ring, ctr = G([rx, ry]);
+      A.carve(ell(ctr[0], ctr[1], (rr + 0.8) * s + gap)); A.ink(ell(ctr[0], ctr[1], (rr + 0.8) * s)); A.carve(ell(ctr[0], ctr[1], (rr + 0.8) * s - iw(1.5)));
+      for (const k of g.layers) { layer(M(k.s), false); A.carve(M([k.h])); }
+    } else {
+      if (g.solid.length) layer(M(g.solid), false);
+      if (g.line.length) layer(M(g.line), true, !g.solid.length);
+      A.carve(M(g.carve)); if (g.ink && g.ink.length) A.ink(M(g.ink));
+    }
+  }
+  if (clamp2) layer([lower], false);
+  layer([upper], false);
+  if (wide2 && rage > 0.55) A.ink(teeth(3, 9.4, 14.4, 1, up));
+  if (!easy) A.carve(ell(...H(up([9.4, -1.1])), cw(0.8) * 0.62, cw(0.8) * 0.45, hr * D2R));
+
+  if (wide2 && o.noise > 0) {
+    const m = H([12, 2]), n = 5, bits = [];
+    for (let i = 0; i < n; i++) { const a = (hr - 44 + 88 * i / (n - 1) + j(0, 5)) * D2R, r0 = 17.5 + (i % 2) * 1.6, r1 = r0 + (6 + 7 * o.noise) * j(1, 0.3), w = 0.07 + 0.03 * rnd(); bits.push([[m[0] + cos(a - 0.03) * r0, m[1] + sin(a - 0.03) * r0], [m[0] + cos(a - w) * r1, m[1] + sin(a - w) * r1], [m[0] + cos(a + w) * (r1 - 1.4), m[1] + sin(a + w) * (r1 - 1.4)], [m[0] + cos(a + 0.03) * r0, m[1] + sin(a + 0.03) * r0]]); }
+    A.ink(bits);
+  }
+  if (mess > 0.3) {
+    const bb = bboxOf(A.sil), sil = A.sil.slice(), done = [];
+    for (let t = 0, n = round(4.4 * mess); done.length < n && t < 400; t++) {
+      const x = lerp(bb[0] + 9, 60, rnd()), y = lerp(bb[1] + 9, 62, rnd());
+      if (sil.some(p => inside(p, x, y) || distEdge(p, x, y) < 11) || done.some(q => hypot(q[0] - x, q[1] - y) < 21)) continue;
+      done.push([x, y]); const q = turn(rnd() * 360, x, y), z = j(1, 0.3);
+const put = ([u, v, k]) => { const v2 = v + 0.03 * u * u, g = q([x + u * z, y + v2 * z]); return k ? [...g, k] : g; };
+      A.ink(stroke([[-9.6, 0], [-7, 0], [-3.6, 0]].map(put), iw(1.3), "even"), curve([[-5, -0.7], [-2.2, -2.5], [2.6, -2.7], [8.4, -0.5, 1], [4.6, 2], [2, 2.5, 1], [1.5, 0.5, 1], [-0.4, 2.6, 1], [-3.4, 1.9], [-5, 0.7]].map(put)));
+    }
+  }
+  if (o.flip === "left") return A.map(([x, y]) => [100 - x, y]);
+  return A;
+}
+
+function words(o, kind) { return o.caption === "none" ? "" : o.caption === "own" ? o.words : CHARGE[kind] || CHARGE.none; }
+function scene(c, pose) {
+  const { o, iw } = c, kind = o.loot, G = goose(c, pose, kind), out = [], text = words(o, kind);
+  const bb = bboxOf(G.sil), mid = (bb[0] + bb[2]) / 2;
+  if (pose === "mug") {
+    const cx = o.flip === "left" ? 50 : 50, wall = new Art(), slate = new Art();
+    for (let i = 0; i < 6; i++) { const y = 6 + i * 13.4, long = i % 2 === 0; for (const s of [-1, 1]) wall.ink(stroke([[cx + s * 50, y], [cx + s * (long ? 24 : 38), y]], iw(1.4), "even")); }
+    slate.ink([[14, 88], [86, 88], [86, 116], [14, 116]]);
+    const ls = wrapWords(text || "GOOSE " + String(o.seed).padStart(4, "0").replace(/[689]/g, d => ({ 6: "5", 8: "3", 9: "7" })[d]), text ? 12 : 8), L = letters(c, ls, 50, 0, 64, ls.length > 1 ? 10.6 : 14), h = L.bottom, dy = 102 - h / 2;
+    slate.carve(L.polys.map(p => p.map(([x, y]) => [x, y + dy])));
+    return [wall, G, slate];
+  }
+  out.push(G);
+  if (text) {
+    const w = clamp(bb[2] - bb[0], 78, 112), T = new Art().ink(letters(c, wrapWords(text, 14), mid, bb[3] + 5.5, w, 12).polys); out.push(T);
+  }
+  return out;
+}
+const COMPS = Object.fromEntries(SCENES.map(s => [s, c => scene(c, s)]));
+const pickFor = (o, i) => ({ ...o, comp: o.comp === "mix" ? SCENES[(i + o.seed) % SCENES.length] : o.comp, loot: o.loot === "mix" ? LOOT[(i * 3 + o.seed) % LOOT.length] : o.loot });
+
+function fillPoly(G, m, poly, val) {
+  const { gw, gh, cell, ox, oy } = G, n = poly.length;
+  if (n < 3) return;
+  const X = new Float64Array(n), Y = new Float64Array(n);
+  let y0 = INF, y1 = -INF;
+  for (let i = 0; i < n; i++) { X[i] = (poly[i][0] - ox) / cell - 0.5; Y[i] = (poly[i][1] - oy) / cell - 0.5; if (Y[i] < y0) y0 = Y[i]; if (Y[i] > y1) y1 = Y[i]; }
+  const j0 = max(0, ceil(y0)), j1 = min(gh - 1, floor(y1));
+  if (j1 < j0) return;
+  const rows = Array.from({ length: j1 - j0 + 1 }, () => []);
+  for (let i = 0; i < n; i++) {
+    const k = i + 1 === n ? 0 : i + 1, ya = Y[i], yb = Y[k];
+    if (ya === yb) continue;
+    const d = yb > ya ? 1 : -1, lo = min(ya, yb), hi = max(ya, yb);
+    for (let r = max(j0, ceil(lo)); r < hi && r <= j1; r++) rows[r - j0].push(X[i] + (r - ya) / (yb - ya) * (X[k] - X[i]), d);
+  }
+  for (let r = 0; r < rows.length; r++) {
+    const R = rows[r]; if (!R.length) continue;
+    const idx = []; for (let i = 0; i < R.length; i += 2) idx.push(i);
+    idx.sort((a, b) => R[a] - R[b]);
+    let wind = 0, start = 0; const base = (r + j0) * gw;
+    for (const i of idx) {
+      const before = wind; wind += R[i + 1];
+      if (before === 0 && wind !== 0) start = R[i];
+      else if (before !== 0 && wind === 0) { const a = max(0, ceil(start)), b = min(gw - 1, ceil(R[i]) - 1); for (let x = a; x <= b; x++) m[base + x] = val; }
+    }
+  }
+}
+function edt(m, gw, gh, want) {
+  const N = gw * gh, d = new Float32Array(N), BIG = 1e20, n = max(gw, gh);
+  const f = new Float64Array(n), o = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  const dt = len => {
+    let k = 0; v[0] = 0; z[0] = -BIG; z[1] = BIG;
+    for (let q = 1; q < len; q++) {
+      let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+      k++; v[k] = q; z[k] = s; z[k + 1] = BIG;
+    }
+    k = 0;
+    for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; const p = v[k]; o[q] = (q - p) * (q - p) + f[p]; }
+  };
+  for (let x = 0; x < gw; x++) { for (let y = 0; y < gh; y++) f[y] = m[y * gw + x] === want ? 0 : BIG; dt(gh); for (let y = 0; y < gh; y++) d[y * gw + x] = o[y]; }
+  for (let y = 0; y < gh; y++) { const b = y * gw; for (let x = 0; x < gw; x++) f[x] = d[b + x]; dt(gw); for (let x = 0; x < gw; x++) d[b + x] = o[x]; }
+  return d;
+}
+const dil = (m, G, r) => { const d = edt(m, G.gw, G.gh, 1), o = new Uint8Array(m.length), r2 = r * r; for (let i = 0; i < m.length; i++) o[i] = d[i] <= r2 ? 1 : 0; return o; };
+const ero = (m, G, r) => { const d = edt(m, G.gw, G.gh, 0), o = new Uint8Array(m.length), r2 = r * r; for (let i = 0; i < m.length; i++) o[i] = d[i] > r2 ? 1 : 0; return o; };
+function regions(m, G, val) {
+  const { gw, gh } = G, N = gw * gh, lab = new Int32Array(N).fill(-1), sizes = [], edge = [], stack = new Int32Array(N);
+  for (let s = 0; s < N; s++) {
+    if (m[s] !== val || lab[s] >= 0) continue;
+    const id = sizes.length; let sp = 0, cnt = 0, e = false; stack[sp++] = s; lab[s] = id;
+    while (sp) {
+      const i = stack[--sp], x = i % gw, y = (i - x) / gw; cnt++;
+      if (x === 0 || y === 0 || x === gw - 1 || y === gh - 1) e = true;
+      if (x > 0 && m[i - 1] === val && lab[i - 1] < 0) { lab[i - 1] = id; stack[sp++] = i - 1; }
+      if (x < gw - 1 && m[i + 1] === val && lab[i + 1] < 0) { lab[i + 1] = id; stack[sp++] = i + 1; }
+      if (y > 0 && m[i - gw] === val && lab[i - gw] < 0) { lab[i - gw] = id; stack[sp++] = i - gw; }
+      if (y < gh - 1 && m[i + gw] === val && lab[i + gw] < 0) { lab[i + gw] = id; stack[sp++] = i + gw; }
+    }
+    sizes.push(cnt); edge.push(e);
+  }
+  return { lab, sizes, edge };
+}
+function vinylClean(m, G, o) {
+  const a = G.cell * G.cell, rg = o.mingap / 2 / G.cell, rf = o.minw / 2 / G.cell;
+  for (let pass = 0; pass < 2; pass++) { m = ero(dil(m, G, rg), G, rg); m = dil(ero(m, G, rf), G, rf); }
+  m = ero(dil(m, G, rg), G, rg);
+  const B = regions(m, G, 1);
+  for (let i = 0; i < m.length; i++) if (B.lab[i] >= 0 && B.sizes[B.lab[i]] * a < o.minisle) m[i] = 0;
+  const Wr = regions(m, G, 0);
+  for (let i = 0; i < m.length; i++) if (Wr.lab[i] >= 0 && !Wr.edge[Wr.lab[i]] && Wr.sizes[Wr.lab[i]] * a < o.minhole) m[i] = 1;
+  return m;
+}
+function trace(m, G) {
+  const { gw, gh, cell, ox, oy } = G, N = gw * gh, t = new Float32Array(N), f = new Float32Array(N);
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const i = y * gw + x; t[i] = ((x > 0 ? m[i - 1] : 0) + m[i] + (x < gw - 1 ? m[i + 1] : 0)) / 3; }
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const i = y * gw + x; f[i] = ((y > 0 ? t[i - gw] : 0) + t[i] + (y < gh - 1 ? t[i + gw] : 0)) / 3; }
+  const nb = new Map();
+  const link = (a, b) => { const A = nb.get(a); if (A) A.push(b); else nb.set(a, [b]); const B = nb.get(b); if (B) B.push(a); else nb.set(b, [a]); };
+  for (let y = 0; y < gh - 1; y++) for (let x = 0; x < gw - 1; x++) {
+    const i = y * gw + x, a = f[i], b = f[i + 1], c = f[i + gw + 1], d = f[i + gw];
+    const code = (a > 0.5 ? 8 : 0) | (b > 0.5 ? 4 : 0) | (c > 0.5 ? 2 : 0) | (d > 0.5 ? 1 : 0);
+    if (code === 0 || code === 15) continue;
+    const T = i * 2, B = (i + gw) * 2, L = i * 2 + 1, R = (i + 1) * 2 + 1, mid = (a + b + c + d) / 4 > 0.5;
+    switch (code) {
+      case 1: case 14: link(L, B); break;
+      case 2: case 13: link(B, R); break;
+      case 3: case 12: link(L, R); break;
+      case 4: case 11: link(T, R); break;
+      case 6: case 9: link(T, B); break;
+      case 7: case 8: link(T, L); break;
+      case 5: if (mid) { link(T, L); link(B, R); } else { link(T, R); link(L, B); } break;
+      case 10: if (mid) { link(T, R); link(L, B); } else { link(T, L); link(B, R); } break;
+    }
+  }
+  const pt = e => {
+    const idx = e >> 1, x = idx % gw, y = (idx - x) / gw;
+    if (e & 1) { const va = f[idx], vb = f[idx + gw], u = (0.5 - va) / (vb - va); return [ox + (x + 0.5) * cell, oy + (y + u + 0.5) * cell]; }
+    const va = f[idx], vb = f[idx + 1], u = (0.5 - va) / (vb - va); return [ox + (x + u + 0.5) * cell, oy + (y + 0.5) * cell];
+  };
+  const seen = new Set(), loops = [];
+  for (const e0 of nb.keys()) {
+    if (seen.has(e0)) continue;
+    const loop = []; let prev = -1, cur = e0, guard = 0;
+    do { seen.add(cur); loop.push(pt(cur)); const ns = nb.get(cur); const nx = ns[0] !== prev ? ns[0] : ns[1]; prev = cur; cur = nx; } while (cur !== e0 && cur !== undefined && ++guard < 4e6);
+    if (loop.length > 3) loops.push(rdp(loop, cell * 0.22));
+  }
+  return loops;
+}
+function rdp(p, eps) {
+  if (p.length < 5) return p;
+  const keep = new Uint8Array(p.length); keep[0] = 1; keep[p.length - 1] = 1;
+  const st = [[0, p.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(); let dm = 0, k = -1;
+    const [ax, ay] = p[a], [bx, by] = p[b], dx = bx - ax, dy = by - ay, L = hypot(dx, dy) || 1e-9;
+    for (let i = a + 1; i < b; i++) { const d = abs((p[i][0] - ax) * dy - (p[i][1] - ay) * dx) / L; if (d > dm) { dm = d; k = i; } }
+    if (dm > eps && k > 0) { keep[k] = 1; st.push([a, k], [k, b]); }
+  }
+  return p.filter((_, i) => keep[i]);
+}
+const areaOf = p => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += (p[j][0] + p[i][0]) * (p[j][1] - p[i][1]); return s / 2; };
+
+function roundRect(x0, y0, x1, y1, r) {
+  const pts = [], q = (cx, cy, a0) => { for (let i = 0; i <= 8; i++) { const a = (a0 + 90 * i / 8) * D2R; pts.push([cx + r * cos(a), cy + r * sin(a)]); } };
+  q(x1 - r, y0 + r, 270); q(x1 - r, y1 - r, 0); q(x0 + r, y1 - r, 90); q(x0 + r, y0 + r, 180);
+  return pts;
+}
+function archPoly(x0, y0, x1, y1) { const r = (x1 - x0) / 2, cx = (x0 + x1) / 2, pts = [[x0, y1], [x1, y1]]; for (let i = 0; i <= 40; i++) { const a = (0 - 180 * i / 40) * D2R; pts.push([cx + r * cos(a), y0 + r + r * sin(a)]); } return pts; }
+function roughDisc(cx, cy, R, rnd) {
+  const n = max(48, ceil(TAU * R / 0.8)), sd = floor(rnd() * 9973), pts = [];
+  for (let i = 0; i < n; i++) { const a = TAU * i / n, r = R * (1 + 0.024 * fbm(cos(a) * 2.2 + 5, sin(a) * 2.2 + 5, sd)); pts.push([cx + r * cos(a), cy + r * sin(a)]); }
+  return facet(pts, rnd, 1);
+}
+function discScraps(cx, cy, R, rnd, n, w, side = 1, keep = () => true) {
+  const out = [];
+  for (let i = 0, t = 0; i < n && t < n * 10; t++) {
+    const a = rnd() * TAU, d = R + side * (w * 1.6 + rnd() * R * 0.09), L = R * (0.03 + rnd() * 0.08), da = L / 2 / d;
+    const pts = Array.from({ length: 9 }, (_, k) => { const b = a - da + 2 * da * k / 8, dd = d + (rnd() - 0.5) * w * 0.3; return [cx + dd * cos(b), cy + dd * sin(b)]; });
+    if (!pts.every(([x, y]) => keep(x, y))) continue;
+    i++; out.push(stroke(pts, w * (1 + rnd() * 0.6), "lens"));
+  }
+  return out;
+}
+function wob(poly, amp, seed) {
+  if (amp <= 0) return poly;
+  const out = [], n = poly.length;
+  for (let i = 0; i < n; i++) {
+    const a = poly[i], b = poly[(i + 1) % n], k = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 0.5));
+    for (let s = 0; s < k; s++) out.push([lerp(a[0], b[0], s / k), lerp(a[1], b[1], s / k)]);
+  }
+  return out.map(([x, y]) => [x + amp * fbm(x / 2.6, y / 2.6, seed), y + amp * fbm(x / 2.6 + 41, y / 2.6 - 17, seed + 3)]);
+}
+const bboxOf = polys => { let b = [INF, INF, -INF, -INF]; for (const p of polys) for (const [x, y] of p) { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; } return b; };
+
+function decal(o, comp, seed, S) {
+  const cutFloor = o.frame[0] === "b" && o.frame !== "border" ? o.minw * 1.3 : o.mingap * 1.25;
+  TEX = STYLES[o.style] || STYLES.clean;
+  const make = k => { const rnd = mulberry(floor(hash2(seed, 7, 13) * 4294967296)); return COMPS[comp]({ rnd, o, floorU: cutFloor / k, minwU: o.minw / k, cw: u => max(u * o.gouge, cutFloor / k), iw: u => max(u, o.minw * 1.4 / k), dens: o.density }); };
+  const bb0 = bboxOf(make(1).flatMap(a => a.sil)), bw = bb0[2] - bb0[0], bh = bb0[3] - bb0[1];
+  const fr = o.frame, neg = fr[0] === "b" && fr !== "border", band = o.band;
+  let k, w, h, mx, my, frameInk = [], frameCarve = [], frameScraps = [], block = null;
+  const moonish = fr === "moon" || fr === "crescent";
+  if (fr === "none" || moonish) {
+    k = S / max(bw, bh) * (moonish ? 0.92 : 1); mx = 0; my = 0; w = bw * k; h = bh * k;
+    if (moonish) {
+      const R = 0.37 * max(w, h), cx = w * 0.5 + w * 0.06, cy = h * 0.42;
+      const x0 = min(0, cx - R), y0 = min(0, cy - R); mx -= x0; my -= y0; w = max(w, cx + R) - x0; h = max(h, cy + R) - y0;
+      const mcx = cx - x0, mcy = cy - y0, rnd = mulberry(seed * 31 + 5);
+      const wc = max(o.mingap * 1.3, R * 0.022), wi = max(o.minw * 1.35, R * 0.02), disc = roughDisc(mcx, mcy, R, rnd);
+      frameInk.push(disc);
+      frameCarve.push(...chips(disc, rnd, 9, R * 0.07));
+      let lit = () => true;
+      if (fr === "crescent") {
+        const ix = mcx - R * 0.42, iy = mcy - R * 0.12, iR = R * 0.84, hollow = roughDisc(ix, iy, iR, rnd);
+        frameCarve.push(hollow);
+        lit = (x, y) => hypot(x - ix, y - iy) > iR + R * 0.08;
+        frameScraps.push(...discScraps(ix, iy, iR, rnd, round(11 * o.scraps + 3), wi, -1, (x, y) => hypot(x - mcx, y - mcy) < R - wi * 2));
+      }
+      for (let i = 0, t = 0; i < 6 && t < 60; t++) { const a = rnd() * TAU, d = sqrt(rnd()) * R * 0.8, r = R * (0.05 + rnd() * 0.09), x = mcx + d * cos(a), y = mcy + d * sin(a); if (!lit(x, y) || !lit(x + r, y) || !lit(x - r, y)) continue; i++; frameCarve.push(cup(x, y, r, 200 + rnd() * 60, wc, 200)); }
+      for (let i = 0, t = 0; i < 10 * o.density && t < 100; t++) { const a = rnd() * TAU, d = sqrt(rnd()) * R * 0.85, x = mcx + d * cos(a), y = mcy + d * sin(a), l = R * (0.06 + rnd() * 0.1); if (!lit(x, y) || !lit(x + l * 0.8, y + l * 0.5)) continue; i++; frameCarve.push(gouge(x, y, x + l * 0.8, y + l * 0.5, wc, 0.08)); }
+      frameScraps.push(...discScraps(mcx, mcy, R, rnd, round(18 * o.scraps + 4), wi, 1));
+    }
+  } else {
+    const isArch = fr === "barch", W0 = isArch ? S * 0.76 : S, H0 = S;
+    w = W0; h = H0;
+    const inner = fr === "ring" || fr === "bcircle" ? S * (fr === "ring" ? 0.62 : 0.6) : (isArch ? W0 * 0.8 : (S - 2 * band) * (neg ? 0.78 : 0.84));
+    k = inner / max(bw, bh);
+    mx = (W0 - bw * k) / 2; my = (H0 - bh * k) / 2 + (isArch ? H0 * 0.07 : 0);
+    if (fr === "ring") frameInk.push(ell(S / 2, S / 2, S / 2));
+    if (fr === "border") frameInk.push(roundRect(0, 0, S, S, S * 0.06));
+    if (fr === "ring") frameCarve.push(ell(S / 2, S / 2, S / 2 - band));
+    if (fr === "border") frameCarve.push(roundRect(band, band, S - band, S - band, max(0.5, S * 0.06 - band)));
+    if (fr === "bcircle") block = ell(S / 2, S / 2, S / 2);
+    if (fr === "bsquare") block = roundRect(0, 0, S, S, S * 0.03);
+    if (fr === "barch") block = archPoly(0, 0, W0, H0);
+  }
+  const items = make(k), place = ([x, y]) => [mx + (x - bb0[0]) * k, my + (y - bb0[1]) * k];
+  const wa = o.wobble, ws = seed * 13 + 1;
+  const its = items.map(a => { const b = a.map(place); return { ops: b.ops.map(([kd, ps]) => [kd, ps.map(p => wob(p, kd === "ink" ? wa : wa * 0.5, ws))]), sil: b.sil.map(p => wob(p, wa, ws)) }; });
+  const pad = 2 + o.halo, cell = clamp(S / (o.layout === "sheet" ? 650 : 900), 0.05, min(0.2, o.minw / 4, o.mingap / 3));
+  const G = { cell, ox: -pad, oy: -pad, gw: ceil((w + 2 * pad) / cell), gh: ceil((h + 2 * pad) / cell) };
+  const N = G.gw * G.gh, paint = (mk, ps, v) => { for (const p of ps) fillPoly(G, mk, p, v); };
+  const render = mk => {
+    for (const it of its) {
+      if (o.halo > 0) { const s = new Uint8Array(N); paint(s, it.sil, 1); const d = dil(s, G, o.halo / cell); for (let i = 0; i < N; i++) if (d[i]) mk[i] = 0; }
+      for (const [kd, ps] of it.ops) paint(mk, ps, kd === "ink" ? 1 : 0);
+    }
+  };
+  let m = new Uint8Array(N);
+  if (block) {
+    const blk = wob(block, wa * 1.4, ws + 9);
+    paint(m, [blk], 1);
+    const fig = new Uint8Array(N); render(fig);
+    for (let i = 0; i < N; i++) if (fig[i]) m[i] = 0;
+    if (o.chatter > 0) {
+      const sil = new Uint8Array(N); for (const it of its) paint(sil, it.sil, 1);
+      const keep = dil(sil, G, (o.halo + 1.6) / cell), bmask = new Uint8Array(N); paint(bmask, [blk], 1);
+      const core = ero(bmask, G, max(band, 2.2) / cell), rnd = mulberry(seed * 977 + 3), at = (x, y, mk) => { const gx = floor((x - G.ox) / cell), gy = floor((y - G.oy) / cell); return gx >= 0 && gy >= 0 && gx < G.gw && gy < G.gh && mk[gy * G.gw + gx]; };
+      const n = round(o.chatter * w * h / 26), cx = w / 2, cy = h / 2, cuts = [];
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * w, y = rnd() * h, L = S * (0.03 + rnd() * 0.06);
+        const a = fr === "bcircle" ? atan2(y - cy, x - cx) + PI / 2 + (rnd() - 0.5) * 0.3 : (rnd() - 0.5) * 0.35 + (fr === "barch" && y < w / 2 ? atan2(y - w / 2, x - cx) + PI / 2 : 0);
+        const ex = x + L * cos(a), ey = y + L * sin(a), qx = (x + ex) / 2, qy = (y + ey) / 2;
+        if (![[x, y], [qx, qy], [ex, ey]].every(([u, v]) => at(u, v, core) && !at(u, v, keep))) continue;
+        cuts.push(wob(gouge(x, y, ex, ey, max(o.mingap * 1.35, S * 0.0065) * o.gouge, (rnd() - 0.5) * 0.12), wa * 0.4, ws));
+      }
+      paint(m, cuts, 0);
+    }
+  } else {
+    paint(m, frameInk.map(p => wob(p, wa * 1.4, ws + 9)), 1);
+    paint(m, frameCarve.map(p => wob(p, wa, ws + 11)), 0);
+    paint(m, frameScraps.map(p => wob(p, wa * 0.5, ws + 13)), 1);
+    if ((fr === "border" || fr === "ring") && o.chatter > 0) {
+      const rnd = mulberry(seed * 613 + 7), inn = fr === "ring" ? S / 2 - band : S - band, streaks = [];
+      const ok = (x, y) => fr === "ring" ? hypot(x - S / 2, y - S / 2) < inn - 0.3 : x > band + 0.3 && x < S - band - 0.3 && y > band + 0.3 && y < S - band - 0.3;
+      for (let i = 0, n = round(o.chatter * S * 0.5); i < n; i++) {
+        const x = band + 0.8 + rnd() * (S - 2 * band - 1.6), fromTop = rnd() < 0.5, mid = rnd() < 0.18, dir = fromTop ? 1 : -1, ang = (rnd() - 0.5) * 0.14;
+        let y0 = fromTop ? band : S - band;
+        if (fr === "ring") { const dy = sqrt(max(0, inn * inn - (x - S / 2) ** 2)); y0 = S / 2 - dir * dy; }
+        if (mid) y0 = band + 4 + rnd() * (S - 2 * band - 8);
+        const L = S * (0.03 + rnd() * rnd() * 0.32), pts = [];
+        for (let t = 0; t <= L; t += 0.6) { const px = x + sin(ang) * t * dir, py = y0 + dir * t * cos(ang); if (t > 0.7 && !ok(px, py)) break; pts.push([px, py]); }
+        if (pts.length < 4) continue;
+        streaks.push(wob(stroke(pts, max(o.minw * 1.35, S * 0.0065) * (0.8 + rnd() * 0.8), mid ? "lens" : "spike"), wa * 0.5, ws));
+      }
+      paint(m, streaks, 1);
+    }
+    render(m);
+    if (o.scraps > 0 && fr !== "border") {
+      const sil = new Uint8Array(N); for (const it of its) paint(sil, it.sil, 1);
+      const dd = edt(sil, G.gw, G.gh, 1), rnd = mulberry(seed * 389 + 11), bits = [];
+      const D = (x, y) => { const gx = clamp(round((x - G.ox) / cell - 0.5), 0, G.gw - 1), gy = clamp(round((y - G.oy) / cell - 0.5), 0, G.gh - 1); return sqrt(dd[gy * G.gw + gx]) * cell; };
+      const lo = o.halo + 1.2, hi = o.halo + 2 + 5 * o.scraps;
+      for (let i = 0, t = 0; i < round(o.scraps * S * 0.3) && t < 6000; t++) {
+        const x = rnd() * w, y = rnd() * h, d0 = D(x, y);
+        if (d0 < lo || d0 > hi || rnd() < (d0 - lo) / (hi - lo) * 0.7) continue;
+        const a = atan2(D(x, y + 0.5) - D(x, y - 0.5), D(x + 0.5, y) - D(x - 0.5, y)) + PI / 2 + (rnd() - 0.5) * 0.5, L = (1.4 + rnd() * 3.4) * S / 140, ex = cos(a) * L / 2, ey = sin(a) * L / 2;
+        if (D(x + ex, y + ey) < lo || D(x - ex, y - ey) < lo) continue;
+        i++; bits.push(wob(gouge(x - ex, y - ey, x + ex, y + ey, max(o.minw * 1.4, 0.9 + rnd() * 0.6), (rnd() - 0.5) * 0.2, "lens"), wa * 0.4, ws));
+      }
+      paint(m, bits, 1);
+    }
+  }
+  const raw = m.reduce((s, v) => s + v, 0);
+  m = vinylClean(m, G, o);
+  const a = cell * cell, rf = o.minw / 2 / cell, rg = o.mingap / 2 / cell;
+  const op = dil(ero(m, G, rf), G, rf), cl = ero(dil(m, G, rg), G, rg);
+  let thin = 0, gap = 0, ink = 0; for (let i = 0; i < N; i++) { ink += m[i]; if (m[i] && !op[i]) thin++; if (cl[i] && !m[i]) gap++; }
+  const B = regions(m, G, 1), Wr = regions(m, G, 0);
+  const holes = Wr.sizes.filter((s, i) => !Wr.edge[i]);
+  const loops = trace(m, G);
+  return { w, h, loops, G, mask: m, stats: { areaMm2: w * h, thinMm2: thin * a, gapMm2: gap * a, inkMm2: ink * a, lostMm2: max(0, raw - ink) * a, pieces: B.sizes.length, minPiece: B.sizes.length ? min(...B.sizes) * a : 0, holes: holes.length, minHole: holes.length ? min(...holes) * a : INF, cell } };
+}
+
+function build(o) {
+  const t0 = performance.now(), [W, H] = o.page.split("x").map(Number), mg = o.margin, gapD = max(4, o.weedm * 2 + 2);
+  const n = o.layout === "sheet" ? o.copies : 1;
+  let cols = 1, rows = 1, S = o.size;
+  if (n > 1) {
+    let best = 0;
+    for (let c = 1; c <= n; c++) { const r = ceil(n / c), s = min((W - 2 * mg - (c - 1) * gapD) / c, (H - 2 * mg - (r - 1) * gapD) / r); if (s > best) { best = s; cols = c; rows = r; } }
+    S = min(o.size, best);
+  } else S = min(o.size, W - 2 * mg - 2 * o.weedm, H - 2 * mg - 2 * o.weedm);
+  const decals = [], notes = [];
+  if (S < 100) notes.push("under 100 mm the smaller feather cuts drop out");
+  if (S < o.size - 0.5) notes.push(`size capped to ${S.toFixed(0)} mm to fit the page`);
+  for (let i = 0; i < n; i++) {
+    const oi = pickFor(o, i), comp = oi.comp, seed = o.seed + i * 101;
+    const d = decal(oi, comp, seed, S); d.loot = oi.loot;
+    const col = i % cols, row = floor(i / cols);
+    const cx = n > 1 ? mg + S / 2 + col * (S + gapD) + (W - 2 * mg - cols * S - (cols - 1) * gapD) / 2 : W / 2;
+    const cy = n > 1 ? mg + S / 2 + row * (S + gapD) + (H - 2 * mg - rows * S - (rows - 1) * gapD) / 2 : H / 2;
+    d.x = cx - d.w / 2; d.y = cy - d.h / 2; d.comp = comp; d.seed = seed;
+    decals.push(d);
+  }
+  const mir = o.vinyl === "iron", X = x => mir ? W - x : x;
+  const cut = [], weed = [];
+  for (const d of decals) {
+    for (const l of d.loops) cut.push([l.map(([x, y]) => [X(d.x + x), d.y + y]), true]);
+    if (o.weed === "on") { const e = o.weedm, x0 = X(d.x - e), x1 = X(d.x + d.w + e); weed.push([[[min(x0, x1), d.y - e], [max(x0, x1), d.y - e], [max(x0, x1), d.y + d.h + e], [min(x0, x1), d.y + d.h + e]], true]); }
+  }
+  const ms = performance.now() - t0;
+  const st = decals.map(d => d.stats), sum = k => st.reduce((s, v) => s + v[k], 0), tol = sum("areaMm2") * 2e-4 + 0.5 * decals.length;
+  let off = 0; for (const L of [cut, weed]) for (const [p] of L) for (const [x, y] of p) if (!(x >= 0 && y >= 0 && x <= W && y <= H)) off++;
+  let overlap = false;
+  for (let i = 0; i < decals.length; i++) for (let k = i + 1; k < decals.length; k++) { const a = decals[i], b = decals[k], e = o.weed === "on" ? o.weedm : 0; if (a.x - e < b.x + b.w + e && b.x - e < a.x + a.w + e && a.y - e < b.y + b.h + e && b.y - e < a.y + a.h + e) overlap = true; }
+  const gates = [
+    ["every cut is a closed loop on the mat", off === 0 && cut.length > 0, `${cut.length} loops, ${off} points off`],
+    [`no vinyl strip thinner than ${o.minw} mm (residue under 0.02% of the decal)`, sum("thinMm2") < tol, `${sum("thinMm2").toFixed(2)} mm² would still thin away`],
+    [`no weeded gap narrower than ${o.mingap} mm (residue under 0.02% of the decal)`, sum("gapMm2") < tol, `${sum("gapMm2").toFixed(2)} mm² would still close up`],
+    [`no vinyl piece under ${o.minisle} mm²`, st.every(s => s.minPiece >= o.minisle - 1e-9), `smallest ${min(...st.map(s => s.minPiece)).toFixed(2)} mm²`],
+    [`no weeded hole under ${o.minhole} mm²`, st.every(s => s.minHole >= o.minhole - 1e-9), st.some(s => s.holes) ? `smallest ${min(...st.map(s => s.minHole)).toFixed(2)} mm²` : "no holes"],
+    ["decals and their weeding boxes keep apart", !overlap, overlap ? "overlap" : `${decals.length} decal${decals.length > 1 ? "s" : ""}`],
+    ["the carving survives the cleaning (under 15% of the ink lost)", st.every(s => s.lostMm2 / (s.inkMm2 + s.lostMm2) < 0.15), `${(100 * sum("lostMm2") / (sum("inkMm2") + sum("lostMm2"))).toFixed(1)}% lost`],
+  ];
+  let cutL = 0; for (const [p] of cut) for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; cutL += hypot(q[0] - p[i][0], q[1] - p[i][1]); }
+  return { o, W, H, S, decals, cut, weed, gates, notes, ms, cutm: cutL / 1000, mirrored: mir };
+}
+
+const VINYL = { black: "#141312", white: "#f5f3ee", bone: "#e6dcc2", red: "#8a1a17", gold: "#b8953f" };
+const SURF = { backing: ["#f3efe4", "#e6dfcf"], glass: ["#25303a", "#11171d"], laptop: ["#cfd2d6", "#a9adb3"], kraft: ["#bf9a66", "#a9844f"] };
+function weedWords(r) {
+  let bits = 0, holes = 0; for (const d of r.decals) { const a = d.G.cell ** 2, W = regions(d.mask, d.G, 0); bits += regions(d.mask, d.G, 1).sizes.filter(s => s * a < 10).length; holes += W.sizes.filter((s, i) => !W.edge[i] && s * a < 4).length; }
+  return bits + holes === 0 ? "easy" : `<b>${bits} loose bit${bits === 1 ? "" : "s"} under 10 mm² and ${holes} hole${holes === 1 ? "" : "s"} under 4 mm²</b>, go bigger or pick easy to weed`;
+}
+function draw(r) {
+  const cv = $("cv"), c = cv.getContext("2d"), box = cv.parentElement.clientWidth - 26, sc = min(760, max(240, box)) / max(r.W, r.H);
+  cv.width = round(r.W * sc); cv.height = round(r.H * sc);
+  const vinylView = r.o.view === "vinyl", X = x => r.mirrored && vinylView ? r.W - x : x;
+  const pathOf = L => { const p = new Path2D(); for (const [q] of L) { p.moveTo(X(q[0][0]) * sc, q[0][1] * sc); for (let i = 1; i < q.length; i++) p.lineTo(X(q[i][0]) * sc, q[i][1] * sc); p.closePath(); } return p; };
+  const cutP = pathOf(r.cut);
+  if (vinylView) {
+    const [s0, s1] = SURF[r.o.surface], g = c.createLinearGradient(0, 0, cv.width, cv.height); g.addColorStop(0, s0); g.addColorStop(1, s1);
+    c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+    if (r.o.surface === "backing") { c.strokeStyle = "rgba(60,50,30,0.08)"; c.lineWidth = 1; for (let x = 0; x <= r.W; x += 10) { c.beginPath(); c.moveTo(x * sc, 0); c.lineTo(x * sc, cv.height); c.stroke(); } for (let y = 0; y <= r.H; y += 10) { c.beginPath(); c.moveTo(0, y * sc); c.lineTo(cv.width, y * sc); c.stroke(); } }
+    c.save(); c.shadowColor = "rgba(0,0,0,0.25)"; c.shadowBlur = 2; c.shadowOffsetY = 1; c.fillStyle = VINYL[r.o.colour]; c.fill(cutP, "evenodd"); c.restore();
+    if (r.o.surface === "glass") { const sh = c.createLinearGradient(0, 0, cv.width, cv.height * 0.6); sh.addColorStop(0, "rgba(255,255,255,0.10)"); sh.addColorStop(0.5, "rgba(255,255,255,0)"); c.fillStyle = sh; c.fillRect(0, 0, cv.width, cv.height); }
+  } else {
+    c.fillStyle = "#fbf7ec"; c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = "rgba(38,32,15,0.12)"; c.fill(cutP, "evenodd");
+    c.strokeStyle = "#d0271c"; c.lineWidth = 0.8; c.stroke(cutP);
+    c.setLineDash([5, 4]); c.strokeStyle = "#1d3a8a"; c.stroke(pathOf(r.weed)); c.setLineDash([]);
+  }
+  const st = r.decals.map(d => d.stats), sum = k => st.reduce((s, v) => s + v[k], 0);
+  $("stats").innerHTML = `${r.decals.length > 1 ? r.decals.length + " decals, each" : ({ loom: "Standing over you", honk: "Honk", charge: "Charge", swagger: "Smug walk-off", sneak: "Sneaking", mug: "Mugshot" })[r.decals[0].comp]}: <b>${r.decals[0].w.toFixed(0)} x ${r.decals[0].h.toFixed(0)} mm</b> · weeding: ${weedWords(r)}${r.mirrored ? " · cut mirrored for iron-on" : ""} · ${r.ms.toFixed(0)} ms<br>`
+    + `cut: <b>${r.cutm.toFixed(2)} m</b> in ${r.cut.length} loops · vinyl kept: <b>${(sum("inkMm2") / 100).toFixed(1)} cm²</b> in ${sum("pieces")} piece${sum("pieces") === 1 ? "" : "s"} · ${sum("holes")} holes to weed · grid ${st[0].cell.toFixed(3)} mm<br>`
+    + (r.notes.length ? `<span class="note">${r.notes.join("; ")}</span><br>` : "")
+    + r.gates.map(([n, ok, v]) => `<span class="${ok ? "pass" : "fail"}">${ok ? "pass" : "FAIL"}</span> ${n}: ${v}`).join("<br>");
+}
+const penLayers = r => [
+  { name: "decal", colour: "000000", paths: r.cut, fill: true },
+  { name: "weed", colour: "1d3a8a", paths: r.weed },
+].filter(L => L.paths.length);
+function toSVG(r, only = null) {
+  const f = v => v.toFixed(2), d = L => L.map(([p]) => `M${p.map(([x, y]) => f(x) + "," + f(y)).join(" L")} Z`).join(" ");
+  const group = L => L.fill
+    ? `<g id="decal"><path d="${d(L.paths)}" fill="#${L.colour}" fill-rule="evenodd" stroke="none"/></g>`
+    : `<g id="weed-box" fill="none" stroke="#${L.colour}" stroke-width="0.25">\n${L.paths.map(q => `<path d="${d([q])}"/>`).join("\n")}\n</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${r.W}mm" height="${r.H}mm" viewBox="0 0 ${r.W} ${r.H}">\n<title>PLG goose crimes studio${only ? " (" + only + ")" : ""}</title>\n<desc id="plg-settings">${JSON.stringify(r.o).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</desc>\n`
+    + penLayers(r).filter(L => !only || L.name === only).map(group).join("\n") + "\n</svg>";
+}
+
+const IDS = ["comp", "loot", "anger", "chaos", "detail", "breed", "flip", "noise", "caption", "words", "style", "frame", "seed", "density", "gouge", "wobble", "halo", "scraps", "band", "chatter", "size", "layout", "copies", "vinyl", "weed", "weedm", "minw", "mingap", "minisle", "minhole", "view", "colour", "surface", "page", "margin"];
+const read = () => Object.fromEntries(IDS.map(k => [k, $(k).type === "range" ? +$(k).value : $(k).value]));
+let last = null, pending = 0;
+const VIEW_ONLY = new Set(["view", "colour", "surface"]);
+function sync() { for (const k of IDS) { const out = $("o-" + k); if (out) out.textContent = $(k).value; } }
+function run(k) { sync(); if (last && VIEW_ONLY.has(k)) { last.o = { ...last.o, [k]: read()[k] }; draw(last); return; } $("stats").textContent = "carving"; clearTimeout(pending); pending = setTimeout(() => { last = build(read()); draw(last); }, 60); }
+
+const BASE = { comp: "loom", loot: "knife", anger: 0.8, chaos: 0.6, detail: "easy", breed: "canada", flip: "right", noise: 0.6, caption: "none", words: "HONK", style: "knife", frame: "none", seed: 13, density: 1, gouge: 1, wobble: 0.2, halo: 1.4, scraps: 0, band: 3, chatter: 0.4, size: 150, layout: "single", copies: 6, vinyl: "adhesive", weed: "on", weedm: 3, minw: 1, mingap: 0.8, minisle: 10, minhole: 4, view: "vinyl", colour: "black", surface: "backing", page: "280x280", margin: 10 };
+const P = o => ({ ...BASE, ...o });
+const PRESETS = {
+  armed: P({}),
+  honk: P({ comp: "honk", loot: "none", anger: 1, chaos: 0.9, seed: 7, size: 170 }),
+  charge: P({ comp: "charge", loot: "none", anger: 1, chaos: 1, seed: 21, size: 190 }),
+  swagger: P({ comp: "swagger", loot: "baguette", anger: 0.3, caption: "charge", seed: 5, size: 170 }),
+  sneak: P({ comp: "sneak", loot: "sausages", anger: 0.2, chaos: 0.25, seed: 11, size: 160 }),
+  mug: P({ comp: "mug", loot: "keys", anger: 0.7, caption: "charge", seed: 34, size: 170 }),
+  farmyard: P({ breed: "white", anger: 1, caption: "charge", seed: 9, size: 170 }),
+  swag: P({ comp: "swagger", loot: "bag", anger: 0.4, seed: 18, size: 150 }),
+  whitehonk: P({ comp: "honk", loot: "none", breed: "white", anger: 0.9, seed: 3, size: 180, caption: "own", words: "HONK" }),
+  wanted: P({ comp: "loom", loot: "sandwich", frame: "bsquare", anger: 0.9, seed: 27, size: 180, chatter: 0 }),
+  phone: P({ comp: "sneak", loot: "phone", breed: "white", caption: "charge", anger: 0.3, seed: 15, size: 160 }),
+  sheet: P({ comp: "mix", loot: "mix", layout: "sheet", copies: 4, size: 125, seed: 2 }),
+};
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => { for (const [k, v] of Object.entries(PRESETS[b.dataset.preset])) $(k).value = v; run(); });
+IDS.forEach(k => $(k).addEventListener("input", () => run(k)));
+$("reroll").onclick = () => { $("seed").value = 1 + floor(Math.random() * 999); run(); };
+const save = (text, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const stem = r => `goose-${r.o.comp}-${r.o.loot}-${r.o.frame}-s${r.o.seed}-${round(r.S)}mm${r.mirrored ? "-mirrored" : ""}`;
+$("detail").addEventListener("input", () => { const v = $("detail").value === "fine" ? [0.8, 0.6, 2, 1] : [1, 0.8, 10, 4]; ["minw", "mingap", "minisle", "minhole"].forEach((id, i) => { $(id).value = v[i]; }); });
+$("offence").onclick = () => { const any = l => l[floor(Math.random() * l.length)]; $("comp").value = any(SCENES); $("loot").value = $("comp").value === "honk" || Math.random() < 0.12 ? "none" : any(LOOT); $("chaos").value = floor(Math.random() * 21) / 20; $("anger").value = floor(Math.random() * 21) / 20; $("breed").value = any(["canada", "canada", "white"]); $("seed").value = 1 + floor(Math.random() * 999); run(); };
+$("export").onclick = () => { if (last) save(toSVG(last), stem(last) + ".svg"); };
+$("split").onclick = () => { if (!last) return; penLayers(last).forEach((L, i) => setTimeout(() => save(toSVG(last, L.name), `${stem(last)}-${L.name}.svg`), i * 500)); };
+$("loadbtn").onclick = () => $("loadsvg").click();
+$("loadsvg").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = "";
+  const m = (await f.text()).match(/<desc id="plg-settings">([\s\S]*?)<\/desc>/);
+  if (!m) { $("stats").textContent = "That SVG carries no PLG settings (it was exported by another tool)."; return; }
+  for (const [k, v] of Object.entries(JSON.parse(m[1].replace(/&lt;/g, "<").replace(/&amp;/g, "&")))) if (IDS.includes(k)) $(k).value = v;
+  run();
+};
+addEventListener("resize", () => last && draw(last));
+window.__studio = { build, read, PRESETS, penLayers, toSVG };
+run();
+</script>
+</body>
+</html>
