@@ -56,13 +56,14 @@ export function createPuppet(svg,data,drawing){
  svg.append(puppet);svg.dataset.animation='puppet';
  return {kind:'puppet',svg,data,sheet,puppet,groups,outlineGroups:groups.map(g=>g.firstElementChild),plot:drawing,elapsed:0,complete:false,duration:16000,loop:true};
 }
+function turned(p,a,t){const [x,y]=p.mid,mix=(u,v)=>u+(v-u)*t,size=mix(1,Math.hypot(a[0],a[1])),angle=mix(Math.PI/2,Math.atan2(a[1],a[0])),c=size*Math.cos(angle),s=size*Math.sin(angle),cx=mix(p.at[0]-y,a[0]*x+a[2]*y+a[4]),cy=mix(p.at[1]+x,a[1]*x+a[3]*y+a[5]);return [c,s,-s,c,cx-c*x+s*y,cy-s*x-c*y]}
 export function puppetProgress(d,progress,elapsed,drawProgress){
  const {svg,data,sheet,puppet}=d,drawEnd=.75,assembly=clamp((progress-drawEnd)/(1-drawEnd)),amount=ease(assembly);
  if(progress<drawEnd){sheet.style.display='';puppet.style.visibility='hidden';drawProgress(d.plot,progress/drawEnd);svg.dataset.stage='drawing';return}
  drawProgress(d.plot,1);d.plot.marker.style.display='none';sheet.style.display='none';puppet.style.visibility='visible';
  const seconds=Math.max(0,(elapsed-d.duration)/1000),blend=ease(seconds/.6),pose=puppetPose(data,seconds);for(const k of Object.keys(pose))pose[k]*=blend;
  const matrices=poseMatrices(data,pose),target=[data.scale,0,0,data.scale,...data.origin];
- for(let i=0;i<data.parts.length;i++){const p=data.parts[i],assembled=multiply(target,matrices[i]),laid=[1,0,0,1,...p.at],m=laid.map((v,k)=>v+(assembled[k]-v)*amount);d.groups[i].setAttribute('transform',`matrix(${m.join(' ')})`);d.outlineGroups[i].setAttribute('fill-opacity',String(amount));}
+ for(let i=0;i<data.parts.length;i++){const p=data.parts[i],assembled=multiply(target,matrices[i]),m=p.rot?turned(p,assembled,amount):[1,0,0,1,...p.at].map((v,k)=>v+(assembled[k]-v)*amount);d.groups[i].setAttribute('transform',`matrix(${m.join(' ')})`);d.outlineGroups[i].setAttribute('fill-opacity',String(amount));}
  svg.dataset.stage=assembly<1?'assembling':'wiggling';
 }
 

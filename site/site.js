@@ -1,7 +1,7 @@
 import {createWander} from './wander.js';
 import {createReveal,revealProgress,moveReveal} from './exhibit.js';
 import {createDrawing,drawProgress} from './plot-animation.js?v=254b2f705023';
-import {createWeeding,weedProgress,createPuppet,puppetProgress,createGarland,garlandProgress} from './hero-motion.js?v=f534904a14da';
+import {createWeeding,weedProgress,createPuppet,puppetProgress,createGarland,garlandProgress} from './hero-motion.js?v=0f08dbc01728';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let catalogue=[], all=[], expanded=null, selected=null, filter='all', heroId=null, userPaused=false, inView=true, drawing=null, frame=0, lastTime=0;
@@ -215,6 +215,7 @@ const hero=document.querySelector('.hero');
 const goTo=(el,now)=>el.scrollIntoView({behavior:now||reduced.matches?'instant':'smooth',block:'start'});
 function openWander(now){if(mode==='cutter'||!$('wander-box').firstChild)return;$('wander').hidden=false;goTo($('wander'),now===true)}
 $('open-wander').onclick=openWander;
+$('to-drawing').onclick=e=>{e.preventDefault();if(hero.hidden)$('restore').click();scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'});if(drawing?.complete&&!reduced.matches)$('replay').click()};
 $('wander-close').onclick=()=>{$('wander').hidden=true;$('open-wander').focus()};
 new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;document.body.classList.toggle('scrolled',!inView);syncAnimation()},{threshold:0}).observe(hero);
 document.addEventListener('visibilitychange',syncAnimation);
@@ -224,12 +225,13 @@ reduced.addEventListener('change',()=>{if(reduced.matches)setProgress(1);syncAni
 
 try{const [response,tax,wanderData]=await Promise.all([fetch('site/catalogue.json',{cache:'no-cache'}),fetch('site/taxonomy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('site/wander.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(!response.ok)throw Error('Catalogue unavailable');catalogue=await response.json();if(tax)taxonomy={shelves:tax.shelves||[],poles:tax.poles||[],edges:tax.edges||{},moods:tax.moods||[],efforts:tax.efforts||[],pens:tax.pens||[]};all=catalogue.flatMap(c=>c.samples.map(s=>({...s,collection:c})));setMode(mode,false);
  if(wanderData){createWander({root:$('wander-box'),sheets:all,moods:taxonomy.moods,data:wanderData,open:openSpecimen,launch,esc,reduced})}
- const shelf=new URLSearchParams(location.search).get('shelf'),chip=shelf&&[...document.querySelectorAll('#filters [data-filter]')].find(b=>b.dataset.filter===shelf);if(chip){chip.click();goTo(document.querySelector('.explore-tools'),true)}else if(location.hash==='#wander')openWander(true);
+ const shelf=new URLSearchParams(location.search).get('shelf'),chip=shelf&&[...document.querySelectorAll('#filters [data-filter]')].find(b=>b.dataset.filter===shelf);if(chip){chip.click();goTo(document.querySelector('.explore-tools'),true)}else if(location.hash==='#wander')openWander(true);else if(['#explore','#seasonal','#studios','#learn'].includes(location.hash))goTo($(location.hash.slice(1)),true);
  const requested=location.hash.match(/^#specimen=(.+)$/);if(requested)openSpecimen(specimenById(decodeURIComponent(requested[1])),false);
  window.addEventListener('popstate',()=>{const next=new URLSearchParams(location.search).get('gen')==='cutter'?'cutter':'plotter';if(next!==mode)setMode(next,false)});
  window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#specimen=(.+)$/);if(m)openSpecimen(specimenById(decodeURIComponent(m[1])),false)});
 }catch(error){$('result-count').textContent='The drawings could not load.';$('atlas').innerHTML='<p class="error">Please reload, or <a href="cipher-garden-studio.html">open Cipher Garden directly</a>.</p>';console.error(error)}
 
+requestAnimationFrame(()=>document.documentElement.style.scrollBehavior='');
 {const links=[...document.querySelectorAll('.rail a')];
 
  const light=()=>{const live=links.filter(a=>!a.hidden),line=Math.min(innerHeight*.45,220);let on=live[0];for(const a of live){const t=document.getElementById(a.getAttribute('href').slice(1));if(t&&!t.hidden&&t.getBoundingClientRect().top<=line)on=a}links.forEach(a=>a.toggleAttribute('aria-current',a===on&&scrollY>0))};
