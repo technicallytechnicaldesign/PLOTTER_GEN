@@ -77,6 +77,7 @@ label.key input { display: block; width: 100%; margin-top: 4px; font: inherit; f
 canvas.hidden, [hidden] { display: none !important; }
 .free-file { display: block; margin-top: 12px; }
 summary { cursor: pointer; }
+@media (pointer: coarse) { #screen-sheet { display: none; } }
 #tap-tools button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 #view { touch-action: manipulation; }
 #tap-progress { height: 6em; overflow: auto; margin: 10px 0 0; }
@@ -105,6 +106,11 @@ summary { cursor: pointer; }
       <option value="semaphore">Semaphore</option>
     </select>
   </div>
+  <details class="card" id="screen-sheet">
+    <summary><strong>Nothing plotted? Scan this screen</strong></summary>
+    <p class="how">Open this page on your phone, tap Scan with camera, and point it at the sheet below.</p>
+    <img src="site/decode-sheet.webp" width="1140" height="1500" loading="lazy" alt="A sheet of Truchet arcs with corner targets, holding a message" style="display:block;width:min(100%,460px);height:auto;margin:12px auto">
+  </details>
   <details class="card" id="experimental">
     <summary><strong>No marks or label? Try the experimental reader</strong></summary>
     <p class="how">Less accurate and reliable than marked or labelled decoding. Tested on stitch charts and Truchet arcs; suggested text may be wrong, especially with blur, shadows or inaccurate corners.</p>

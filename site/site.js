@@ -126,7 +126,7 @@ function setView(next){view=next;try{localStorage.setItem('plg-pile-view',next)}
 $('views').onclick=e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)};
 function setMode(next,updateURL=true){
  mode=next;mood='';effort='';pens='';chips();filter='all';expanded=null;fieldSelected=null;recent=[];nextPlot=null;$('search').value='';
- document.body.dataset.mode=mode;$('wander').hidden=mode==='cutter'||!$('wander-box').firstChild;document.querySelector('.rail a[href="#wander"]').hidden=mode==='cutter';$('read-back').hidden=document.querySelector('.rail a[href="#read-back"]').hidden=mode==='cutter';
+ document.body.dataset.mode=mode;$('quick').hidden=mode==='cutter';if(mode==='cutter')$('wander').hidden=true;
  const cutting=mode==='cutter',name=cutting?'CUTTER GEN':'PLOTTER GEN';
  wholeSheet=cutting;$('fit').textContent=wholeSheet?'Back to detail ↗':'Show whole sheet ↗';$('fit').setAttribute('aria-pressed',String(wholeSheet));
  $('hero-art').setAttribute('aria-label',cutting?'Animated lino weeding preview':'Animated real generator output');
@@ -212,6 +212,10 @@ $('replay').onclick=()=>{setProgress(reduced.matches?1:0);userPaused=false;updat
 $('transport').addEventListener('input',()=>{userPaused=true;updatePause();stopFrame();setProgress(Number($('transport').value)/100)});
 $('fit').onclick=()=>{wholeSheet=!wholeSheet;$('fit').textContent=wholeSheet?'Back to detail ↗':'Show whole sheet ↗';$('fit').setAttribute('aria-pressed',String(wholeSheet));$('hero-art').querySelector('svg')?.setAttribute('preserveAspectRatio',wholeSheet?'xMidYMid meet':'xMidYMid slice');$('hero-meta').textContent=$('hero-meta').textContent.replace(/whole sheet|cropped detail/,wholeSheet?'whole sheet':'cropped detail')};
 const hero=document.querySelector('.hero');
+const goTo=(el,now)=>el.scrollIntoView({behavior:now||reduced.matches?'instant':'smooth',block:'start'});
+function openWander(now){if(mode==='cutter'||!$('wander-box').firstChild)return;$('wander').hidden=false;goTo($('wander'),now===true)}
+$('open-wander').onclick=openWander;
+$('wander-close').onclick=()=>{$('wander').hidden=true;$('open-wander').focus()};
 new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;document.body.classList.toggle('scrolled',!inView);syncAnimation()},{threshold:0}).observe(hero);
 document.addEventListener('visibilitychange',syncAnimation);
 $('minimize').onclick=()=>{hero.hidden=true;document.querySelector('.hero-minimized').hidden=false;inView=false;syncAnimation();$('restore').focus()};
@@ -219,7 +223,8 @@ $('restore').onclick=()=>{hero.hidden=false;document.querySelector('.hero-minimi
 reduced.addEventListener('change',()=>{if(reduced.matches)setProgress(1);syncAnimation()});
 
 try{const [response,tax,wanderData]=await Promise.all([fetch('site/catalogue.json',{cache:'no-cache'}),fetch('site/taxonomy.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('site/wander.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(!response.ok)throw Error('Catalogue unavailable');catalogue=await response.json();if(tax)taxonomy={shelves:tax.shelves||[],poles:tax.poles||[],edges:tax.edges||{},moods:tax.moods||[],efforts:tax.efforts||[],pens:tax.pens||[]};all=catalogue.flatMap(c=>c.samples.map(s=>({...s,collection:c})));setMode(mode,false);
- if(wanderData){createWander({root:$('wander-box'),sheets:all,moods:taxonomy.moods,data:wanderData,open:openSpecimen,launch,esc,reduced});$('wander').hidden=mode==='cutter'}
+ if(wanderData){createWander({root:$('wander-box'),sheets:all,moods:taxonomy.moods,data:wanderData,open:openSpecimen,launch,esc,reduced})}
+ const shelf=new URLSearchParams(location.search).get('shelf'),chip=shelf&&[...document.querySelectorAll('#filters [data-filter]')].find(b=>b.dataset.filter===shelf);if(chip){chip.click();goTo(document.querySelector('.explore-tools'),true)}else if(location.hash==='#wander')openWander(true);
  const requested=location.hash.match(/^#specimen=(.+)$/);if(requested)openSpecimen(specimenById(decodeURIComponent(requested[1])),false);
  window.addEventListener('popstate',()=>{const next=new URLSearchParams(location.search).get('gen')==='cutter'?'cutter':'plotter';if(next!==mode)setMode(next,false)});
  window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#specimen=(.+)$/);if(m)openSpecimen(specimenById(decodeURIComponent(m[1])),false)});
